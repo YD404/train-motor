@@ -1,0 +1,17 @@
+# AIエージェント設定・ローカル公開先情報（192.168.x.x / NASパス等を含むため除外）
+AGENTS.md
+.agents/
+.claude/
+.cursor/
+.gemini/
+
+# Pythonキャッシュ
+__pycache__/
+*.py[cod]
+
+# OS・エディタ生成物
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
