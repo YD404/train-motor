@@ -1,0 +1,1255 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>音再現 — 鉄道モーター音合成</title>
+<style>
+  :root{
+    --bg:#f3f0fa; --surface:#ffffff; --surface2:#eae3f8; --surface3:#ddd1f5;
+    --ink:#1e0955; --muted:#5c5175; --border:#d5c9ef;
+    --primary:#1e0955; --on-primary:#ffffff; --lav:#b7a2ee; --lav-soft:#e4dcfb;
+    --spec-bg:#150735; --ok:#1e0955; --err:#8a1030;
+    --radius:20px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#13082c; --surface:#1f1145; --surface2:#2a1a58; --surface3:#38246e;
+      --ink:#f2edff; --muted:#c6b9e8; --border:#463173;
+      --primary:#b7a2ee; --on-primary:#1e0955; --lav:#b7a2ee; --lav-soft:#332061;
+      --spec-bg:#0d0424; --ok:#b7a2ee; --err:#ffb3c2;
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP","Yu Gothic UI",system-ui,sans-serif;
+    line-height:1.55;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  main{max-width:1120px;margin:0 auto;padding:16px 16px 40px}
+  h1{font-size:1.35rem;margin:0;line-height:1.35}
+  h2{font-size:1rem;margin:0 0 10px}
+  p{margin:0}
+  .muted{color:var(--muted)}
+  .num{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
+  button{font:inherit;cursor:pointer;min-height:48px;border-radius:999px;border:1px solid var(--border);
+    background:var(--surface);color:var(--ink);padding:10px 18px}
+  button:focus-visible,[tabindex]:focus-visible,input:focus-visible,summary:focus-visible,textarea:focus-visible{
+    outline:3px solid var(--lav);outline-offset:2px}
+  button:disabled{opacity:.45;cursor:default}
+  .btn-primary{background:var(--primary);color:var(--on-primary);border-color:var(--primary);font-weight:700;padding:10px 26px}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;min-width:0}
+  .layout>*,.lower>*{min-width:0}
+  td{overflow-wrap:anywhere}
+  @media (max-width:560px){th{white-space:normal;width:34%}}
+  .topbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:14px}
+  .topbar .sub{color:var(--muted);font-size:.88rem;margin-top:2px;max-width:720px}
+  .pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border);border-radius:999px;
+    padding:4px 12px;font-size:.82rem;background:var(--surface2);color:var(--ink);white-space:nowrap}
+  .pill .dot{width:9px;height:9px;border-radius:50%;background:var(--muted);flex:none}
+  .pill.on .dot{background:var(--lav)}
+  .layout{display:grid;grid-template-columns:400px 1fr;gap:14px;align-items:start}
+  @media (max-width:860px){.layout{grid-template-columns:1fr}}
+  .seg{display:flex;border:1px solid var(--border);border-radius:999px;overflow:hidden;background:var(--surface2)}
+  .seg button{flex:1;border:0;border-radius:0;background:transparent;min-height:48px;padding:8px 6px;font-size:.92rem}
+  .seg button[aria-pressed="true"]{background:var(--primary);color:var(--on-primary);font-weight:700}
+  .seg-label{font-size:.82rem;color:var(--muted);margin:14px 0 6px}
+  .seg-label:first-child{margin-top:0}
+  .knob-wrap{position:relative;width:min(300px,78vw);aspect-ratio:1;margin:8px auto 2px;touch-action:none;
+    border-radius:50%;cursor:ns-resize;user-select:none;-webkit-user-select:none}
+  .knob-wrap svg{display:block;width:100%;height:100%}
+  .knob-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    pointer-events:none;text-align:center}
+  .knob-center .big{font-size:2rem;font-weight:700;line-height:1.1}
+  .knob-center .unit{font-size:.8rem;color:var(--muted)}
+  .knob-hint{text-align:center;color:var(--muted);font-size:.85rem;margin-top:6px}
+  .presets{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+  .presets button{border-radius:14px}
+  .speed-row{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px 16px}
+  .speed-big{font-size:3.2rem;font-weight:700;line-height:1}
+  .speed-unit{color:var(--muted)}
+  .state-pill{font-weight:700;border:1px solid var(--border);border-radius:999px;padding:6px 16px;background:var(--surface2)}
+  .state-pill.power{background:var(--lav);color:#1e0955;border-color:var(--lav)}
+  .state-pill.regen{background:var(--surface);color:var(--ink)}
+  .readouts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+  @media (max-width:560px){.readouts{grid-template-columns:repeat(2,1fr)}}
+  .ro{background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:10px 12px;min-width:0}
+  .ro .k{font-size:.76rem;color:var(--muted)}
+  .ro .v{font-size:1.12rem;font-weight:700;white-space:nowrap}
+  .ro .v small{font-size:.75rem;color:var(--muted);font-weight:400}
+  .torque{margin-top:14px}
+  .torque .bar{height:14px;border:1px solid var(--border);border-radius:999px;background:var(--surface2);
+    position:relative;overflow:hidden}
+  .torque .fill{position:absolute;top:0;bottom:0;background:var(--lav)}
+  .torque .zero{position:absolute;top:0;bottom:0;left:50%;width:1px;background:var(--muted)}
+  .torque .cap{display:flex;justify-content:space-between;font-size:.76rem;color:var(--muted);margin-top:4px}
+  .spec-card{margin-top:14px}
+  .spec-box{position:relative;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--spec-bg)}
+  .spec-box canvas{display:block;width:100%;height:230px}
+  .spec-axis{position:absolute;left:8px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:space-between;
+    padding:8px 0;color:#cfc2f5;font-size:.72rem;pointer-events:none}
+  .spec-idle{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#cfc2f5;
+    font-size:.9rem;pointer-events:none;text-align:center;padding:0 16px}
+  .spec-foot{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--muted);font-size:.8rem;margin-top:8px}
+  .level{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:.82rem;color:var(--muted)}
+  .level .bar{flex:1;height:10px;border:1px solid var(--border);border-radius:999px;background:var(--surface2);overflow:hidden}
+  .level .fill{height:100%;width:0%;background:var(--lav)}
+  .lower{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px;align-items:start}
+  @media (max-width:860px){.lower{grid-template-columns:1fr}}
+  .slider-row{display:grid;grid-template-columns:118px 1fr 74px;align-items:center;gap:10px;min-height:48px}
+  .slider-row label{font-size:.88rem}
+  .slider-row output{text-align:right;font-size:.88rem}
+  input[type="range"]{width:100%;height:48px;accent-color:var(--primary);margin:0}
+  .slider-row-wide{grid-template-columns:104px 1fr 96px}
+  .slider-row-wide output{font-size:.8rem;line-height:1.35;white-space:pre-line}
+  .slider-mark{position:relative;height:1.25em;font-size:.76rem;color:var(--muted);margin:-8px 106px 2px 114px}
+  .slider-mark span{position:absolute;left:81.25%;transform:translateX(-50%);white-space:nowrap}
+  .slider-mark span::before{content:"";position:absolute;left:50%;top:-5px;width:1px;height:6px;background:var(--muted)}
+  @media (prefers-color-scheme: dark){input[type="range"]{accent-color:var(--lav)}}
+  table{border-collapse:collapse;width:100%;font-size:.9rem}
+  th,td{border-bottom:1px solid var(--border);padding:8px 6px;text-align:left;vertical-align:top}
+  th{color:var(--muted);font-weight:500;white-space:nowrap;width:42%}
+  tr:last-child th,tr:last-child td{border-bottom:0}
+  textarea{width:100%;min-height:220px;border:1px solid var(--border);border-radius:14px;
+    background:var(--surface2);color:var(--ink);padding:12px;font-size:.78rem;line-height:1.5;resize:vertical}
+  .btn-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+  .json-msg{font-size:.86rem;margin-top:8px;min-height:1.4em}
+  .json-msg.err{color:var(--err);font-weight:700}
+  .json-msg.ok{color:var(--muted)}
+  ul.scope{margin:0;padding-left:1.2em;font-size:.92rem}
+  ul.scope li{margin:4px 0}
+  .note{font-size:.84rem;color:var(--muted);margin-top:10px}
+  a{color:inherit;text-underline-offset:3px;overflow-wrap:anywhere}
+  ul.refs{margin:0;padding-left:1.2em;font-size:.86rem}
+  ul.refs li{margin:4px 0}
+</style>
+</head>
+<body>
+<main>
+  <div class="topbar">
+    <div>
+      <h1 id="vehicleTitle">JR東日本E231系1000番台初期車（日立製IGBT・墜落インバータ／推定）</h1>
+      <p class="sub" id="vehicleSub">参考解析グラフと実車サンプル解析に基づく推定モデル：非同期区間で主成分2fc（約2100Hz）を維持し、約36km/hで約1300Hz（底fc 650Hz、調整スライダーで変更可。実測グラフでは約1750Hz）まで下降した後、約43km/hまでに約2450Hzへ急上昇して同期変調（広域3パルス→1パルス）へ遷移する、非対称なV字の墜落軌跡を再現します。音声合成はこの端末のブラウザ（Web Audio）で実行されます。</p>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <span class="pill" id="audioPill"><span class="dot"></span><span id="audioState">音声 未開始</span></span>
+      <button class="btn-primary" id="powerBtn" type="button">音声開始</button>
+    </div>
+  </div>
+
+  <div class="layout">
+    <section class="card" aria-label="ロータリー操作">
+      <p class="seg-label">車両プリセット</p>
+      <div class="seg" role="group" aria-label="車両プリセット切替">
+        <button type="button" id="presetE231" aria-pressed="true">E231系（墜落）</button>
+        <button type="button" id="presetSample" aria-pressed="false">3レベルIGBTサンプル</button>
+      </div>
+
+
+      <p class="seg-label">動作モード</p>
+      <div class="seg" role="group" aria-label="動作モード切替">
+        <button type="button" id="modeDirect" aria-pressed="true">速度直接（無段階）</button>
+        <button type="button" id="modeNotch" aria-pressed="false">ノッチ（段階）</button>
+      </div>
+
+      <div class="knob-wrap" id="knob" tabindex="0" role="slider"
+           aria-label="ロータリー。上下ドラッグ、ホイール、上下キーで操作"
+           aria-valuemin="0" aria-valuemax="120" aria-valuenow="0" aria-valuetext="目標速度 0 km/h">
+        <svg viewBox="0 0 280 280" aria-hidden="true">
+          <g id="ticks"></g>
+          <path id="arcTrack" fill="none" stroke-width="7" stroke-linecap="round"></path>
+          <path id="arcValue" fill="none" stroke-width="7" stroke-linecap="round"></path>
+          <circle cx="140" cy="140" r="94" id="knobFace" stroke-width="1"></circle>
+          <g id="pointer">
+            <line x1="140" y1="102" x2="140" y2="58" stroke-width="6" stroke-linecap="round" id="pointerLine"></line>
+            <circle cx="140" cy="66" r="7" id="pointerDot"></circle>
+          </g>
+        </svg>
+        <div class="knob-center">
+          <div class="big num" id="knobBig">0</div>
+          <div class="unit" id="knobUnit">目標速度 km/h</div>
+        </div>
+      </div>
+      <p class="knob-hint">上下ドラッグ／縦スワイプ／ホイール／↑↓キー</p>
+
+      <div class="slider-row">
+        <label for="targetSlider">目標速度</label>
+        <input type="range" id="targetSlider" min="0" max="120" step="1" value="0">
+        <output class="num" id="targetOut">0 km/h</output>
+      </div>
+
+      <div class="presets">
+        <button type="button" id="presetDepart">発車 → 80 km/h</button>
+        <button type="button" id="presetCoast">惰行</button>
+        <button type="button" id="presetStop">回生停止</button>
+        <button type="button" id="presetJump">急操作テスト（0⇔100）</button>
+      </div>
+
+      <p class="seg-label">試聴倍率（物理演算の時間）</p>
+      <div class="seg" role="group" aria-label="試聴倍率">
+        <button type="button" data-scale="1" aria-pressed="false">実時間 ×1</button>
+        <button type="button" data-scale="2" aria-pressed="true">×2</button>
+        <button type="button" data-scale="4" aria-pressed="false">×4</button>
+      </div>
+
+      <p class="seg-label">速度維持時の負荷</p>
+      <div class="seg" role="group" aria-label="速度維持時の負荷">
+        <button type="button" id="loadAuto" aria-pressed="true">自動（維持＝惰行）</button>
+        <button type="button" id="loadHold" aria-pressed="false">力行保持</button>
+      </div>
+      <p class="note">自動では目標速度に達するとインバータ磁励音が遮断され、歯車音とファン音のみ残ります。ヘッドホン使用時は音量に注意してください。</p>
+    </section>
+
+    <div>
+      <section class="card" aria-label="状態表示">
+        <div class="speed-row">
+          <span class="speed-big num" id="speedBig">0.0</span>
+          <span class="speed-unit">km/h（実速度）</span>
+          <span class="state-pill" id="statePill">停止</span>
+          <span class="pill" id="modePill">非同期（定常・主成分 約2100 Hz）</span>
+        </div>
+        <div class="readouts">
+          <div class="ro"><div class="k">モーター回転 fr</div><div class="v num" id="roFr">0.0 <small>Hz</small></div></div>
+          <div class="ro"><div class="k">回転数</div><div class="v num" id="roRpm">0 <small>rpm</small></div></div>
+          <div class="ro"><div class="k">基本波 f1（すべり込み）</div><div class="v num" id="roF1">0.0 <small>Hz</small></div></div>
+          <div class="ro"><div class="k">主成分 2fc（実効）</div><div class="v num" id="roFc">2100 <small>Hz</small></div></div>
+          <div class="ro"><div class="k" id="roFgLabel">歯車噛み合い fg = 14·fr</div><div class="v num" id="roFg">0 <small>Hz</small></div></div>
+          <div class="ro"><div class="k">加速度</div><div class="v num" id="roAcc">0.00 <small>km/h/s</small></div></div>
+        </div>
+        <div class="torque">
+          <div class="bar"><div class="zero"></div><div class="fill" id="torqueFill"></div></div>
+          <div class="cap"><span>回生 −1.0</span><span>トルク係数 <span class="num" id="torqueVal">0.00</span></span><span>力行 +1.0</span></div>
+        </div>
+      </section>
+
+      <section class="card spec-card" aria-label="スペクトログラム">
+        <h2>リアルタイム・スペクトログラム</h2>
+        <div class="spec-box">
+          <canvas id="spec" width="720" height="260"></canvas>
+          <div class="spec-axis num" aria-hidden="true">
+            <span>6k</span><span>2k</span><span>1k</span><span>500</span><span>200</span><span>50 Hz</span>
+          </div>
+          <div class="spec-idle" id="specIdle">音声開始後、ここに周波数推移が描画されます</div>
+        </div>
+        <div class="level">
+          <span>出力レベル</span>
+          <div class="bar"><div class="fill" id="levelFill"></div></div>
+          <span class="num" id="levelVal">−∞ dBFS</span>
+        </div>
+        <div class="spec-foot num">
+          <span id="ctxInfo">AudioContext: 未生成</span>
+          <span>墜落軌跡：2100 Hz維持 → 底へ下降（既定 約1300 Hz・調整可） → 約2450 Hzへ急上昇 → 同期（広域3パルス→1パルス）</span>
+          <span>全パラメータ平滑化適用</span>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div class="lower">
+    <section class="card" aria-label="調整パラメータ">
+      <h2>調整パラメータ</h2>
+      <div class="slider-row">
+        <label for="volSlider">音量</label>
+        <input type="range" id="volSlider" min="0" max="1" step="0.01" value="0.7">
+        <output class="num" id="volOut">0.70</output>
+      </div>
+      <div class="slider-row">
+        <label for="carrierSlider">基準キャリア fc</label>
+        <input type="range" id="carrierSlider" min="700" max="1800" step="10" value="1050">
+        <output class="num" id="carrierOut">1050 Hz</output>
+      </div>
+      <div class="slider-row slider-row-wide">
+        <label for="bottomSlider">墜落の深さ（底のfc）</label>
+        <input type="range" id="bottomSlider" min="550" max="950" step="10" value="650" list="bottomTicks">
+        <output class="num" id="bottomOut">fc 650 Hz
+主成分 1300 Hz</output>
+      </div>
+      <datalist id="bottomTicks"><option value="875" label="実測準拠"></option></datalist>
+      <div class="slider-mark" aria-hidden="true"><span>▲ 実測準拠 fc 875 Hz</span></div>
+      <div class="slider-row">
+        <label for="pwmSlider">PWMゲイン</label>
+        <input type="range" id="pwmSlider" min="0" max="1" step="0.01" value="0.50">
+        <output class="num" id="pwmOut">0.50</output>
+      </div>
+      <div class="slider-row">
+        <label for="gearSlider">歯車ゲイン</label>
+        <input type="range" id="gearSlider" min="0" max="1" step="0.01" value="0.38">
+        <output class="num" id="gearOut">0.38</output>
+      </div>
+      <div class="slider-row">
+        <label for="fanSlider">ファンゲイン</label>
+        <input type="range" id="fanSlider" min="0" max="1" step="0.01" value="0.20">
+        <output class="num" id="fanOut">0.20</output>
+      </div>
+      <div class="slider-row">
+        <label for="driveSlider">飽和駆動（トルク連動）</label>
+        <input type="range" id="driveSlider" min="0" max="2" step="0.05" value="1">
+        <output class="num" id="driveOut">1.00</output>
+      </div>
+      <div class="slider-row">
+        <label for="reverbSlider">残響（生成IR）</label>
+        <input type="range" id="reverbSlider" min="0" max="0.4" step="0.01" value="0.05">
+        <output class="num" id="reverbOut">0.05</output>
+      </div>
+      <div class="slider-row">
+        <label for="resFreqSlider">共振1 周波数</label>
+        <input type="range" id="resFreqSlider" min="150" max="1200" step="5" value="320">
+        <output class="num" id="resFreqOut">320 Hz</output>
+      </div>
+      <div class="slider-row">
+        <label for="resQSlider">共振1 Q</label>
+        <input type="range" id="resQSlider" min="0.5" max="10" step="0.1" value="3">
+        <output class="num" id="resQOut">3.0</output>
+      </div>
+      <div class="slider-row">
+        <label for="resGainSlider">共振1 ゲイン</label>
+        <input type="range" id="resGainSlider" min="-6" max="12" step="0.5" value="4">
+        <output class="num" id="resGainOut">+4.0 dB</output>
+      </div>
+      <p class="note">メイン音は安定した1本の軌跡を主役とし、粗さは歯車・ファンの雑音層が担います。包絡AM深度は実測（加速約0.04／減速約0.07）に合わせ0.05以下に抑え、残響とステレオ遅延も控えめにして乾いた直接音に寄せています。共振2〜5段目はプロファイルJSONで調整できます。</p>
+    </section>
+
+    <section class="card" aria-label="車両プロファイル">
+      <h2>車両プロファイル</h2>
+      <table>
+        <tr><th>形式</th><td id="pfName">JR東日本E231系1000番台初期車（日立製IGBT・墜落インバータ／推定）</td></tr>
+        <tr><th>動輪径 / 歯車比</th><td class="num" id="pfMech">860 mm / 7.07</td></tr>
+        <tr><th>小歯車歯数 / 極対数</th><td class="num" id="pfPinion">14 / 2</td></tr>
+        <tr><th>最高速度 / 起動加速度</th><td class="num" id="pfMax">120 km/h / 2.5 km/h/s</td></tr>
+        <tr><th>基準キャリア / 主成分</th><td class="num" id="pfCarrier">fc 約1050 Hz / 主成分 2fc 約2100 Hz（実車サンプル解析に基づく推定）</td></tr>
+        <tr><th>変調軌跡（速度）</th><td class="num" id="pfModes">非同期：約19 km/hまで2100 Hz維持 → 約36 km/hで約1750 Hzへ下降 → 約43 km/hまでに約2450 Hzへ急上昇 → 同期 広域3パルス → 約72 km/hから同期 1パルス（推定）</td></tr>
+        <tr><th>共振バンク</th><td class="num" id="pfRes">5段</td></tr>
+        <tr><th>ミックス</th><td class="num" id="pfMix">PWM 0.50 / 歯車 0.38 / ファン 0.20</td></tr>
+      </table>
+      <p class="note">軌跡はVVVF製作所「E231系1000番台の走行音解析(墜落インバータ)」の解析グラフの目視読み取り（±10%程度の推定で、サイト公表値ではありません）に基づきます。同グラフでは非同期区間の帯間隔fcは約1.05〜1.15kHzで一定、最強帯は2fc約2.1〜2.2kHzで、fcは約8秒かけて約0.85〜0.9kHzへ下降（2fcは約2.2→1.75kHz、約−20%）した後、約3〜4秒でfc約1.2〜1.3kHzへ急上昇し、基本波約60〜65Hzで同期変調へ遷移します。基本波は下降の底で約52Hzです。基本波換算（約1.45Hz/(km/h)）で速度へ写像すると、下降開始約19km/h、底約36km/h、同期遷移約43km/hとなります。変調パターンは「非同期→広域3パルス→1パルス」とされ、非同期最後の急上昇がこの世代の日立製2レベルIGBTの特徴です。成分比はWikimedia Commons「File:E231.ogg」（CC BY-SA 3.0）と「File:E231Deceleration.ogg」（CC0）の自前解析に基づき、主成分2fc最強、fc約−12dB、3fc・4fc約−13dB、側帯波は主成分−16dB以下としています。前回追跡した2100→約1100Hzの下降は2fcそのものではなく別成分の可能性が高いため、実測グラフ準拠の底は約1750Hz（fc約875Hz）です。現在の既定値は聴感に寄せて底fc 650Hz（主成分約1300Hz）とし、「墜落の深さ」スライダーで550〜950Hzの範囲で調整できます。実測準拠の位置にはスライダー下に目印を付けています。低域の速度比例成分は歯車・スロット系として再現し、488Hzの定常成分は補助電源系と推定されるため再現していません。録音・サウンドデータ自体は組み込んでおらず、実車の公称仕様でもありません。</p>
+      <h2 style="margin-top:16px">参考リンク</h2>
+      <ul class="refs">
+        <li><a href="http://vvvf21851.jp/html/analysys_e231_1000.html" target="_blank" rel="noopener">E231系1000番台の走行音解析(墜落インバータ) - VVVF製作所</a></li>
+        <li><a href="https://musicstd.hatenablog.com/entry/2015/07/03/190900" target="_blank" rel="noopener">日立製VVVFインバータまとめ - たろい～ぬ</a></li>
+        <li><a href="https://vvvfdb.stars.ne.jp/vvvf_data/jre.html" target="_blank" rel="noopener">JR東日本 - VVVF名鑑</a></li>
+        <li><a href="https://www.tetsuyukan.com/soukouon/jr/higashinihon/E231.html" target="_blank" rel="noopener">JR東日本-E231系 - 鉄遊館</a></li>
+        <li><a href="http://railwaysounds.web.fc2.com/jr/jre/jre.html" target="_blank" rel="noopener">JR東日本 - Railway Sounds</a></li>
+        <li><a href="https://www.youtube.com/watch?v=Hp3eMFOmP0I" target="_blank" rel="noopener">E231系1000番台 墜落インバーター音（モハラジオ録音）- YouTube</a></li>
+        <li><a href="https://www.youtube.com/watch?v=b2VPISQ6FmY" target="_blank" rel="noopener">E231系 VVVFインバータ再現（伊東研究室）- YouTube</a></li>
+        <li><a href="https://www.desktopstation.net/smilesound/index.php?osd188" target="_blank" rel="noopener">188 E231系1000番台 日立IGBT 更新前 - Desktop Station</a></li>
+      </ul>
+
+      <h2 style="margin-top:16px">プロファイルJSON（ホットリロード）</h2>
+      <label class="muted" for="jsonArea" style="font-size:.86rem">編集して「適用」を押すと、再生中でも即座に反映されます</label>
+      <textarea id="jsonArea" class="num" spellcheck="false" aria-describedby="jsonMsg"></textarea>
+      <div class="btn-row">
+        <button type="button" class="btn-primary" id="jsonApply">JSONを適用</button>
+        <button type="button" id="jsonReset">プリセット初期値に戻す</button>
+      </div>
+      <p class="json-msg" id="jsonMsg" role="alert"></p>
+
+      <h2 style="margin-top:16px">実装範囲</h2>
+      <ul class="scope">
+        <li>参考・実測反映: 主成分2fc最強（fc約−12dB、3fc/4fc約−13dB、側帯波は主成分−16dB以下）、非同期で2100Hz維持→19〜36km/hで底へ下降（既定は主成分約1300Hz、底fc 550〜950Hzで調整可。実測グラフ準拠は主成分約1750Hz）→43km/hまでに約2450Hzへ急上昇→同期 広域3パルス→1パルス、減速・回生時の逆軌跡（同期→急下降→緩やかな上昇→定常）、高速域でのキャリア減衰と基本波・歯車成分の相対上昇</li>
+        <li>うねり除去: 包絡AM深度0.05以下、ランダムキャリア揺らぎ±4Hz、歯車側帯波と生成IR残響・ステレオ微小遅延を抑制。雑音層（歯車・ファン）は維持</li>
+        <li>未確認: 解析グラフ読み取りの誤差（±10%程度）、速度写像（19/36/43km/h）、1パルス遷移速度（約72km/hは推定）、サンプルの番台・所属</li>
+      </ul>
+    </section>
+  </div>
+</main>
+
+<script>
+"use strict";
+/* ---------- vehicle profiles ---------- */
+function e231Profile() {
+  return {
+    meta: { id: "e231_1000_early_hitachi", name: "JR東日本E231系1000番台初期車（日立製IGBT・墜落インバータ／推定）", control_type: "vvvf_igbt_crash" },
+    mechanics: { wheel_diameter_mm: 860, gear_ratio: 7.07, pinion_teeth: 14, pole_pairs: 2,
+                 max_speed_kmh: 120, accel_kmh_s: 2.5 },
+    inverter: {
+      jerk_tau_ms: 80,
+      carrier_hz: 1050,
+      random_width_hz: 8,
+      crash: { start_kmh: 19, bottom_kmh: 36, bottom_ratio: 1.238, rise_end_kmh: 43,
+               peak_ratio: 2.333, one_pulse_kmh: 72, sync_rise_ratio: 0.45 }
+    },
+    resonators: [
+      { freq_hz: 320, q: 2.5, gain_db: 2.5 },
+      { freq_hz: 650, q: 3.0, gain_db: 3.0 },
+      { freq_hz: 1250, q: 3.5, gain_db: 2.5 },
+      { freq_hz: 2300, q: 4.0, gain_db: 2.0 },
+      { freq_hz: 3800, q: 4.0, gain_db: 1.5 }
+    ],
+    mix: { pwm_gain: 0.50, gear_gain: 0.38, fan_gain: 0.20 },
+    space: { reverb_wet: 0.05, drive: 1.0 }
+  };
+}
+function sampleProfile() {
+  return {
+    meta: { id: "igbt_3level_sample", name: "3レベルIGBT サンプル車両", control_type: "vvvf_igbt_3level" },
+    mechanics: { wheel_diameter_mm: 860, gear_ratio: 6.07, pinion_teeth: 14, pole_pairs: 2,
+                 max_speed_kmh: 130, accel_kmh_s: 3.4 },
+    inverter: {
+      jerk_tau_ms: 80,
+      carrier_hz: 1100,
+      random_width_hz: 24,
+      crash: { start_kmh: 22, bottom_kmh: 40, bottom_ratio: 1.7, rise_end_kmh: 48,
+               peak_ratio: 2.3, one_pulse_kmh: 78, sync_rise_ratio: 0.45 }
+    },
+    resonators: [
+      { freq_hz: 420, q: 4.5, gain_db: 6.0 },
+      { freq_hz: 1350, q: 6.0, gain_db: 4.5 },
+      { freq_hz: 2400, q: 6.0, gain_db: 3.0 },
+      { freq_hz: 3600, q: 7.0, gain_db: 2.5 }
+    ],
+    mix: { pwm_gain: 0.45, gear_gain: 0.35, fan_gain: 0.20 },
+    space: { reverb_wet: 0.08, drive: 1.0 }
+  };
+}
+var PROFILES = { e231: e231Profile(), sample: sampleProfile() };
+var PROFILE = PROFILES.e231;
+var MECH = PROFILE.mechanics;
+var MAXV = MECH.max_speed_kmh;
+
+var NOTCHES = [
+  { id: "B3", label: "制動3", acc: -3.6 },
+  { id: "B2", label: "制動2", acc: -2.7 },
+  { id: "B1", label: "制動1", acc: -1.8 },
+  { id: "N",  label: "切",    acc: 0 },
+  { id: "P1", label: "力行1", acc: 0.7 },
+  { id: "P2", label: "力行2", acc: 1.4 },
+  { id: "P3", label: "力行3", acc: 2.1 },
+  { id: "P4", label: "力行4", acc: 2.8 },
+  { id: "P5", label: "力行5", acc: 3.4 }
+];
+/* trajectory label is derived from speed in trajectoryLabel() */
+
+/* ---------- state (Layer 1) ---------- */
+var S = {
+  preset: "e231",
+  mode: "direct",
+  target: 0,
+  notch: 3,
+  v: 0,
+  acc: 0,
+  torque: 0,
+  timeScale: 2,
+  holdLoad: false,
+  carrier: 1050,           // async carrier base (slider / profile)
+  bottomFc: 650,           // crash bottom fc (slider); main component = 2*bottomFc
+  fc: 2100,                // effective main component (2fc), smoothed
+  randOffset: 0,
+  randTarget: 0,
+  randTimer: 0,
+  mix: { pwm: 0.50, gear: 0.38, fan: 0.20 },
+  volume: 0.7,
+  reverb: 0.05,
+  drive: 1.0,
+  resonators: PROFILE.resonators
+};
+
+function clamp(x, lo, hi) { return Math.min(hi, Math.max(lo, x)); }
+function derived() {
+  var wheelRps = (S.v / 3.6) / (Math.PI * MECH.wheel_diameter_mm / 1000);
+  var fr = wheelRps * MECH.gear_ratio;
+  var slip = S.torque * 1.2;
+  var f1 = Math.max(0, fr * MECH.pole_pairs + slip);
+  return { fr: fr, rpm: fr * 60, f1: f1, fg: MECH.pinion_teeth * fr, slip: slip };
+}
+function driveState() {
+  if (S.torque > 0.08) return S.holdLoad && S.mode === "direct" && Math.abs(S.target - S.v) < 1 ? "力行（保持）" : "力行";
+  if (S.torque < -0.08) return "回生";
+  if (S.v > 0.5) return "惰行";
+  return "停止";
+}
+
+/* Crash-inverter trajectory (VVVF製作所 analysis-graph reading, ±10% est.):
+   async main component 2fc holds ~2100 Hz to ~19 km/h, descends smoothly
+   to ~1750 Hz at ~36 km/h (f1 ~52 Hz), then rises sharply to ~2450 Hz by
+   ~43 km/h (f1 ~62 Hz) where control switches to synchronous modulation
+   (wide 3-pulse, then 1-pulse). In the sync region the component rises
+   gently with the fundamental while pulse-number reduction flattens the
+   slope. The same speed-mapped curve gives the reverse trajectory under
+   braking: sync -> sharp fall -> gentle rise -> plateau. */
+function smoothstep(a, b, x) {
+  var t = clamp((x - a) / (b - a), 0, 1);
+  return t * t * (3 - 2 * t);
+}
+function easeBlend(t) { /* near-linear with rounded corners */
+  t = clamp(t, 0, 1);
+  return 0.5 * t + 0.5 * t * t * (3 - 2 * t);
+}
+function crashParams() {
+  return PROFILE.inverter.crash ||
+    { start_kmh: 19, bottom_kmh: 36, bottom_ratio: 1.667, rise_end_kmh: 43,
+      peak_ratio: 2.333, one_pulse_kmh: 72, sync_rise_ratio: 0.45 };
+}
+function mainFreq() {
+  var c = crashParams();
+  var plateau = 2 * S.carrier;
+  var bottom = Math.min(2 * S.bottomFc, plateau);
+  var peak = S.carrier * (c.peak_ratio || 2.333);
+  var riseEnd = c.rise_end_kmh || (c.bottom_kmh + 7);
+  if (S.v <= c.start_kmh) return plateau;
+  if (S.v <= c.bottom_kmh) {
+    var t = (S.v - c.start_kmh) / (c.bottom_kmh - c.start_kmh);
+    return plateau + (bottom - plateau) * easeBlend(t);
+  }
+  if (S.v <= riseEnd) {
+    var u = (S.v - c.bottom_kmh) / (riseEnd - c.bottom_kmh);
+    return bottom + (peak - bottom) * easeBlend(u);
+  }
+  var p = clamp((S.v - riseEnd) / Math.max(1, MAXV - riseEnd), 0, 1);
+  var rise = c.sync_rise_ratio != null ? c.sync_rise_ratio : 0.45;
+  var shaped = (1 - Math.exp(-3 * p)) / (1 - Math.exp(-3));
+  return peak * (1 + rise * shaped);
+}
+function trajectoryLabel() {
+  var c = crashParams();
+  var riseEnd = c.rise_end_kmh || (c.bottom_kmh + 7);
+  var onePulse = c.one_pulse_kmh || 72;
+  var decel = S.acc < -0.1;
+  if (S.v <= c.start_kmh)
+    return "非同期（定常・主成分 約" + Math.round(S.fc) + " Hz）";
+  if (S.v <= c.bottom_kmh)
+    return decel ? "非同期（墜落区間・逆行上昇中）" : "非同期（墜落区間）";
+  if (S.v <= riseEnd)
+    return decel ? "非同期（急下降）" : "非同期（急上昇）";
+  if (S.v <= onePulse) return "同期 広域3パルス";
+  return "同期 1パルス";
+}
+
+function stepPhysics(dtReal) {
+  var dt = Math.min(dtReal, 0.05) * S.timeScale;
+  var accelMax = MECH.accel_kmh_s || 3.4;
+  var desiredAcc, desiredTorque;
+  var resistance = 0.18 + 0.0035 * S.v;
+  if (S.mode === "direct") {
+    var err = S.target - S.v;
+    desiredAcc = clamp(err * 0.9, -4.2, accelMax);
+    if (Math.abs(err) < 0.05) desiredAcc = 0;
+    desiredTorque = clamp(desiredAcc / accelMax, -1, 1);
+    if (S.holdLoad && Math.abs(err) < 1 && S.v > 1) desiredTorque = 0.42;
+    if (S.v < 0.3 && S.target < 0.3) { desiredAcc = 0; desiredTorque = 0; }
+  } else {
+    var n = NOTCHES[S.notch];
+    if (n.acc > 0) {
+      var notchAcc = Math.min(n.acc, accelMax * (0.35 + 0.65 * (S.notch - 3) / 5));
+      var powerKnee = MAXV * 0.5;
+      var powerLimit = S.v > powerKnee ? powerKnee / S.v : 1;
+      desiredAcc = notchAcc * powerLimit - resistance * 0.4;
+      desiredTorque = clamp((notchAcc / accelMax) * (0.45 + 0.55 * powerLimit), 0, 1);
+      if (S.v >= MAXV) desiredAcc = Math.min(desiredAcc, 0);
+    } else if (n.acc < 0) {
+      desiredAcc = n.acc;
+      var regenFade = clamp(S.v / 6, 0, 1);
+      desiredTorque = clamp(n.acc / 3.6, -1, 0) * regenFade;
+    } else {
+      desiredAcc = -(0.22 + 0.004 * S.v);
+      desiredTorque = 0;
+    }
+    if (S.v <= 0 && desiredAcc < 0) desiredAcc = 0;
+  }
+  var aAcc = 1 - Math.exp(-dt / 0.28);
+  S.acc += (desiredAcc - S.acc) * aAcc;
+  var aTq = 1 - Math.exp(-dt / ((PROFILE.inverter.jerk_tau_ms || 80) / 1000));
+  S.torque += (desiredTorque - S.torque) * aTq;
+  S.v = clamp(S.v + S.acc * dt, 0, MAXV);
+  if (S.v === 0 && S.acc < 0) S.acc = 0;
+  if (S.v === MAXV && S.acc > 0) S.acc = 0;
+
+  /* random carrier walk (async band) */
+  S.randTimer -= dtReal;
+  if (S.randTimer <= 0) {
+    S.randTimer = 0.14;
+    var width = PROFILE.inverter.random_width_hz || 0;
+    S.randTarget = (Math.random() * 2 - 1) * width / 2;
+  }
+  S.randOffset += (S.randTarget - S.randOffset) * (1 - Math.exp(-dtReal / 0.09));
+
+  /* main component follows the crash trajectory; light smoothing only
+     rounds the corners (descent/rise are smooth single lines, no wobble) */
+  var fcT = mainFreq() + S.randOffset;
+  S.fc += (fcT - S.fc) * (1 - Math.exp(-dtReal / 0.12));
+}
+
+/* ---------- audio graph (Layer 2 + 3) ---------- */
+var AC = null, nodes = null, audioOn = false, userStopped = false;
+
+function makeNoiseBuffer(ctx) {
+  var len = ctx.sampleRate * 2;
+  var buf = ctx.createBuffer(1, len, ctx.sampleRate);
+  var d = buf.getChannelData(0);
+  for (var i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+  return buf;
+}
+function makeImpulse(ctx, seconds, decay) {
+  var rate = ctx.sampleRate, len = Math.floor(rate * seconds);
+  var buf = ctx.createBuffer(2, len, rate);
+  for (var ch = 0; ch < 2; ch++) {
+    var d = buf.getChannelData(ch);
+    var lp = 0;
+    for (var i = 0; i < len; i++) {
+      var white = Math.random() * 2 - 1;
+      lp += 0.32 * (white - lp);           // darken the tail
+      d[i] = lp * Math.pow(1 - i / len, decay) * 1.6;
+    }
+  }
+  return buf;
+}
+function oscGain(ctx, dest) {
+  var o = ctx.createOscillator(); o.type = "sine"; o.frequency.value = 100;
+  var g = ctx.createGain(); g.gain.value = 0;
+  o.connect(g); g.connect(dest); o.start();
+  return { osc: o, gain: g };
+}
+
+function buildAudio() {
+  var Ctx = window.AudioContext || window.webkitAudioContext;
+  AC = new Ctx({ latencyHint: "interactive" });
+
+  var comp = AC.createDynamicsCompressor();
+  comp.threshold.value = -18; comp.knee.value = 18; comp.ratio.value = 6;
+  comp.attack.value = 0.004; comp.release.value = 0.18;
+  var master = AC.createGain(); master.gain.value = 0;
+  var analyser = AC.createAnalyser();
+  analyser.fftSize = 4096; analyser.smoothingTimeConstant = 0.55;
+  var mix = AC.createGain(); mix.gain.value = 1;
+  mix.connect(analyser); analyser.connect(AC.destination);
+
+  /* stereo: dry Haas pair (right delayed 0.19 ms) + generated-IR reverb */
+  var merger = AC.createChannelMerger(2);
+  var dryL = AC.createGain(); dryL.gain.value = 0.8;
+  var dryR = AC.createGain(); dryR.gain.value = 0.8;
+  var haas = AC.createDelay(0.01); haas.delayTime.value = 0.00007;
+  master.connect(dryL); dryL.connect(merger, 0, 0);
+  master.connect(haas); haas.connect(dryR); dryR.connect(merger, 0, 1);
+  merger.connect(mix);
+  var convolver = AC.createConvolver();
+  convolver.buffer = makeImpulse(AC, 0.38, 2.6);
+  var wet = AC.createGain(); wet.gain.value = 0;
+  master.connect(convolver); convolver.connect(wet); wet.connect(mix);
+  comp.connect(master);
+
+  var toneLP = AC.createBiquadFilter(); toneLP.type = "lowpass";
+  toneLP.frequency.value = 7500; toneLP.Q.value = 0.4;
+  toneLP.connect(comp);
+
+  var shaper = AC.createWaveShaper();
+  var curve = new Float32Array(512);
+  for (var i = 0; i < 512; i++) { var x = i / 255.5 - 1; curve[i] = Math.tanh(1.35 * x) / Math.tanh(1.35); }
+  shaper.curve = curve; shaper.oversample = "2x";
+  var drive = AC.createGain(); drive.gain.value = 1;
+  var post = AC.createGain(); post.gain.value = 1;
+  drive.connect(shaper); shaper.connect(post); post.connect(toneLP);
+
+  /* resonator bank: 5 peaking stages (fixed size, profile-driven) */
+  var resChain = [];
+  var head = drive;
+  for (var r = 4; r >= 0; r--) {
+    var f = AC.createBiquadFilter(); f.type = "peaking";
+    f.frequency.value = 500; f.Q.value = 3; f.gain.value = 0;
+    f.connect(head); head = f; resChain[r] = f;
+  }
+  var bus = AC.createGain(); bus.gain.value = 0.9;
+  bus.connect(head);
+
+  /* exciter gain carries torque-linked AM (LFO at 2*fr) */
+  var exciter = AC.createGain(); exciter.gain.value = 0.97;
+  exciter.connect(bus);
+  var amLfo = AC.createOscillator(); amLfo.type = "sine"; amLfo.frequency.value = 10;
+  var amDepth = AC.createGain(); amDepth.gain.value = 0;
+  amLfo.connect(amDepth); amDepth.connect(exciter.gain); amLfo.start();
+
+  /* PWM additive bank */
+  var pwmDefs = [];
+  [1, 3, 5, 7, 9, 11].forEach(function (m) { pwmDefs.push({ kind: "f1", mult: m }); });
+  [2, 4].forEach(function (m) { pwmDefs.push({ kind: "fr", mult: m }); });
+  pwmDefs.push({ kind: "slot", off: -1 });
+  pwmDefs.push({ kind: "slot", off: 1 });
+  [1, 2, 3, 4].forEach(function (g) {
+    [0, 1, -1, 2, -2].forEach(function (off) {
+      pwmDefs.push({ kind: "fc", group: g, off: off });
+    });
+  });
+  var pwm = pwmDefs.map(function (def) {
+    var p = oscGain(AC, exciter); p.def = def; return p;
+  });
+
+  var noiseBuf = makeNoiseBuffer(AC);
+  function noisePath(dest, freq, q) {
+    var src = AC.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
+    var f = AC.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = freq; f.Q.value = q;
+    var g = AC.createGain(); g.gain.value = 0;
+    src.connect(f); f.connect(g); g.connect(dest); src.start();
+    return { src: src, filter: f, gain: g };
+  }
+  var magNoise = noisePath(exciter, 2 * S.carrier, 10);
+  var magNoise2 = noisePath(exciter, 3 * S.carrier, 10);
+  var fanNoise = noisePath(bus, 500, 0.8);
+
+  /* gear mesh harmonics fg..5fg, with fr-spaced sidebands on 1..3 */
+  var gear = [];
+  [1, 2, 3, 4, 5].forEach(function (m) {
+    var offs = m <= 3 ? [0, 1, -1, 2, -2] : [0];
+    offs.forEach(function (off) {
+      var p = oscGain(AC, exciter); p.mult = m; p.off = off; gear.push(p);
+    });
+  });
+
+  nodes = { master: master, analyser: analyser, resChain: resChain, pwm: pwm, gear: gear,
+            magNoise: magNoise, magNoise2: magNoise2, fanNoise: fanNoise,
+            exciter: exciter, amLfo: amLfo, amDepth: amDepth,
+            drive: drive, post: post, wet: wet, dryL: dryL, dryR: dryR, haas: haas };
+  document.getElementById("ctxInfo").textContent =
+    "AudioContext: " + AC.sampleRate + " Hz" +
+    (AC.baseLatency ? " / baseLatency " + Math.round(AC.baseLatency * 1000) + " ms" : "");
+}
+
+function smooth(param, value, tau) {
+  param.setTargetAtTime(value, AC.currentTime, tau || 0.045);
+}
+
+function updateAudio() {
+  if (!AC || !nodes || !audioOn) return;
+  var d = derived();
+  var tq = Math.abs(S.torque);
+  var fc = S.fc;   /* main component frequency (2fc on the crash curve) */
+  var modIndex = clamp(0.22 + d.f1 / 75, 0.22, 1);
+  var pwmBase = S.mix.pwm * tq;
+  /* measured band-energy shift: carrier group fades at speed while
+     fundamental harmonics and gear components take over the low band */
+  var carrierFade = 1 - 0.72 * smoothstep(62, 105, S.v);
+  var f1Factor = (0.55 + 0.45 * modIndex) * (1 + 0.9 * smoothstep(50, 90, S.v));
+  var f1Rel = { 1: 0.22, 3: 0.09, 5: 0.06, 7: 0.04, 9: 0.028, 11: 0.02 };
+  /* measured ratios: 2fc strongest, fc ~-12 dB, 3fc/4fc ~-13 dB,
+     sidebands (spaced 2*f1, ~45 Hz in the sample) <= -16 dB */
+  var sideRel = { 0: 1, 1: 0.14, 2: 0.06 };
+  var crP = crashParams();
+  var syncBlend = smoothstep((crP.rise_end_kmh || 43) - 2, (crP.rise_end_kmh || 43) + 4, S.v);
+  var sideSpacing = (2 - syncBlend) * d.f1;
+  var sideScale = 1 - 0.4 * smoothstep(crP.one_pulse_kmh || 72, (crP.one_pulse_kmh || 72) + 15, S.v);
+  var groupRel = { 1: 0.25, 2: 1, 3: 0.22, 4: 0.22 };
+  var carrierScale = 0.17;
+
+  nodes.pwm.forEach(function (p) {
+    var def = p.def, freq, g = 0;
+    if (def.kind === "f1") {
+      freq = d.f1 * def.mult;
+      g = pwmBase * (f1Rel[def.mult] || 0) * f1Factor;
+    } else if (def.kind === "fr") {
+      freq = d.fr * def.mult;
+      g = pwmBase * (def.mult === 2 ? 0.10 : 0.055) * clamp(S.v / 25, 0, 1);
+    } else if (def.kind === "slot") {
+      /* slot harmonics around 18*fr +/- f1: low-mid mechanical growl */
+      freq = 18 * d.fr + def.off * d.f1;
+      g = pwmBase * 0.035 * clamp(S.v / 30, 0, 1);
+    } else {
+      freq = (def.group / 2) * fc + def.off * sideSpacing;
+      g = pwmBase * carrierScale * sideRel[Math.abs(def.off)] *
+          groupRel[def.group] * carrierFade * (def.off === 0 ? 1 : sideScale);
+    }
+    smooth(p.osc.frequency, clamp(freq, 1, 12000), 0.04);
+    if (freq < 18) g *= Math.max(0, freq) / 18;
+    if (freq > 11000) g = 0;
+    smooth(p.gain.gain, g, 0.07);
+  });
+
+  smooth(nodes.magNoise.filter.frequency, clamp(fc, 40, 9000), 0.05);
+  smooth(nodes.magNoise.gain.gain, pwmBase * 0.035 * carrierFade, 0.07);
+  smooth(nodes.magNoise2.filter.frequency, clamp(1.5 * fc, 40, 11000), 0.05);
+  smooth(nodes.magNoise2.gain.gain, pwmBase * 0.015 * carrierFade, 0.07);
+
+  var gearAudible = clamp(S.v / 18, 0, 1);
+  var gearBase = S.mix.gear * gearAudible * (0.35 + 0.65 * tq);
+  var gearRel = [0.34, 0.21, 0.13, 0.085, 0.055];
+  nodes.gear.forEach(function (p) {
+    var freq = d.fg * p.mult + p.off * d.fr;
+    var g = gearBase * gearRel[p.mult - 1];
+    if (p.off !== 0) g *= Math.abs(p.off) === 1 ? 0.18 : 0.08;
+    smooth(p.osc.frequency, clamp(freq, 1, 12000), 0.04);
+    if (freq > 11000) g = 0;
+    smooth(p.gain.gain, g, 0.06);
+  });
+
+  var fanBase = S.mix.fan * Math.pow(clamp(S.v / 95, 0, 1), 1.3);
+  smooth(nodes.fanNoise.filter.frequency, 280 + d.fr * 13, 0.08);
+  smooth(nodes.fanNoise.gain.gain, fanBase * 0.55, 0.09);
+
+  /* resonator bank */
+  nodes.resChain.forEach(function (f, i) {
+    var r = S.resonators[i];
+    var active = !!r;
+    smooth(f.frequency, r ? clamp(r.freq_hz, 40, 9000) : 500, 0.05);
+    smooth(f.Q, r ? clamp(r.q, 0.3, 12) : 1, 0.05);
+    smooth(f.gain, active ? clamp(r.gain_db, -12, 15) : 0, 0.05);
+  });
+
+  /* torque-linked AM + saturation drive: fat under power, thin coasting */
+  smooth(nodes.amLfo.frequency, clamp(2 * d.fr, 2, 240), 0.05);
+  /* envelope AM depth <= 0.05, matching the sample (accel ~0.04) */
+  smooth(nodes.amDepth.gain, 0.015 + 0.03 * tq, 0.08);
+  smooth(nodes.exciter.gain, 0.97, 0.08);
+  var driveGain = (0.8 + 0.35 * tq) * Math.max(0.05, S.drive);
+  smooth(nodes.drive.gain, driveGain, 0.08);
+  smooth(nodes.post.gain, 1 / Math.sqrt(driveGain), 0.08);
+
+  /* space: restrained reverb + Haas stereo; dry direct sound leads */
+  smooth(nodes.wet.gain, S.reverb, 0.1);
+  smooth(nodes.haas.delayTime, 0.00007, 0.1);
+  var dryGain = 0.8;
+  smooth(nodes.dryL.gain, dryGain, 0.1);
+  smooth(nodes.dryR.gain, dryGain, 0.1);
+
+  smooth(nodes.master.gain, S.volume * 0.85, 0.06);
+}
+
+function setAudioUI() {
+  document.getElementById("audioState").textContent = audioOn ? "音声 再生中" : (AC ? "音声 停止中" : "音声 未開始");
+  document.getElementById("audioPill").className = "pill" + (audioOn ? " on" : "");
+  document.getElementById("powerBtn").textContent = audioOn ? "音声停止" : "音声開始";
+  document.getElementById("specIdle").style.display = audioOn ? "none" : "flex";
+}
+function startAudio() {
+  if (!AC) buildAudio();
+  var p = AC.resume();
+  audioOn = true; userStopped = false;
+  if (p && p.catch) p.catch(function () {});
+  setAudioUI();
+}
+function stopAudio() {
+  audioOn = false; userStopped = true;
+  if (AC && nodes) {
+    nodes.master.gain.setTargetAtTime(0, AC.currentTime, 0.08);
+    setTimeout(function () { if (!audioOn && AC) AC.suspend(); }, 350);
+  }
+  setAudioUI();
+}
+document.getElementById("powerBtn").addEventListener("click", function () {
+  if (audioOn) stopAudio(); else startAudio();
+});
+function maybeAutoStart() { if (!audioOn && !userStopped) startAudio(); }
+
+/* ---------- knob UI ---------- */
+var knob = document.getElementById("knob");
+var ticksG = document.getElementById("ticks");
+var SVGNS = "http://www.w3.org/2000/svg";
+function polar(cx, cy, r, deg) {
+  var a = (deg - 90) * Math.PI / 180;
+  return [cx + r * Math.cos(a), cy + r * Math.sin(a)];
+}
+function arcPath(r, fromDeg, toDeg) {
+  var p1 = polar(140, 140, r, fromDeg), p2 = polar(140, 140, r, toDeg);
+  var large = Math.abs(toDeg - fromDeg) > 180 ? 1 : 0;
+  return "M" + p1[0].toFixed(1) + " " + p1[1].toFixed(1) +
+         " A" + r + " " + r + " 0 " + large + " 1 " + p2[0].toFixed(1) + " " + p2[1].toFixed(1);
+}
+function knobAngle() {
+  if (S.mode === "direct") return -135 + 270 * (S.target / MAXV);
+  return -120 + 30 * S.notch;
+}
+function buildTicks() {
+  while (ticksG.firstChild) ticksG.removeChild(ticksG.firstChild);
+  var items = [];
+  if (S.mode === "direct") {
+    for (var v = 0; v <= MAXV; v += 10) items.push({ deg: -135 + 270 * v / MAXV, label: (v % 30 === 0 || v === MAXV) ? String(v) : null, major: v % 30 === 0 });
+  } else {
+    NOTCHES.forEach(function (n, i) { items.push({ deg: -120 + 30 * i, label: n.id, major: true }); });
+  }
+  items.forEach(function (it) {
+    var p1 = polar(140, 140, it.major ? 112 : 116, it.deg);
+    var p2 = polar(140, 140, 122, it.deg);
+    var line = document.createElementNS(SVGNS, "line");
+    line.setAttribute("x1", p1[0]); line.setAttribute("y1", p1[1]);
+    line.setAttribute("x2", p2[0]); line.setAttribute("y2", p2[1]);
+    line.setAttribute("stroke", "var(--muted)"); line.setAttribute("stroke-width", it.major ? 2 : 1);
+    ticksG.appendChild(line);
+    if (it.label) {
+      var pt = polar(140, 140, 133, it.deg);
+      var t = document.createElementNS(SVGNS, "text");
+      t.setAttribute("x", pt[0]); t.setAttribute("y", pt[1]);
+      t.setAttribute("text-anchor", "middle"); t.setAttribute("dominant-baseline", "middle");
+      t.setAttribute("font-size", "11"); t.setAttribute("fill", "var(--muted)");
+      t.textContent = it.label;
+      ticksG.appendChild(t);
+    }
+  });
+  var track = document.getElementById("arcTrack");
+  var range = S.mode === "direct" ? [-135, 135] : [-120, 120];
+  track.setAttribute("d", arcPath(103, range[0], range[1]));
+  track.setAttribute("stroke", "var(--surface3)");
+  document.getElementById("arcValue").setAttribute("stroke", "var(--lav)");
+  document.getElementById("knobFace").setAttribute("fill", "var(--surface2)");
+  document.getElementById("knobFace").setAttribute("stroke", "var(--border)");
+  document.getElementById("pointerLine").setAttribute("stroke", "var(--primary)");
+  document.getElementById("pointerDot").setAttribute("fill", "var(--primary)");
+}
+function renderKnob() {
+  var deg = knobAngle();
+  document.getElementById("pointer").setAttribute("transform", "rotate(" + deg + " 140 140)");
+  var from = S.mode === "direct" ? -135 : -90;
+  var arc = document.getElementById("arcValue");
+  if (Math.abs(deg - from) < 0.5) arc.setAttribute("d", "");
+  else if (deg > from) arc.setAttribute("d", arcPath(103, from, deg));
+  else arc.setAttribute("d", arcPath(103, deg, from));
+  if (S.mode === "direct") {
+    document.getElementById("knobBig").textContent = Math.round(S.target);
+    document.getElementById("knobUnit").textContent = "目標速度 km/h";
+    knob.setAttribute("aria-valuenow", Math.round(S.target));
+    knob.setAttribute("aria-valuetext", "目標速度 " + Math.round(S.target) + " km/h");
+  } else {
+    document.getElementById("knobBig").textContent = NOTCHES[S.notch].id;
+    document.getElementById("knobUnit").textContent = NOTCHES[S.notch].label;
+    knob.setAttribute("aria-valuenow", S.notch);
+    knob.setAttribute("aria-valuetext", "ノッチ " + NOTCHES[S.notch].label);
+  }
+  var slider = document.getElementById("targetSlider");
+  slider.max = MAXV;
+  slider.value = Math.round(S.target);
+  slider.disabled = S.mode !== "direct";
+  document.getElementById("targetOut").textContent = Math.round(S.target) + " km/h";
+}
+function setTarget(v) { S.target = clamp(v, 0, MAXV); renderKnob(); }
+function setNotch(i) { S.notch = clamp(Math.round(i), 0, NOTCHES.length - 1); renderKnob(); }
+
+var drag = null;
+knob.addEventListener("pointerdown", function (e) {
+  maybeAutoStart();
+  drag = { y: e.clientY, target: S.target, notch: S.notch };
+  knob.setPointerCapture(e.pointerId);
+  e.preventDefault();
+});
+knob.addEventListener("pointermove", function (e) {
+  if (!drag) return;
+  var dy = drag.y - e.clientY;
+  if (S.mode === "direct") setTarget(drag.target + dy * 0.55);
+  else setNotch(drag.notch + dy / 38);
+});
+function endDrag() { drag = null; }
+knob.addEventListener("pointerup", endDrag);
+knob.addEventListener("pointercancel", endDrag);
+knob.addEventListener("wheel", function (e) {
+  e.preventDefault(); maybeAutoStart();
+  var step = e.deltaY < 0 ? 1 : -1;
+  if (S.mode === "direct") setTarget(S.target + step * 5);
+  else setNotch(S.notch + step);
+}, { passive: false });
+knob.addEventListener("keydown", function (e) {
+  var handled = true;
+  if (e.key === "ArrowUp" || e.key === "ArrowRight") {
+    if (S.mode === "direct") setTarget(S.target + (e.shiftKey ? 1 : 5)); else setNotch(S.notch + 1);
+  } else if (e.key === "ArrowDown" || e.key === "ArrowLeft") {
+    if (S.mode === "direct") setTarget(S.target - (e.shiftKey ? 1 : 5)); else setNotch(S.notch - 1);
+  } else if (e.key === "Home") {
+    if (S.mode === "direct") setTarget(0); else setNotch(0);
+  } else if (e.key === "End") {
+    if (S.mode === "direct") setTarget(MAXV); else setNotch(NOTCHES.length - 1);
+  } else handled = false;
+  if (handled) { e.preventDefault(); maybeAutoStart(); }
+});
+document.getElementById("targetSlider").addEventListener("input", function (e) {
+  maybeAutoStart(); setTarget(parseFloat(e.target.value));
+});
+
+/* ---------- profile apply / preset / A-B ---------- */
+function setSlider(id, outId, value, text) {
+  document.getElementById(id).value = value;
+  document.getElementById(outId).textContent = text;
+}
+function bottomFmt(v) { return "fc " + Math.round(v) + " Hz\n主成分 " + Math.round(2 * v) + " Hz"; }
+function updateModesText() {
+  var cr = crashParams();
+  document.getElementById("pfModes").textContent =
+    "非同期：約" + cr.start_kmh + " km/hまで" + Math.round(2 * S.carrier) + " Hz維持 → 約" +
+    cr.bottom_kmh + " km/hで約" + Math.round(2 * S.bottomFc) +
+    " Hzへ下降 → 約" + (cr.rise_end_kmh || cr.bottom_kmh + 7) + " km/hまでに約" +
+    Math.round(S.carrier * (cr.peak_ratio || 2.333)) +
+    " Hzへ急上昇 → 同期 広域3パルス → 約" + (cr.one_pulse_kmh || 72) +
+    " km/hから同期 1パルス（推定）";
+}
+function applyProfile(key) {
+  S.preset = key;
+  PROFILE = PROFILES[key];
+  MECH = PROFILE.mechanics;
+  MAXV = MECH.max_speed_kmh;
+  S.carrier = PROFILE.inverter.carrier_hz || 1050;
+  S.bottomFc = clamp(Math.round(S.carrier * crashParams().bottom_ratio / 20) * 10, 550, 950);
+  S.fc = mainFreq();
+  S.mix = { pwm: PROFILE.mix.pwm_gain, gear: PROFILE.mix.gear_gain, fan: PROFILE.mix.fan_gain };
+  S.resonators = PROFILE.resonators || [];
+  if (PROFILE.space) {
+    S.reverb = PROFILE.space.reverb_wet != null ? PROFILE.space.reverb_wet : S.reverb;
+    S.drive = PROFILE.space.drive != null ? PROFILE.space.drive : S.drive;
+  }
+  S.target = clamp(S.target, 0, MAXV);
+  S.v = clamp(S.v, 0, MAXV);
+
+  document.getElementById("vehicleTitle").textContent = PROFILE.meta.name;
+  document.getElementById("pfName").textContent = PROFILE.meta.name;
+  document.getElementById("pfMech").textContent = MECH.wheel_diameter_mm + " mm / " + MECH.gear_ratio;
+  document.getElementById("pfPinion").textContent = MECH.pinion_teeth + " / " + MECH.pole_pairs;
+  document.getElementById("pfMax").textContent = MAXV + " km/h / " + (MECH.accel_kmh_s || "-") + " km/h/s";
+  document.getElementById("pfCarrier").textContent =
+    "fc 約" + S.carrier + " Hz / 主成分 2fc 約" + Math.round(2 * S.carrier) + " Hz" +
+    (key === "e231" ? "（実車サンプル解析に基づく推定）" : "") +
+    " / 揺らぎ ±" + Math.round((PROFILE.inverter.random_width_hz || 0) / 2) + " Hz";
+  updateModesText();
+  document.getElementById("pfRes").textContent =
+    S.resonators.length + "段（" + S.resonators.map(function (r) { return r.freq_hz; }).join(" / ") + " Hz）";
+  document.getElementById("pfMix").textContent =
+    "PWM " + S.mix.pwm.toFixed(2) + " / 歯車 " + S.mix.gear.toFixed(2) + " / ファン " + S.mix.fan.toFixed(2);
+  document.getElementById("roFgLabel").textContent = "歯車噛み合い fg = " + MECH.pinion_teeth + "·fr";
+  document.getElementById("presetE231").setAttribute("aria-pressed", key === "e231");
+  document.getElementById("presetSample").setAttribute("aria-pressed", key === "sample");
+  knob.setAttribute("aria-valuemax", S.mode === "direct" ? MAXV : NOTCHES.length - 1);
+
+  setSlider("carrierSlider", "carrierOut", S.carrier, Math.round(S.carrier) + " Hz");
+  setSlider("bottomSlider", "bottomOut", S.bottomFc, bottomFmt(S.bottomFc));
+  setSlider("pwmSlider", "pwmOut", S.mix.pwm, S.mix.pwm.toFixed(2));
+  setSlider("gearSlider", "gearOut", S.mix.gear, S.mix.gear.toFixed(2));
+  setSlider("fanSlider", "fanOut", S.mix.fan, S.mix.fan.toFixed(2));
+  setSlider("reverbSlider", "reverbOut", S.reverb, S.reverb.toFixed(2));
+  setSlider("driveSlider", "driveOut", S.drive, S.drive.toFixed(2));
+  var r0 = S.resonators[0] || { freq_hz: 420, q: 3, gain_db: 0 };
+  setSlider("resFreqSlider", "resFreqOut", r0.freq_hz, Math.round(r0.freq_hz) + " Hz");
+  setSlider("resQSlider", "resQOut", r0.q, Number(r0.q).toFixed(1));
+  setSlider("resGainSlider", "resGainOut", r0.gain_db,
+            (r0.gain_db >= 0 ? "+" : "") + Number(r0.gain_db).toFixed(1) + " dB");
+  document.getElementById("jsonArea").value = JSON.stringify(PROFILE, null, 2);
+  buildTicks(); renderKnob(); renderReadouts();
+}
+document.getElementById("presetE231").addEventListener("click", function () { applyProfile("e231"); });
+document.getElementById("presetSample").addEventListener("click", function () { applyProfile("sample"); });
+
+
+/* JSON hot reload */
+function jsonMessage(text, isErr) {
+  var el = document.getElementById("jsonMsg");
+  el.textContent = text;
+  el.className = "json-msg " + (isErr ? "err" : "ok");
+}
+function isNum(x) { return typeof x === "number" && isFinite(x); }
+function validateProfile(p) {
+  if (!p || typeof p !== "object") return "オブジェクトではありません";
+  if (!p.meta || typeof p.meta.name !== "string") return "meta.name（文字列）が必要です";
+  var m = p.mechanics;
+  if (!m) return "mechanics が必要です";
+  var keys = ["wheel_diameter_mm", "gear_ratio", "pinion_teeth", "pole_pairs", "max_speed_kmh"];
+  for (var i = 0; i < keys.length; i++) {
+    if (!isNum(m[keys[i]]) || m[keys[i]] <= 0) return "mechanics." + keys[i] + " は正の数値が必要です";
+  }
+  if (m.max_speed_kmh > 400) return "mechanics.max_speed_kmh が大きすぎます";
+  if (!p.inverter) return "inverter が必要です";
+  if (p.inverter.crash != null) {
+    var cr = p.inverter.crash;
+    var ckeys = ["start_kmh", "bottom_kmh", "bottom_ratio", "rise_end_kmh", "peak_ratio"];
+    for (var j = 0; j < ckeys.length; j++) {
+      if (!isNum(cr[ckeys[j]]) || cr[ckeys[j]] <= 0)
+        return "inverter.crash." + ckeys[j] + " は正の数値が必要です";
+    }
+    if (cr.bottom_kmh <= cr.start_kmh)
+      return "inverter.crash.bottom_kmh は start_kmh より大きい値が必要です";
+    if (cr.rise_end_kmh <= cr.bottom_kmh)
+      return "inverter.crash.rise_end_kmh は bottom_kmh より大きい値が必要です";
+    if (cr.one_pulse_kmh != null && (!isNum(cr.one_pulse_kmh) || cr.one_pulse_kmh <= cr.rise_end_kmh))
+      return "inverter.crash.one_pulse_kmh は rise_end_kmh より大きい数値が必要です";
+  }
+  if (p.inverter.carrier_hz != null && !isNum(p.inverter.carrier_hz))
+    return "inverter.carrier_hz は数値が必要です";
+  if (!Array.isArray(p.resonators)) return "resonators（配列）が必要です";
+  for (var k = 0; k < p.resonators.length; k++) {
+    var r = p.resonators[k];
+    if (!r || !isNum(r.freq_hz) || !isNum(r.q) || !isNum(r.gain_db))
+      return "resonators[" + k + "] は freq_hz / q / gain_db（数値）が必要です";
+  }
+  if (!p.mix || !isNum(p.mix.pwm_gain) || !isNum(p.mix.gear_gain) || !isNum(p.mix.fan_gain))
+    return "mix.pwm_gain / gear_gain / fan_gain（数値）が必要です";
+  return null;
+}
+document.getElementById("jsonApply").addEventListener("click", function () {
+  var text = document.getElementById("jsonArea").value;
+  var parsed;
+  try {
+    parsed = JSON.parse(text);
+  } catch (e) {
+    jsonMessage("JSON構文エラー: " + e.message + "（現在のプロファイルを維持しています）", true);
+    return;
+  }
+  var err = validateProfile(parsed);
+  if (err) {
+    jsonMessage("検証エラー: " + err + "（現在のプロファイルを維持しています）", true);
+    return;
+  }
+  if (!parsed.space) parsed.space = { reverb_wet: S.reverb, drive: S.drive };
+  PROFILES[S.preset] = parsed;
+  applyProfile(S.preset);
+  jsonMessage("適用しました（" + parsed.meta.name + "）。再生中でも即座に反映されます。", false);
+});
+document.getElementById("jsonReset").addEventListener("click", function () {
+  PROFILES[S.preset] = S.preset === "e231" ? e231Profile() : sampleProfile();
+  applyProfile(S.preset);
+  jsonMessage("プリセット初期値に戻しました。", false);
+});
+
+/* ---------- mode / option controls ---------- */
+function setMode(mode) {
+  if (S.mode === mode) return;
+  S.mode = mode;
+  if (mode === "notch") S.notch = 3;
+  else S.target = Math.round(S.v);
+  document.getElementById("modeDirect").setAttribute("aria-pressed", mode === "direct");
+  document.getElementById("modeNotch").setAttribute("aria-pressed", mode === "notch");
+  knob.setAttribute("aria-valuemax", mode === "direct" ? MAXV : NOTCHES.length - 1);
+  buildTicks(); renderKnob();
+}
+document.getElementById("modeDirect").addEventListener("click", function () { setMode("direct"); });
+document.getElementById("modeNotch").addEventListener("click", function () { setMode("notch"); });
+document.querySelectorAll("[data-scale]").forEach(function (btn) {
+  btn.addEventListener("click", function () {
+    S.timeScale = parseFloat(btn.getAttribute("data-scale"));
+    document.querySelectorAll("[data-scale]").forEach(function (b) {
+      b.setAttribute("aria-pressed", b === btn);
+    });
+  });
+});
+document.getElementById("loadAuto").addEventListener("click", function () {
+  S.holdLoad = false;
+  this.setAttribute("aria-pressed", "true");
+  document.getElementById("loadHold").setAttribute("aria-pressed", "false");
+});
+document.getElementById("loadHold").addEventListener("click", function () {
+  S.holdLoad = true;
+  this.setAttribute("aria-pressed", "true");
+  document.getElementById("loadAuto").setAttribute("aria-pressed", "false");
+});
+
+/* presets */
+document.getElementById("presetDepart").addEventListener("click", function () {
+  maybeAutoStart();
+  if (S.mode === "direct") setTarget(80); else setNotch(7);
+});
+document.getElementById("presetCoast").addEventListener("click", function () {
+  maybeAutoStart();
+  if (S.mode === "direct") setTarget(Math.round(S.v)); else setNotch(3);
+});
+document.getElementById("presetStop").addEventListener("click", function () {
+  maybeAutoStart();
+  if (S.mode === "direct") setTarget(0); else setNotch(1);
+});
+document.getElementById("presetJump").addEventListener("click", function () {
+  maybeAutoStart();
+  if (S.mode === "direct") setTarget(S.target > 50 ? 0 : 100);
+  else setNotch(S.notch > 3 ? 0 : 8);
+});
+
+/* adjustment sliders */
+function bindSlider(id, outId, fmt, apply) {
+  var el = document.getElementById(id);
+  el.addEventListener("input", function () {
+    var v = parseFloat(el.value);
+    apply(v);
+    document.getElementById(outId).textContent = fmt(v);
+  });
+}
+bindSlider("volSlider", "volOut", function (v) { return v.toFixed(2); }, function (v) { S.volume = v; });
+bindSlider("carrierSlider", "carrierOut", function (v) { return Math.round(v) + " Hz"; },
+  function (v) {
+    S.carrier = v; PROFILE.inverter.carrier_hz = v;
+    if (PROFILE.inverter.crash) PROFILE.inverter.crash.bottom_ratio = 2 * S.bottomFc / v;
+    updateModesText();
+  });
+bindSlider("bottomSlider", "bottomOut", bottomFmt,
+  function (v) {
+    S.bottomFc = v;
+    if (PROFILE.inverter.crash) PROFILE.inverter.crash.bottom_ratio = 2 * v / S.carrier;
+    updateModesText();
+  });
+bindSlider("pwmSlider", "pwmOut", function (v) { return v.toFixed(2); }, function (v) { S.mix.pwm = v; });
+bindSlider("gearSlider", "gearOut", function (v) { return v.toFixed(2); }, function (v) { S.mix.gear = v; });
+bindSlider("fanSlider", "fanOut", function (v) { return v.toFixed(2); }, function (v) { S.mix.fan = v; });
+bindSlider("driveSlider", "driveOut", function (v) { return v.toFixed(2); }, function (v) { S.drive = v; });
+bindSlider("reverbSlider", "reverbOut", function (v) { return v.toFixed(2); }, function (v) { S.reverb = v; });
+function res0() {
+  if (!S.resonators[0]) S.resonators[0] = { freq_hz: 420, q: 3, gain_db: 0 };
+  return S.resonators[0];
+}
+bindSlider("resFreqSlider", "resFreqOut", function (v) { return Math.round(v) + " Hz"; },
+  function (v) { res0().freq_hz = v; });
+bindSlider("resQSlider", "resQOut", function (v) { return v.toFixed(1); },
+  function (v) { res0().q = v; });
+bindSlider("resGainSlider", "resGainOut",
+  function (v) { return (v >= 0 ? "+" : "") + v.toFixed(1) + " dB"; },
+  function (v) { res0().gain_db = v; });
+
+/* ---------- spectrogram ---------- */
+var spec = document.getElementById("spec");
+var sctx = spec.getContext("2d");
+sctx.fillStyle = "#150735"; sctx.fillRect(0, 0, spec.width, spec.height);
+var palette = [];
+for (var pi = 0; pi < 256; pi++) {
+  var t = pi / 255, r, g, b;
+  if (t < 0.35) { var u = t / 0.35; r = 21 + 60 * u; g = 7 + 25 * u; b = 53 + 110 * u; }
+  else if (t < 0.75) { var u2 = (t - 0.35) / 0.4; r = 81 + 102 * u2; g = 32 + 130 * u2; b = 163 + 75 * u2; }
+  else { var u3 = (t - 0.75) / 0.25; r = 183 + 72 * u3; g = 162 + 93 * u3; b = 238 + 17 * u3; }
+  palette.push("rgb(" + Math.round(r) + "," + Math.round(g) + "," + Math.round(b) + ")");
+}
+var freqData = null, timeData = null;
+function drawSpectrogram() {
+  if (!AC || !nodes || !audioOn) return;
+  var an = nodes.analyser;
+  if (!freqData) { freqData = new Uint8Array(an.frequencyBinCount); timeData = new Float32Array(an.fftSize); }
+  an.getByteFrequencyData(freqData);
+  var W = spec.width, H = spec.height, shift = 2;
+  sctx.drawImage(spec, -shift, 0);
+  var nyq = AC.sampleRate / 2;
+  for (var y = 0; y < H; y++) {
+    var frac = 1 - y / H;
+    var freq = 50 * Math.pow(6000 / 50, frac);
+    var bin = Math.min(freqData.length - 1, Math.round(freq / nyq * freqData.length));
+    sctx.fillStyle = palette[freqData[bin]];
+    sctx.fillRect(W - shift, y, shift, 1);
+  }
+  an.getFloatTimeDomainData(timeData);
+  var peak = 0;
+  for (var i = 0; i < timeData.length; i += 4) peak = Math.max(peak, Math.abs(timeData[i]));
+  document.getElementById("levelFill").style.width = Math.min(100, peak * 100) + "%";
+  document.getElementById("levelVal").textContent =
+    peak > 0.0001 ? (20 * Math.log10(peak)).toFixed(1) + " dBFS" : "−∞ dBFS";
+}
+
+/* ---------- readouts + main loop ---------- */
+function fmt(x, digits) { return x.toFixed(digits); }
+function renderReadouts() {
+  var d = derived();
+  document.getElementById("speedBig").textContent = fmt(S.v, 1);
+  var st = driveState();
+  var pill = document.getElementById("statePill");
+  pill.textContent = st;
+  pill.className = "state-pill" + (st.indexOf("力行") === 0 ? " power" : st === "回生" ? " regen" : "");
+  document.getElementById("modePill").textContent = trajectoryLabel();
+  document.getElementById("roFr").innerHTML = fmt(d.fr, 1) + " <small>Hz</small>";
+  document.getElementById("roRpm").innerHTML = Math.round(d.rpm) + " <small>rpm</small>";
+  document.getElementById("roF1").innerHTML = fmt(d.f1, 1) + " <small>Hz</small>";
+  document.getElementById("roFc").innerHTML = Math.round(S.fc) + " <small>Hz</small>";
+  document.getElementById("roFg").innerHTML = Math.round(d.fg) + " <small>Hz</small>";
+  document.getElementById("roAcc").innerHTML = fmt(S.acc, 2) + " <small>km/h/s</small>";
+  document.getElementById("torqueVal").textContent = fmt(S.torque, 2);
+  var fill = document.getElementById("torqueFill");
+  var pct = Math.abs(S.torque) * 50;
+  fill.style.width = pct + "%";
+  fill.style.left = S.torque >= 0 ? "50%" : (50 - pct) + "%";
+}
+var lastT = performance.now();
+function loop(now) {
+  var dt = (now - lastT) / 1000; lastT = now;
+  stepPhysics(dt);
+  updateAudio();
+  renderReadouts();
+  drawSpectrogram();
+  requestAnimationFrame(loop);
+}
+applyProfile("e231");
+setAudioUI();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
