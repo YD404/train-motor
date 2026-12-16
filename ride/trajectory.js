@@ -3,9 +3,10 @@
  *
  * 純粋関数のみ。ブラウザ（window.RideTrajectory）とNode（module.exports）の両方で使える。
  *
- * 入力（内部形式、ODPT変換後の想定形式）:
+ * 入力（内部形式、時刻表ソース・ODPT変換後の共通形式）:
  *   train = {
- *     id, typeLabel, destinationLabel, direction: "down"|"up"（省略時は停車駅順から推定）,
+ *     id, trainNumber, typeLabel, trainName, destinationLabel, originLabel,
+ *     viaUenoTokyo, direction: "down"|"up"（省略時は停車駅順から推定）,
  *     stops: [ { station: 駅index, dep: 発時刻秒|null, arr: 着時刻秒|null }, ... ]  // 走行順
  *   }
  *   時刻は運用日基準の連続秒（4:00境界、0:00〜3:59 は 24:00〜27:59 として渡す。
@@ -20,7 +21,7 @@
 (function (root) {
   "use strict";
 
-  var Stations = (typeof module !== "undefined" && module.exports)
+  var DefaultStations = (typeof module !== "undefined" && module.exports)
     ? require("./stations.js")
     : root.RideStations;
 
@@ -32,6 +33,7 @@
     limitRelaxMax: 1.25,   // 最高速度一時緩和の上限倍率
     cruiseTargetKmh: 100,  // 標準走行時間の巡航目標
     minDwellSec: 15,
+    defaultArrOnlyDwellSec: 30, // 中間駅が着時刻のみ表記の場合の標準停車時間
     longDwellSec: 90,
     torqueRampSec: 0.4,
     regenFadeHiKmh: 8     // これ以下で回生トルクを0へフェード
@@ -48,18 +50,15 @@
 
   /**
    * 標準走行時間（秒）: 加速→巡航→減速の台形で距離を走る時間。
-   * 実データ取得後は時刻表の駅間所要時間中央値から導出した値へ差し替える前提の初期値。
    */
   function standardRunSec(distKm, limitKmh, opts) {
     var o = Object.assign({}, DEFAULTS, opts || {});
     var vp = Math.min(limitKmh, o.cruiseTargetKmh);
     var a = o.accelKmhS, d = o.decelKmhS;
-    // 加減速で稼ぐ距離 km
     var rampDist = (vp * vp / 2) * (1 / a + 1 / d) / 3600;
     if (distKm >= rampDist) {
       return vp / a + vp / d + (distKm - rampDist) * 3600 / vp;
     }
-    // 三角プロファイル
     var vPeak = Math.sqrt(2 * distKm * 3600 / (1 / a + 1 / d));
     return vPeak * (1 / a + 1 / d);
   }
@@ -68,23 +67,15 @@
    * 1走行ブロックの速度プロファイルを解く。
    * 距離 distKm を runSec 秒で、初速・終速0で走る。
    * フェーズ: 加速(a) → 巡航/惰行(peak→brakeStartへ線形) → 減速(d)
-   * 返り値: { peakKmh, brakeStartKmh, tAccel, tCruise, tBrake, a, d, coast,
-   *           relaxedLimit, earlyWaitSec }
-   * earlyWaitSec: 三角プロファイルでも時間が余る場合に到着駅で待つ秒数
-   *   （位置は到着駅で停車として扱い、到着時刻の一致を保つ）
    */
   function solveProfile(distKm, runSec, limitKmh, opts) {
     var o = Object.assign({}, DEFAULTS, opts || {});
     var D = distKm * 3600; // km/h・秒 単位の距離
 
     function solveWith(a, d, limit, droop) {
-      // 未知数 peak, tCruise。brakeStart = droop * peak
-      // T = peak/a + tCruise + droop*peak/d
-      // D = peak^2/(2a) + (peak+droop*peak)/2 * tCruise + (droop*peak)^2/(2d)
       var kT = 1 / a + droop / d;
       var kD = 1 / (2 * a) + droop * droop / (2 * d);
       var mid = (1 + droop) / 2;
-      // tCruise = T - kT*peak を代入: D = kD*peak^2 + mid*peak*(T - kT*peak)
       var A = kD - mid * kT;
       var B = mid * runSec;
       var peak;
@@ -121,7 +112,6 @@
       };
     }
 
-    // まず巡航（droop=1）で解き、peakが上限の95%未満で巡航が長ければ惰行（droop=0.94）で解き直す
     var sol = solveWith(o.accelKmhS, o.decelKmhS, limitKmh, 1);
     if (sol && sol.tCruise >= 0 && sol.peak <= limitKmh) {
       if (sol.tCruise > 30 && sol.peak < 0.95 * limitKmh) {
@@ -131,14 +121,12 @@
       return finalize(sol, false);
     }
     if (sol && sol.tCruise < 0 && sol.peak <= limitKmh) {
-      // 三角プロファイル: tCruise=0 として距離からpeakを決める（余りは到着駅で待つ）
       var a0 = o.accelKmhS, d0 = o.decelKmhS;
       var peakTri = Math.sqrt(2 * D / (1 / a0 + 1 / d0));
       if (peakTri <= limitKmh) {
         return finalize({ peak: peakTri, tCruise: 0, a: a0, d: d0, droop: 1, limit: limitKmh }, false);
       }
     }
-    // 破綻吸収: 加減速度引き上げ → 最高速度一時緩和（計画4.3。停車短縮は到着推定側で実施済み）
     var attempts = [
       { a: o.accelCapKmhS, d: o.decelCapKmhS, limit: limitKmh, relaxed: false },
       { a: o.accelCapKmhS, d: o.decelCapKmhS, limit: limitKmh * 1.1, relaxed: true },
@@ -155,8 +143,6 @@
         }
       }
     }
-    // 最終フォールバック: 到着一致を優先し、必要量まで上限緩和→加減速度引き上げを続ける
-    // （物理的に不可能な時刻表入力でも位置・到着の整合を壊さない。緩和として報告される）
     var sCap = solveWith(o.accelCapKmhS, o.decelCapKmhS, Infinity, 1);
     if (sCap && sCap.tCruise >= 0) return finalize(sCap, true);
     var scales = [1.5, 2, 3, 5, 10, 30];
@@ -164,36 +150,77 @@
       var s3 = solveWith(o.accelCapKmhS * scales[j], o.decelCapKmhS * scales[j], Infinity, 1);
       if (s3 && s3.tCruise >= 0) return finalize(s3, true);
     }
-    // ここには到達しない想定（平均速度そのもので巡航）
     var vAvg = D / runSec;
     return finalize({ peak: vAvg, tCruise: runSec, a: o.accelCapKmhS * 30, d: o.decelCapKmhS * 30, droop: 1, limit: limitKmh }, true);
   }
 
   /**
    * 列車を走行ブロック列へ変換する。
-   * 着時刻欠落時は計画4.2の推定（次駅到着=当駅発+標準走行時間、残りは次駅停車。
-   * 90秒超は長時間停車として全量停車、負値は最小停車まで短縮して走行圧縮）。
+   * - 着時刻欠落（発時刻のみ）: 次駅到着=当駅発+標準走行時間、残りを次駅停車として推定。
+   * - 発時刻欠落（中間駅で着時刻のみ）: 次駅までの余裕から標準停車時間（最大30秒）を推定し、
+   *   到着時刻の一致を保ちながら自然な停車時間を確保する。
    */
   function prepareTrain(train, opts) {
     var o = Object.assign({}, DEFAULTS, opts || {});
+    var geom = (opts && opts.geometry) ? opts.geometry : DefaultStations;
+    var stationList = geom.STATIONS;
+
     var stops = train.stops.map(function (s) {
       return {
         station: s.station,
         dep: normalizeServiceSec(s.dep),
-        arr: normalizeServiceSec(s.arr)
+        arr: normalizeServiceSec(s.arr),
+        estimated: !!s.estimated,
+        lineHint: s.lineHint || null,
+        forceOutOfMapToNext: !!s.forceOutOfMapToNext,
+        forceOutOfMapFromPrev: !!s.forceOutOfMapFromPrev
       };
     });
+
+    // 中間駅で「着時刻のみ」表記の駅に自然な発車時刻を補完（紙時刻表の上り品川・新橋等）
+    for (var si = 1; si < stops.length - 1; si++) {
+      var cur = stops[si];
+      var nxt = stops[si + 1];
+      if (cur.arr != null && cur.dep == null) {
+        var nextTime = nxt.arr != null ? nxt.arr : nxt.dep;
+        if (nextTime != null) {
+          var dKm = Math.abs(stationList[nxt.station].km - stationList[cur.station].km);
+          var lim = geom.blockLimitKmh(cur.station, nxt.station);
+          var stdNext = standardRunSec(dKm, lim, o);
+          var avail = nextTime - cur.arr;
+          var slack = avail - stdNext;
+          var estDwell = 0;
+          if (slack >= o.defaultArrOnlyDwellSec) {
+            estDwell = o.defaultArrOnlyDwellSec;
+          } else if (slack >= o.minDwellSec) {
+            estDwell = Math.floor(slack);
+          } else if (avail > 30) {
+            estDwell = Math.min(o.minDwellSec, Math.max(0, Math.floor(avail - 20)));
+          }
+          if (estDwell > 0) {
+            cur.dep = cur.arr + estDwell;
+          }
+        }
+      }
+    }
+
     var direction = train.direction ||
       (stops[stops.length - 1].station >= stops[0].station ? "down" : "up");
-    var dirSign = direction === "down" ? 1 : -1;
+    var firstKm = stationList[stops[0].station].km;
+    var lastKm = stationList[stops[stops.length - 1].station].km;
+    var dirSign = lastKm !== firstKm
+      ? (lastKm > firstKm ? 1 : -1)
+      : (direction === "down" ? 1 : -1);
 
     var blocks = [];
     for (var i = 0; i < stops.length - 1; i++) {
       var A = stops[i], B = stops[i + 1];
-      var kmA = Stations.STATIONS[A.station].km;
-      var kmB = Stations.STATIONS[B.station].km;
+      var stA = stationList[A.station];
+      var stB = stationList[B.station];
+      var kmA = stA.km;
+      var kmB = stB.km;
       var distKm = Math.abs(kmB - kmA);
-      var limit = Stations.blockLimitKmh(A.station, B.station);
+      var limit = geom.blockLimitKmh(A.station, B.station);
       var depA = A.dep != null ? A.dep : A.arr;
       var arrB, dwellB, estimated = false, longDwell = false;
       if (B.arr != null) {
@@ -205,7 +232,6 @@
         var arrEst = depA + std;
         var dwellEst = B.dep - arrEst;
         if (dwellEst < o.minDwellSec) {
-          // 標準より速い: 停車を最小まで短縮し、走行時間を圧縮して解く
           dwellB = Math.max(0, Math.min(o.minDwellSec, B.dep - depA - 10));
           arrB = B.dep - dwellB;
         } else {
@@ -220,9 +246,14 @@
       }
       var runSec = Math.max(10, arrB - depA);
       var profile = solveProfile(distKm, runSec, limit, o);
+      var isOutOfMapBlock = (stA.inMap === false || stB.inMap === false) ||
+        (A.forceOutOfMapToNext === true) ||
+        (B.forceOutOfMapFromPrev === true);
       blocks.push({
         fromStation: A.station,
         toStation: B.station,
+        fromStationName: stA.name,
+        toStationName: stB.name,
         kmFrom: kmA,
         kmTo: kmB,
         distKm: distKm,
@@ -232,6 +263,8 @@
         dwellAfterSec: dwellB,
         estimatedArrival: estimated,
         longDwell: longDwell,
+        outOfMap: isOutOfMapBlock,
+        lineHint: B.lineHint || stB.line || stA.line || null,
         profile: profile
       });
     }
@@ -241,26 +274,31 @@
       : (first.dep != null ? first.dep - 60 : (blocks[0] ? blocks[0].depSec : 0));
     var endSec = blocks.length ? blocks[blocks.length - 1].arrSec
       : (last.arr != null ? last.arr : last.dep);
-    // 終端駅で発時刻のみ（区間外へ直通）なら発車時点で範囲外
     if (last.arr == null && last.dep != null && blocks.length) {
       endSec = Math.max(endSec, last.dep);
     }
 
     return {
       id: train.id,
+      trainNumber: train.trainNumber || "",
       typeLabel: train.typeLabel || "普通",
+      trainName: train.trainName || train.typeLabel || "普通",
+      originLabel: train.originLabel || "",
       destinationLabel: train.destinationLabel || "",
+      viaUenoTokyo: train.viaUenoTokyo != null ? !!train.viaUenoTokyo : null,
       direction: direction,
       dirSign: dirSign,
       stops: stops,
       blocks: blocks,
       startSec: startSec,
       endSec: endSec,
+      geometry: geom,
+      mapMinKm: o.mapMinKm != null ? o.mapMinKm : (geom.minKm != null ? geom.minKm : 0),
+      mapTotalKm: o.mapTotalKm != null ? o.mapTotalKm : geom.totalKm,
       opts: o
     };
   }
 
-  // ブロック内 t 秒（発車から）の生状態（トルクランプ前）
   function blockStateAt(block, t) {
     var p = block.profile;
     var distKm, speed, acc, phase, torque;
@@ -289,7 +327,6 @@
       phase = "減速";
       torque = -clamp(0.75 * (p.d / 2.5), 0, 1);
     } else {
-      // 到着済み（earlyWait含む）: 到着駅で停車
       distKm = block.distKm;
       speed = 0;
       acc = 0;
@@ -299,28 +336,43 @@
     return { distKm: Math.min(distKm, block.distKm), speedKmh: speed, accKmhS: acc, phase: phase, torque: torque };
   }
 
-  function stateAt(prepared, tSecRaw) {
+  function stateAt(prepared, tSecRaw, opts) {
     var o = prepared.opts;
+    var geom = prepared.geometry || DefaultStations;
+    var holdEndpoints = !!(opts && opts.holdEndpoints);
     var t = normalizeServiceSec(tSecRaw);
-    if (t < prepared.startSec || t > prepared.endSec || !prepared.blocks.length) {
+    if (!prepared.blocks.length) {
       return { active: false };
+    }
+    if (t < prepared.startSec) {
+      if (!holdEndpoints) return { active: false };
+      var firstBlock = prepared.blocks[0];
+      var preState = dwellState(prepared, firstBlock.fromStation, firstBlock, t, null);
+      preState.beforeDeparture = true;
+      preState.arrivedTerminal = false;
+      return preState;
+    }
+    if (t > prepared.endSec) {
+      if (!holdEndpoints) return { active: false };
+      var lastBlock = prepared.blocks[prepared.blocks.length - 1];
+      var postState = dwellState(prepared, lastBlock.toStation, null, t, lastBlock);
+      postState.beforeDeparture = false;
+      postState.arrivedTerminal = true;
+      return postState;
     }
     var dirSign = prepared.dirSign;
 
-    // 停車中か走行中かを判定
     for (var i = 0; i < prepared.blocks.length; i++) {
       var block = prepared.blocks[i];
       var nextBlock = prepared.blocks[i + 1] || null;
       var dwellEnd = nextBlock ? nextBlock.depSec : prepared.endSec;
 
       if (t < block.depSec) {
-        // 始発駅で発車待ち
         return dwellState(prepared, block.fromStation, block, t);
       }
       if (t <= block.arrSec) {
         var rel = t - block.depSec;
         var raw = blockStateAt(block, rel);
-        // トルクランプ（計画4.4）: フェーズ境界から torqueRampSec の間を平滑化
         var torque = raw.torque;
         var bounds = [block.profile.tAccel,
                       block.profile.tAccel + block.profile.tCruise,
@@ -335,25 +387,37 @@
             torque = before + (after - before) * smooth;
           }
         }
-        // 低速域の回生失効フェード（計画4.4）
         if (torque < 0) torque *= clamp(raw.speedKmh / o.regenFadeHiKmh, 0, 1);
 
         var km = block.kmFrom + dirSign * raw.distKm;
+        var mapMinKm = prepared.mapMinKm != null ? prepared.mapMinKm : 0;
+        var mapMaxKm = prepared.mapTotalKm != null ? prepared.mapTotalKm : geom.totalKm;
+        var outOfMap = !!block.outOfMap || km < mapMinKm - 0.001 || km > mapMaxKm + 0.001;
+        var toStObj = geom.STATIONS[block.toStation];
+        var fromStObj = geom.STATIONS[block.fromStation];
         return {
           active: true,
           km: km,
-          stationFloat: Stations.stationFloatFromKm(km),
+          stationFloat: geom.stationFloatFromKm(km),
           speedKmh: raw.speedKmh,
           accKmhS: raw.accKmhS,
           torque: torque,
           phase: raw.phase,
           fromStation: block.fromStation,
           toStation: block.toStation,
-          nextStation: nextStationIndex(km, dirSign),
+          fromStationName: fromStObj ? fromStObj.name : "",
+          toStationName: toStObj ? toStObj.name : "",
+          nextStation: nextStationIndex(geom, km, dirSign),
           nextStopStation: block.toStation,
+          nextStopStationName: toStObj ? toStObj.name : "",
           nextArrivalSec: block.arrSec,
           dwellStation: raw.phase === "停車" ? block.toStation : null,
+          dwellStationName: raw.phase === "停車" && toStObj ? toStObj.name : null,
           relaxedLimit: block.profile.relaxedLimit,
+          outOfMap: outOfMap,
+          lineHint: block.lineHint || (toStObj && toStObj.line) || null,
+          arrivedTerminal: false,
+          beforeDeparture: false,
           blockIndex: i
         };
       }
@@ -364,8 +428,19 @@
     return { active: false };
   }
 
+  function ridingStateAt(prepared, tSecRaw) {
+    return stateAt(prepared, tSecRaw, { holdEndpoints: true });
+  }
+
   function dwellState(prepared, stationIdx, nextBlock, t, arrivedBlock) {
-    var km = Stations.STATIONS[stationIdx].km;
+    var geom = prepared.geometry || DefaultStations;
+    var stObj = geom.STATIONS[stationIdx];
+    var km = stObj.km;
+    var nextIdx = nextBlock ? nextBlock.toStation : stationIdx;
+    var nextObj = geom.STATIONS[nextIdx];
+    var mapMinKm = prepared.mapMinKm != null ? prepared.mapMinKm : 0;
+    var mapMaxKm = prepared.mapTotalKm != null ? prepared.mapTotalKm : geom.totalKm;
+    var outOfMap = (stObj && stObj.inMap === false) || km < mapMinKm - 0.001 || km > mapMaxKm + 0.001;
     return {
       active: true,
       km: km,
@@ -375,18 +450,26 @@
       torque: 0,
       phase: "停車",
       fromStation: stationIdx,
-      toStation: nextBlock ? nextBlock.toStation : stationIdx,
-      nextStation: nextBlock ? nextBlock.toStation : stationIdx,
-      nextStopStation: nextBlock ? nextBlock.toStation : stationIdx,
+      toStation: nextIdx,
+      fromStationName: stObj ? stObj.name : "",
+      toStationName: nextObj ? nextObj.name : "",
+      nextStation: nextIdx,
+      nextStopStation: nextIdx,
+      nextStopStationName: nextObj ? nextObj.name : "",
       nextArrivalSec: nextBlock && nextBlock !== arrivedBlock ? nextBlock.arrSec : t,
       dwellStation: stationIdx,
+      dwellStationName: stObj ? stObj.name : "",
       relaxedLimit: false,
+      outOfMap: outOfMap,
+      lineHint: (stObj && stObj.line) || (nextBlock && nextBlock.lineHint) || null,
+      arrivedTerminal: false,
+      beforeDeparture: false,
       blockIndex: arrivedBlock ? prepared.blocks.indexOf(arrivedBlock) : -1
     };
   }
 
-  function nextStationIndex(km, dirSign) {
-    var st = Stations.STATIONS;
+  function nextStationIndex(geom, km, dirSign) {
+    var st = geom.STATIONS;
     if (dirSign > 0) {
       for (var i = 0; i < st.length; i++) if (st[i].km > km + 1e-9) return i;
       return st.length - 1;
@@ -401,7 +484,8 @@
     standardRunSec: standardRunSec,
     solveProfile: solveProfile,
     prepareTrain: prepareTrain,
-    stateAt: stateAt
+    stateAt: stateAt,
+    ridingStateAt: ridingStateAt
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.RideTrajectory = api;

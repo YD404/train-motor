@@ -3,77 +3,1128 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="color-scheme" content="dark" />
+<meta name="color-scheme" content="light dark" />
 <link rel="icon" href="data:," />
-<title>東海道線 乗車モーター音</title>
-<link rel="stylesheet" href="style.css" />
+<title>宇都宮・高崎・東海道線 車内LED・モーター音</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&family=BIZ+UDMincho&display=swap" />
+<style>
+  :root {
+    /* ブランド基準色（index.html / physical.html 共通） */
+    --brand-main: #1e0955;
+    --brand-accent: #b7a2ee;
+    --brand-base: #e2daf8;
+    --brand-alert: #ff4284;
+
+    /* Material Design 3 カラートークン (Light) */
+    --md-sys-color-primary: #1e0955;
+    --md-sys-color-on-primary: #ffffff;
+    --md-sys-color-primary-container: #e2daf8;
+    --md-sys-color-on-primary-container: #1e0955;
+    --md-sys-color-secondary-container: #efeaf9;
+    --md-sys-color-on-secondary-container: #1e0955;
+    --md-sys-color-background: #fcfcfc;
+    --md-sys-color-surface: #fcfcfc;
+    --md-sys-color-surface-container-lowest: #ffffff;
+    --md-sys-color-surface-container-low: #f7f5fc;
+    --md-sys-color-surface-container: #f2eefb;
+    --md-sys-color-surface-container-high: #eae3f8;
+    --md-sys-color-surface-container-highest: #e2daf8;
+    --md-sys-color-on-surface: #1e0955;
+    --md-sys-color-on-surface-variant: #5b5075;
+    --md-sys-color-outline: #8d80ab;
+    --md-sys-color-outline-variant: #d9cff0;
+    --md-sys-color-error: #a40e45;
+    --md-sys-color-scrim: rgba(18, 12, 34, 0.48);
+
+    /* 路線・実機鴨居LED用 */
+    --line-tokaido: #e06b12;
+    --line-ssl: #d9262c;
+    --line-utl: #8431a6;
+    --line-yokosuka: #0057a8;
+    --line-ito: var(--line-tokaido);
+    --train-down: #e06b12;
+    --train-up: #1e0955;
+    --lintel-bg: #ebe9e4;
+    --lintel-border: #cfcbc2;
+    --lintel-hole: #3a3834;
+    --led-frame: #090a0c;
+
+    /* Material Design 3 Shape */
+    --md-shape-xs: 4px;
+    --md-shape-sm: 8px;
+    --md-shape-md: 12px;
+    --md-shape-lg: 16px;
+    --md-shape-xl: 28px;
+    --md-shape-full: 9999px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --md-sys-color-primary: #b7a2ee;
+      --md-sys-color-on-primary: #1e0955;
+      --md-sys-color-primary-container: #382766;
+      --md-sys-color-on-primary-container: #e2daf8;
+      --md-sys-color-secondary-container: #2c2246;
+      --md-sys-color-on-secondary-container: #e2daf8;
+      --md-sys-color-background: #121212;
+      --md-sys-color-surface: #121212;
+      --md-sys-color-surface-container-lowest: #0e0c14;
+      --md-sys-color-surface-container-low: #191622;
+      --md-sys-color-surface-container: #1f1b2b;
+      --md-sys-color-surface-container-high: #282238;
+      --md-sys-color-surface-container-highest: #322b46;
+      --md-sys-color-on-surface: #e2daf8;
+      --md-sys-color-on-surface-variant: #b0a3cf;
+      --md-sys-color-outline: #796c99;
+      --md-sys-color-outline-variant: #3d315b;
+      --md-sys-color-error: #ff77a8;
+      --md-sys-color-scrim: rgba(0, 0, 0, 0.62);
+      --line-tokaido: #f58e2e;
+      --line-ssl: #ff5e63;
+      --line-utl: #b870e0;
+      --line-yokosuka: #4ca3ff;
+      --line-ito: var(--line-tokaido);
+      --train-down: #f58e2e;
+      --train-up: #b7a2ee;
+      --lintel-bg: #201f24;
+      --lintel-border: #383542;
+      --lintel-hole: #0d0d10;
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --md-sys-color-primary: #b7a2ee;
+    --md-sys-color-on-primary: #1e0955;
+    --md-sys-color-primary-container: #382766;
+    --md-sys-color-on-primary-container: #e2daf8;
+    --md-sys-color-secondary-container: #2c2246;
+    --md-sys-color-on-secondary-container: #e2daf8;
+    --md-sys-color-background: #121212;
+    --md-sys-color-surface: #121212;
+    --md-sys-color-surface-container-lowest: #0e0c14;
+    --md-sys-color-surface-container-low: #191622;
+    --md-sys-color-surface-container: #1f1b2b;
+    --md-sys-color-surface-container-high: #282238;
+    --md-sys-color-surface-container-highest: #322b46;
+    --md-sys-color-on-surface: #e2daf8;
+    --md-sys-color-on-surface-variant: #b0a3cf;
+    --md-sys-color-outline: #796c99;
+    --md-sys-color-outline-variant: #3d315b;
+    --md-sys-color-error: #ff77a8;
+    --md-sys-color-scrim: rgba(0, 0, 0, 0.62);
+    --line-tokaido: #f58e2e;
+    --line-ssl: #ff5e63;
+    --line-utl: #b870e0;
+    --line-yokosuka: #4ca3ff;
+    --line-ito: var(--line-tokaido);
+    --train-down: #f58e2e;
+    --train-up: #b7a2ee;
+    --lintel-bg: #201f24;
+    --lintel-border: #383542;
+    --lintel-hole: #0d0d10;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body {
+    height: 100%;
+    height: 100dvh;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+  }
+  body {
+    background: var(--md-sys-color-background);
+    color: var(--md-sys-color-on-surface);
+    font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", system-ui, -apple-system, sans-serif;
+    font-size: 14px;
+    line-height: 1.4;
+    display: flex;
+    flex-direction: column;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .num {
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+  .icon { width: 22px; height: 22px; flex: none; fill: currentColor; }
+  .icon-lg { width: 24px; height: 24px; flex: none; fill: currentColor; }
+
+  /* State Layer (MD3: hover 8%, active/focus 12%) */
+  .md-state { position: relative; overflow: hidden; isolation: isolate; }
+  .md-state::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: currentColor;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.14s ease;
+  }
+  .md-state:hover:not(:disabled)::after { opacity: 0.08; }
+  .md-state:focus-visible::after,
+  .md-state:active:not(:disabled)::after { opacity: 0.12; }
+
+  button, input, select { font: inherit; color: inherit; }
+  button:focus-visible, input:focus-visible, select:focus-visible {
+    outline: 2px solid var(--md-sys-color-primary);
+    outline-offset: 2px;
+  }
+
+  /* =========================================================
+     メインLEDステージ（比率4:1を維持して画面めいっぱい表示）
+     ========================================================= */
+  .led-stage {
+    flex: 1 1 auto;
+    min-height: 0;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: max(12px, env(safe-area-inset-top))
+             max(12px, env(safe-area-inset-right))
+             12px
+             max(12px, env(safe-area-inset-left));
+    overflow: hidden;
+  }
+  body.is-fullscreen-led .led-stage {
+    background: #060708;
+    padding: max(8px, env(safe-area-inset-top))
+             max(8px, env(safe-area-inset-right))
+             max(8px, env(safe-area-inset-bottom))
+             max(8px, env(safe-area-inset-left));
+  }
+
+  /* コンテナクエリで空き領域から4:1最大サイズを算出 */
+  .led-fit-box {
+    width: 100%;
+    height: 100%;
+    container-type: size;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* 鴨居風LEDフレーム（通常時） / 没入ベゼル（全画面LED時） */
+  .led-housing {
+    width: min(100cqw, calc(100cqh * 4.28));
+    max-width: 100%;
+    max-height: 100%;
+    background: var(--lintel-bg);
+    border: 1px solid var(--lintel-border);
+    border-radius: var(--md-shape-xl);
+    padding: clamp(8px, 1.5vw, 18px);
+    display: flex;
+    align-items: center;
+    gap: clamp(8px, 1.4vw, 16px);
+    transition: background-color 0.2s ease, border-color 0.2s ease, padding 0.2s ease;
+  }
+  body.is-fullscreen-led .led-housing {
+    width: min(100cqw, calc(100cqh * 4));
+    background: transparent;
+    border-color: transparent;
+    border-radius: 0;
+    padding: 0;
+    gap: 0;
+  }
+
+  .led-bezel {
+    flex: 1 1 auto;
+    min-width: 0;
+    background: var(--led-frame);
+    border: 3px solid #1d1f24;
+    border-radius: 8px;
+    padding: clamp(4px, 0.8vw, 10px);
+  }
+  body.is-fullscreen-led .led-bezel {
+    border-width: 2px;
+    border-color: #16181c;
+    border-radius: 4px;
+    padding: 4px;
+  }
+
+  .led-canvas {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 1;
+    border-radius: 2px;
+    background: #060708;
+  }
+
+  .speaker-grille {
+    display: grid;
+    grid-template-columns: repeat(5, 4px);
+    gap: 4px;
+    padding: 4px;
+    flex: none;
+  }
+  .speaker-grille span {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--lintel-hole);
+    opacity: 0.72;
+  }
+  body.is-fullscreen-led .speaker-grille { display: none; }
+  @media (max-width: 640px) {
+    .speaker-grille { display: none; }
+  }
+  @media (max-width: 640px) {
+    .led-housing {
+      width: min(100cqw, calc(100cqh * 4));
+      border-radius: var(--md-shape-lg);
+      padding: 6px;
+    }
+  }
+
+  /* =========================================================
+     コーナー操作アイコン（右上：音声・設定 / 左下：拡大縮小）
+     ========================================================= */
+  .corner-top-right {
+    position: absolute;
+    top: max(10px, env(safe-area-inset-top));
+    right: max(10px, env(safe-area-inset-right));
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .corner-bottom-left {
+    position: absolute;
+    bottom: 10px;
+    left: max(10px, env(safe-area-inset-left));
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .corner-top-right,
+  .corner-bottom-left {
+    transition: opacity 0.35s ease;
+  }
+  body.is-fullscreen-led.is-hud-hidden .corner-top-right,
+  body.is-fullscreen-led.is-hud-hidden .corner-bottom-left {
+    opacity: 0;
+    pointer-events: none;
+  }
+  body.is-fullscreen-led .corner-bottom-left {
+    bottom: max(10px, env(safe-area-inset-bottom));
+  }
+
+  .md-fab-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: var(--md-shape-full);
+    border: 0;
+    background: transparent;
+    color: var(--md-sys-color-on-surface-variant);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+    transition: opacity 0.2s ease, color 0.16s ease;
+  }
+  .md-fab-icon:hover,
+  .md-fab-icon:focus-visible {
+    color: var(--md-sys-color-on-surface);
+  }
+  .md-fab-icon.accent {
+    color: var(--md-sys-color-primary);
+  }
+  body.is-fullscreen-led .md-fab-icon {
+    background: transparent;
+    border: 0;
+    color: #e2daf8;
+    opacity: 0.48;
+  }
+  body.is-fullscreen-led .md-fab-icon:hover,
+  body.is-fullscreen-led .md-fab-icon:focus-visible,
+  body.is-fullscreen-led .md-fab-icon.accent {
+    opacity: 1;
+  }
+
+  /* =========================================================
+     下部 水平実距離ミニマップドック（常時表示 / 全画面時非表示）
+     ========================================================= */
+  .minimap-dock {
+    flex: 0 0 112px;
+    background: var(--md-sys-color-surface-container-low);
+    border-top: 1px solid var(--md-sys-color-outline-variant);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    display: flex;
+    align-items: stretch;
+    position: relative;
+    z-index: 10;
+  }
+  body.is-fullscreen-led .minimap-dock { display: none; }
+
+  .hmap-scroll {
+    flex: 1;
+    min-width: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    display: flex;
+    align-items: center;
+    -webkit-overflow-scrolling: touch;
+  }
+  .hmap-track {
+    position: relative;
+    height: 92px;
+    flex: none;
+  }
+  .hmap-lines {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+  }
+  .hmap-line-seg {
+    position: absolute;
+    top: 34px;
+    height: 5px;
+    border-radius: 3px;
+    background: var(--line-tokaido);
+  }
+  .hmap-line-seg[data-color="ssl"] { background: var(--line-ssl); }
+  .hmap-line-seg[data-color="utl"] { background: var(--line-utl); }
+  .hmap-line-seg[data-color="yokosuka"] { background: var(--line-yokosuka); }
+  .hmap-line-seg[data-color="ito"] { background: var(--line-ito); }
+
+  .hmap-st {
+    position: absolute;
+    top: 34px;
+    transform: translateX(-50%);
+    pointer-events: none;
+    z-index: 2;
+  }
+  .hmap-dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: var(--md-sys-color-surface-container-lowest);
+    border: 2.5px solid var(--line-tokaido);
+    margin: -3px auto 0;
+  }
+  .hmap-st[data-color="ssl"] .hmap-dot { border-color: var(--line-ssl); }
+  .hmap-st[data-color="utl"] .hmap-dot { border-color: var(--line-utl); }
+  .hmap-st[data-color="yokosuka"] .hmap-dot { border-color: var(--line-yokosuka); }
+  .hmap-st[data-color="ito"] .hmap-dot { border-color: var(--line-ito); }
+  .hmap-st.major .hmap-dot {
+    width: 13px;
+    height: 13px;
+    margin: -4px auto 0;
+  }
+  .hmap-name {
+    position: absolute;
+    top: 13px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 0.75rem;
+    font-weight: 700;
+    white-space: nowrap;
+    color: var(--md-sys-color-on-surface);
+  }
+  .hmap-km {
+    position: absolute;
+    top: 28px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 0.64rem;
+    color: var(--md-sys-color-on-surface-variant);
+    white-space: nowrap;
+  }
+
+  /* 乗換駅ボタン（丸の色違いで押下可能を示し、タップで分岐路線を切替） */
+  .hmap-transfer {
+    position: absolute;
+    top: 29px;
+    transform: translateX(-50%);
+    min-width: 56px;
+    min-height: 56px;
+    padding: 0 6px;
+    border: 0;
+    border-radius: var(--md-shape-md);
+    background: transparent;
+    color: var(--md-sys-color-on-surface);
+    cursor: pointer;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .hmap-transfer-dot {
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: var(--md-sys-color-primary);
+    border: 2px solid var(--md-sys-color-surface-container-low);
+    margin-top: 0;
+    flex: none;
+    transition: transform 0.14s ease;
+  }
+  .hmap-transfer[data-next-color="ssl"] .hmap-transfer-dot { background: var(--line-ssl); }
+  .hmap-transfer[data-next-color="utl"] .hmap-transfer-dot { background: var(--line-utl); }
+  .hmap-transfer[data-next-color="yokosuka"] .hmap-transfer-dot { background: var(--line-yokosuka); }
+  .hmap-transfer[data-next-color="ito"] .hmap-transfer-dot { background: var(--line-ito); }
+  .hmap-transfer[data-next-color="tokaido"][data-axis="core"] .hmap-transfer-dot,
+  .hmap-transfer[data-next-color="tokaido"][data-axis="south"] .hmap-transfer-dot {
+    background: var(--line-tokaido);
+  }
+  .hmap-transfer:hover .hmap-transfer-dot,
+  .hmap-transfer:active .hmap-transfer-dot {
+    transform: scale(1.18);
+  }
+  .hmap-transfer-name {
+    margin-top: 3px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    white-space: nowrap;
+    line-height: 1.4;
+  }
+  .hmap-transfer-km {
+    margin-top: 0;
+    font-size: 0.64rem;
+    color: var(--md-sys-color-on-surface-variant);
+    white-space: nowrap;
+    line-height: 1.3;
+  }
+
+  /* 水平ミニマップ上の列車三角（タップで乗車、長押しで時刻表モーダル） */
+  .hmap-train {
+    position: absolute;
+    top: -4px;
+    width: 48px;
+    height: 40px;
+    margin-left: -24px;
+    border: 0;
+    border-radius: var(--md-shape-full);
+    background: transparent;
+    cursor: pointer;
+    z-index: 4;
+    display: inline-flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding-top: 6px;
+    touch-action: pan-x;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .hmap-train svg {
+    width: 20px;
+    height: 20px;
+    transition: transform 0.14s ease;
+    pointer-events: none;
+  }
+  .hmap-train.down svg { fill: var(--train-down); }
+  .hmap-train.up svg { fill: var(--train-up); }
+  .hmap-train:hover svg { transform: scale(1.16); }
+  .hmap-train.riding::before {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 10px;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--md-sys-color-primary-container);
+    border: 2px solid var(--md-sys-color-primary);
+    z-index: -1;
+  }
+  .hmap-train.riding.out-of-map {
+    opacity: 0.72;
+  }
+  .hmap-train.riding.out-of-map::before {
+    border-style: dashed;
+  }
+
+  /* =========================================================
+     Material Design 3 設定モーダル（Dialog）
+     ========================================================= */
+  .md-scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background: var(--md-sys-color-scrim);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .md-scrim[hidden] { display: none; }
+
+  .md-dialog {
+    width: min(460px, 100%);
+    max-height: min(88dvh, 720px);
+    background: var(--md-sys-color-surface-container-high);
+    border: 1px solid var(--md-sys-color-outline-variant);
+    border-radius: var(--md-shape-xl);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .md-dialog-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 12px 12px 24px;
+    border-bottom: 1px solid var(--md-sys-color-outline-variant);
+    flex: none;
+  }
+  .md-dialog-title {
+    margin: 0;
+    font-size: 1.125rem;
+    font-weight: 700;
+  }
+  .md-dialog-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 18px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .md-dialog-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 24px 16px;
+    border-top: 1px solid var(--md-sys-color-outline-variant);
+    flex: none;
+  }
+
+  .dlg-sec {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .dlg-sec-label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--md-sys-color-on-surface-variant);
+    letter-spacing: 0.03em;
+  }
+  .dlg-divider {
+    height: 1px;
+    background: var(--md-sys-color-outline-variant);
+  }
+
+  /* MD3 Segmented Button */
+  .md-seg {
+    display: flex;
+    border: 1px solid var(--md-sys-color-outline);
+    border-radius: var(--md-shape-full);
+    overflow: hidden;
+  }
+  .md-seg button {
+    flex: 1;
+    min-height: 44px;
+    border: 0;
+    border-right: 1px solid var(--md-sys-color-outline);
+    background: transparent;
+    color: var(--md-sys-color-on-surface);
+    font-size: 0.875rem;
+    font-weight: 600;
+    padding: 0 10px;
+    cursor: pointer;
+  }
+  .md-seg button:last-child { border-right: 0; }
+  .md-seg button[aria-pressed="true"] {
+    background: var(--md-sys-color-primary-container);
+    color: var(--md-sys-color-on-primary-container);
+  }
+
+  /* MD3 Slider Row */
+  .md-slider-row {
+    display: grid;
+    grid-template-columns: 88px 1fr 48px;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+  }
+  .md-slider-row label { font-size: 0.875rem; font-weight: 500; }
+  .md-slider-row output {
+    text-align: right;
+    font-size: 0.8125rem;
+    color: var(--md-sys-color-on-surface-variant);
+  }
+  input[type="range"] {
+    width: 100%;
+    height: 44px;
+    margin: 0;
+    accent-color: var(--md-sys-color-primary);
+    cursor: pointer;
+  }
+
+  .dlg-inline-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .md-input, .md-select {
+    min-height: 44px;
+    padding: 0 12px;
+    border-radius: var(--md-shape-sm);
+    border: 1px solid var(--md-sys-color-outline);
+    background: var(--md-sys-color-surface-container-low);
+    color: var(--md-sys-color-on-surface);
+    font-size: 0.9375rem;
+  }
+  .md-btn {
+    min-height: 44px;
+    padding: 0 18px;
+    border-radius: var(--md-shape-full);
+    border: 1px solid transparent;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .md-btn-filled {
+    background: var(--md-sys-color-primary);
+    color: var(--md-sys-color-on-primary);
+  }
+  .md-btn-tonal {
+    background: var(--md-sys-color-secondary-container);
+    color: var(--md-sys-color-on-secondary-container);
+    border-color: var(--md-sys-color-outline-variant);
+  }
+  .md-btn-outlined {
+    background: transparent;
+    color: var(--md-sys-color-primary);
+    border-color: var(--md-sys-color-outline);
+  }
+  .md-icon-btn {
+    width: 48px;
+    height: 48px;
+    border: 0;
+    border-radius: var(--md-shape-full);
+    background: transparent;
+    color: var(--md-sys-color-on-surface);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .status-pill {
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: var(--md-shape-sm);
+    background: var(--md-sys-color-surface-container);
+    border: 1px solid var(--md-sys-color-outline-variant);
+    color: var(--md-sys-color-on-surface-variant);
+  }
+
+  /* =========================================================
+     列車時刻表モーダル（三角長押しで表示）
+     ========================================================= */
+  .train-dlg-head-text {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .train-dlg-sub {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 0.78rem;
+    color: var(--md-sys-color-on-surface-variant);
+  }
+  .train-dlg-chip {
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 1px 8px;
+    border-radius: var(--md-shape-full);
+    background: var(--md-sys-color-surface-container);
+    border: 1px solid var(--md-sys-color-outline-variant);
+    color: var(--md-sys-color-on-surface);
+  }
+  .train-dlg-chip.ssl {
+    border-color: var(--line-ssl);
+    color: var(--line-ssl);
+  }
+  .train-dlg-chip.utl {
+    border-color: var(--line-utl);
+    color: var(--line-utl);
+  }
+  .train-dlg-chip.yokosuka {
+    border-color: var(--line-yokosuka);
+    color: var(--line-yokosuka);
+  }
+  .train-dlg-chip.ito {
+    border-color: var(--line-ito);
+    color: var(--line-ito);
+  }
+  .train-dlg-body {
+    padding: 0;
+    gap: 0;
+  }
+  .tt-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+  }
+  .tt-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: var(--md-sys-color-surface-container);
+    color: var(--md-sys-color-on-surface-variant);
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-align: left;
+    padding: 8px 14px;
+    border-bottom: 1px solid var(--md-sys-color-outline-variant);
+  }
+  .tt-table thead th:nth-child(2),
+  .tt-table thead th:nth-child(3) {
+    text-align: right;
+    width: 78px;
+  }
+  .tt-row td {
+    padding: 9px 14px;
+    border-bottom: 1px solid var(--md-sys-color-outline-variant);
+  }
+  .tt-row td:nth-child(2),
+  .tt-row td:nth-child(3) {
+    text-align: right;
+    white-space: nowrap;
+  }
+  .tt-row.is-passed td {
+    color: var(--md-sys-color-on-surface-variant);
+    opacity: 0.65;
+  }
+  .tt-row.is-current td {
+    background: var(--md-sys-color-primary-container);
+    color: var(--md-sys-color-on-primary-container);
+    font-weight: 700;
+  }
+  .tt-row.is-current td:first-child {
+    box-shadow: inset 4px 0 0 var(--md-sys-color-primary);
+  }
+  .tt-st-cell {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .tt-st-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    border: 2px solid var(--line-tokaido);
+    background: var(--md-sys-color-surface-container-lowest);
+    flex: none;
+  }
+  .tt-row[data-line="shonan"] .tt-st-dot { border-color: var(--line-ssl); }
+  .tt-row[data-line="utl"] .tt-st-dot { border-color: var(--line-utl); }
+  .tt-row[data-line="yokosuka"] .tt-st-dot { border-color: var(--line-yokosuka); }
+  .tt-row[data-line="ito"] .tt-st-dot,
+  .tt-row[data-line="izukyu"] .tt-st-dot { border-color: var(--line-ito); }
+  .tt-row.is-current .tt-st-dot {
+    background: var(--md-sys-color-primary);
+    border-color: var(--md-sys-color-primary);
+  }
+  .tt-tag {
+    font-size: 0.66rem;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: var(--md-shape-sm);
+    border: 1px solid var(--md-sys-color-outline-variant);
+    color: var(--md-sys-color-on-surface-variant);
+  }
+  .tt-est {
+    color: var(--md-sys-color-on-surface-variant);
+    font-size: 0.82rem;
+  }
+  .tt-route-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .tt-route-row {
+    display: grid;
+    grid-template-columns: 52px 1fr;
+    align-items: center;
+    gap: 10px;
+  }
+  .tt-route-row > span {
+    font-size: 0.8125rem;
+    color: var(--md-sys-color-on-surface-variant);
+    font-weight: 600;
+  }
+
+  /* スリープ防止互換用（非表示極小ビデオ） */
+  #wakeVideo {
+    position: fixed;
+    width: 1px;
+    height: 1px;
+    opacity: 0.001;
+    pointer-events: none;
+    bottom: 0;
+    right: 0;
+  }
+</style>
 </head>
 <body>
-<header id="topbar">
-  <div id="titleRow">
-    <h1>東海道線 東京〜熱海</h1>
-    <span id="sampleBadge" hidden>サンプルデータ</span>
-  </div>
-  <div id="clockRow">
-    <span id="clockLabel">--:--:--</span>
-    <span id="sourceLabel"></span>
-  </div>
-  <div id="debugBar">
-    <label>デバッグ時刻
-      <input type="time" id="debugTime" step="1" />
-    </label>
-    <button id="debugApply" type="button">適用</button>
-    <label>速度
-      <select id="debugRate">
-        <option value="0">停止</option>
-        <option value="1" selected>×1</option>
-        <option value="10">×10</option>
-        <option value="60">×60</option>
-        <option value="300">×300</option>
-      </select>
-    </label>
-    <button id="debugNow" type="button">現在時刻</button>
-    <button id="optionsBtn" type="button">音響設定</button>
-  </div>
-</header>
 
-<main id="mapWrap">
-  <div id="dirLabelTop" class="dirLabel">東京・大宮方面</div>
-  <div id="map">
-    <div id="line"></div>
-    <div id="stations"></div>
-    <div id="trains"></div>
-  </div>
-  <div id="dirLabelBottom" class="dirLabel">熱海方面</div>
-</main>
+  <!-- メインLEDステージ -->
+  <main id="ledStage" class="led-stage">
+    <!-- 右上: 音声 / 設定 -->
+    <div class="corner-top-right">
+      <button id="audioBtn" type="button" class="md-fab-icon md-state accent" aria-label="音声" title="音声">
+        <svg id="audioIconOff" class="icon-lg" viewBox="0 0 24 24"><path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/></svg>
+        <svg id="audioIconOn" class="icon-lg" viewBox="0 0 24 24" style="display:none"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
+      </button>
+      <button id="settingsBtn" type="button" class="md-fab-icon md-state" aria-label="設定" title="設定">
+        <svg class="icon-lg" viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.31.06-.63.06-.94 0-.31-.02-.63-.06-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
+      </button>
+    </div>
 
-<section id="ridePanel" hidden>
-  <div id="rideInfo">
-    <div id="rideTitle">-</div>
-    <div id="rideDetail">-</div>
-  </div>
-  <button id="resumeAudioBtn" type="button" hidden>音声を再開</button>
-  <button id="alightBtn" type="button">降りる</button>
-</section>
+    <!-- 左下: 全画面LED切替（動画プレイヤー風拡大／縮小） -->
+    <div class="corner-bottom-left">
+      <button id="expandBtn" type="button" class="md-fab-icon md-state" aria-label="全画面LED" title="全画面LED">
+        <svg id="expandIconOpen" class="icon-lg" viewBox="0 0 24 24"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg>
+        <svg id="expandIconClose" class="icon-lg" viewBox="0 0 24 24" style="display:none"><path d="M5 16h3v3h2v-5H5v2zm3-8H5v2h5V5H8v3zm6 11h2v-3h3v-2h-5v5zm2-11V5h-2v5h5V8h-3z"/></svg>
+      </button>
+    </div>
 
-<div id="optionsModal" hidden>
-  <div id="optionsCard">
-    <h2>音響設定</h2>
-    <label>音量 <input type="range" id="optVolume" min="0" max="1.2" step="0.01" value="0.72" />
-      <output id="optVolumeOut">0.72</output></label>
-    <label>歯車ゲイン <input type="range" id="optGear" min="0" max="0.8" step="0.01" value="0.26" />
-      <output id="optGearOut">0.26</output></label>
-    <label>ファンゲイン <input type="range" id="optFan" min="0" max="1" step="0.01" value="0.40" />
-      <output id="optFanOut">0.40</output></label>
-    <label>聴取モード
-      <select id="optListen">
-        <option value="raw" selected>生加振力</option>
-        <option value="underfloor">床下近接</option>
-        <option value="cabin">車内</option>
-      </select></label>
-    <button id="optionsClose" type="button">閉じる</button>
+    <!-- LED本体（4:1比率維持でめいっぱい） -->
+    <div class="led-fit-box">
+      <div class="led-housing">
+        <div class="led-bezel">
+          <canvas id="ledCanvas" class="led-canvas" width="1024" height="256"></canvas>
+        </div>
+        <div class="speaker-grille" aria-hidden="true">
+          <span></span><span></span><span></span><span></span><span></span>
+          <span></span><span></span><span></span><span></span><span></span>
+          <span></span><span></span><span></span><span></span><span></span>
+          <span></span><span></span><span></span><span></span><span></span>
+          <span></span><span></span><span></span><span></span><span></span>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- 下部 水平実距離ミニマップ -->
+  <section id="minimapDock" class="minimap-dock" aria-label="路線図">
+    <div id="hmapScroll" class="hmap-scroll">
+      <div id="hmapTrack" class="hmap-track">
+        <div id="hmapLines" class="hmap-lines"></div>
+        <div id="hmapStations"></div>
+        <div id="hmapTrains"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 設定モーダル（MD3 Dialog） -->
+  <div id="settingsModal" class="md-scrim" hidden role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="md-dialog">
+      <div class="md-dialog-head">
+        <h2 id="settingsTitle" class="md-dialog-title">設定</h2>
+        <button id="settingsCloseX" type="button" class="md-icon-btn md-state" aria-label="閉じる">
+          <svg class="icon-lg" viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </div>
+
+      <div class="md-dialog-body">
+        <!-- 路線切替 -->
+        <div class="dlg-sec">
+          <div class="dlg-sec-label">路線</div>
+          <div class="tt-route-grid">
+            <div class="tt-route-row">
+              <span>北側</span>
+              <div class="md-seg" role="group" aria-label="北側路線">
+                <button type="button" class="md-state" data-route-axis="north" data-route-val="utsunomiya" aria-pressed="true">宇都宮線</button>
+                <button type="button" class="md-state" data-route-axis="north" data-route-val="takasaki" aria-pressed="false">高崎線</button>
+              </div>
+            </div>
+            <div class="tt-route-row">
+              <span>都心</span>
+              <div class="md-seg" role="group" aria-label="都心経由">
+                <button type="button" class="md-state" data-route-axis="core" data-route-val="utl" aria-pressed="true">上野東京</button>
+                <button type="button" class="md-state" data-route-axis="core" data-route-val="ssl" aria-pressed="false">湘南新宿</button>
+              </div>
+            </div>
+            <div class="tt-route-row">
+              <span>南側</span>
+              <div class="md-seg" role="group" aria-label="南側路線">
+                <button type="button" class="md-state" data-route-axis="south" data-route-val="tokaido" aria-pressed="true">沼津方面</button>
+                <button type="button" class="md-state" data-route-axis="south" data-route-val="ito" aria-pressed="false">伊東線</button>
+                <button type="button" class="md-state" data-route-axis="south" data-route-val="yokosuka" aria-pressed="false">横須賀線</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="dlg-divider"></div>
+
+        <!-- ドア位置 -->
+        <div class="dlg-sec">
+          <div class="dlg-sec-label">ドア位置</div>
+          <div class="md-seg" role="group" aria-label="ドア位置">
+            <button type="button" class="md-state" data-door="left" aria-pressed="true">左ドア側</button>
+            <button type="button" class="md-state" data-door="right" aria-pressed="false">右ドア側</button>
+          </div>
+        </div>
+
+        <div class="dlg-divider"></div>
+
+        <!-- 音響設定 -->
+        <div class="dlg-sec">
+          <div class="dlg-sec-label">音響</div>
+          <div class="md-slider-row">
+            <label for="optVolume">音量</label>
+            <input type="range" id="optVolume" min="0" max="1.2" step="0.01" value="0.72" />
+            <output id="optVolumeOut" class="num">0.72</output>
+          </div>
+          <div class="md-slider-row">
+            <label for="optRail">走行音</label>
+            <input type="range" id="optRail" min="0" max="1.5" step="0.01" value="0.65" />
+            <output id="optRailOut" class="num">0.65</output>
+          </div>
+          <div class="md-slider-row">
+            <label for="optGear">歯車</label>
+            <input type="range" id="optGear" min="0" max="1.2" step="0.01" value="0.52" />
+            <output id="optGearOut" class="num">0.52</output>
+          </div>
+          <div class="md-slider-row">
+            <label for="optFan">ファン</label>
+            <input type="range" id="optFan" min="0" max="1.5" step="0.01" value="0.78" />
+            <output id="optFanOut" class="num">0.78</output>
+          </div>
+          <div class="md-slider-row">
+            <label for="optSiv">SIV</label>
+            <input type="range" id="optSiv" min="0" max="0.80" step="0.01" value="0.05" />
+            <output id="optSivOut" class="num">0.05</output>
+          </div>
+          <div class="dlg-inline-row">
+            <label for="optListen">聴取位置</label>
+            <select id="optListen" class="md-select">
+              <option value="raw" selected>生加振力</option>
+              <option value="underfloor">床下近接</option>
+              <option value="cabin">車内</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="dlg-divider"></div>
+
+        <!-- 画面・スリープ防止 -->
+        <div class="dlg-sec">
+          <div class="dlg-sec-label">表示</div>
+          <div class="md-seg" role="group" aria-label="配色">
+            <button type="button" class="md-state" data-theme-choice="auto" aria-pressed="true">自動</button>
+            <button type="button" class="md-state" data-theme-choice="light" aria-pressed="false">ライト</button>
+            <button type="button" class="md-state" data-theme-choice="dark" aria-pressed="false">ダーク</button>
+          </div>
+          <div class="dlg-inline-row">
+            <span>下段書体</span>
+            <div class="md-seg" role="group" aria-label="下段書体" style="min-width: 196px;">
+              <button type="button" class="md-state" data-led-font="mincho" aria-pressed="true">明朝</button>
+              <button type="button" class="md-state" data-led-font="gothic" aria-pressed="false">ゴシック</button>
+            </div>
+          </div>
+          <div class="dlg-inline-row">
+            <span>スリープ防止</span>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span id="wakeStatusPill" class="status-pill">待機中</span>
+              <button id="wakeToggleBtn" type="button" class="md-btn md-btn-tonal md-state" aria-pressed="true">オン</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="dlg-divider"></div>
+
+        <!-- 時刻・デバッグ -->
+        <div class="dlg-sec">
+          <div class="dlg-sec-label">時刻</div>
+          <div class="dlg-inline-row">
+            <input type="time" id="debugTime" class="md-input num" step="1" />
+            <div style="display:flex;gap:6px;">
+              <button id="debugApply" type="button" class="md-btn md-btn-tonal md-state">適用</button>
+              <button id="debugNow" type="button" class="md-btn md-btn-outlined md-state">現在</button>
+            </div>
+          </div>
+          <div class="dlg-inline-row">
+            <span>ダイヤ</span>
+            <div class="md-seg" role="group" aria-label="ダイヤ" style="min-width: 196px;">
+              <button type="button" class="md-state" data-calendar="auto" aria-pressed="true">自動</button>
+              <button type="button" class="md-state" data-calendar="weekday" aria-pressed="false">平日</button>
+              <button type="button" class="md-state" data-calendar="holiday" aria-pressed="false">土休日</button>
+            </div>
+          </div>
+          <div class="md-seg" role="group" aria-label="再生速度">
+            <button type="button" class="md-state" data-rate="0" aria-pressed="false">停止</button>
+            <button type="button" class="md-state" data-rate="1" aria-pressed="true">×1</button>
+            <button type="button" class="md-state" data-rate="10" aria-pressed="false">×10</button>
+            <button type="button" class="md-state" data-rate="60" aria-pressed="false">×60</button>
+            <button type="button" class="md-state" data-rate="300" aria-pressed="false">×300</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="md-dialog-foot">
+        <span id="sourcePill" class="status-pill">読み込み中...</span>
+        <button id="settingsCloseBtn" type="button" class="md-btn md-btn-filled md-state">閉じる</button>
+      </div>
+    </div>
   </div>
-</div>
+
+  <!-- 列車時刻表モーダル（三角長押しで表示） -->
+  <div id="trainInfoModal" class="md-scrim" hidden role="dialog" aria-modal="true" aria-labelledby="trainInfoTitle">
+    <div class="md-dialog">
+      <div class="md-dialog-head">
+        <div class="train-dlg-head-text">
+          <h2 id="trainInfoTitle" class="md-dialog-title">列車時刻表</h2>
+          <div id="trainInfoSub" class="train-dlg-sub"></div>
+        </div>
+        <button id="trainInfoCloseX" type="button" class="md-icon-btn md-state" aria-label="閉じる">
+          <svg class="icon-lg" viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </div>
+
+      <div id="trainInfoBody" class="md-dialog-body train-dlg-body">
+        <table class="tt-table">
+          <thead>
+            <tr>
+              <th>停車駅</th>
+              <th>着</th>
+              <th>発</th>
+            </tr>
+          </thead>
+          <tbody id="trainInfoRows"></tbody>
+        </table>
+      </div>
+
+      <div class="md-dialog-foot">
+        <span id="trainInfoStatus" class="status-pill"></span>
+        <div style="display:flex;gap:8px;">
+          <button id="trainInfoRideBtn" type="button" class="md-btn md-btn-tonal md-state">乗車</button>
+          <button id="trainInfoCloseBtn" type="button" class="md-btn md-btn-filled md-state">閉じる</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- スリープ防止フォールバック用（HTTP環境向け） -->
+  <video id="wakeVideo" playsinline muted loop aria-hidden="true"></video>
 
 <script src="../src/dsp/physics-kernel.js"></script>
 <script src="../src/profiles.js"></script>
@@ -81,6 +1132,2183 @@
 <script src="trajectory.js"></script>
 <script src="datasource.js"></script>
 <script src="audio.js"></script>
-<script src="app.js"></script>
+<script src="led-spec.js"></script>
+<script src="led-fonts.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  var Stations = window.RideStations;
+  var Trajectory = window.RideTrajectory;
+  var Datasource = window.RideDatasource;
+  var LedSpec = window.RideLedSpec;
+  var LedFonts = window.RideLedFonts;
+  var STATION_META = LedSpec.STATION_LED_META;
+
+  // データ源・音響（data/lines.json と時刻表JSONから非同期ロード）
+  var catalog = null;
+  var urlParams = new URLSearchParams(window.location.search);
+  var activeRouteSpec = {
+    north: urlParams.get("north") || "utsunomiya",
+    core: urlParams.get("core") || "utl",
+    south: urlParams.get("south") || "tokaido"
+  };
+  var calendarChoice = "auto";
+  var source = null;
+  var preparedById = {};
+  var loadToken = 0;
+
+  var audio = new window.RideAudio();
+  var audioEnabled = false;
+
+  // 時計（実時刻ベース。深夜等で運行本数0のときのみ09:10へフォールバック）
+  function nowServiceSec() {
+    var d = new Date();
+    return d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds() + d.getMilliseconds() / 1000;
+  }
+  var clock = { baseRealMs: Date.now(), baseSimSec: nowServiceSec(), rate: 1 };
+  function simSec() {
+    return clock.baseSimSec + (Date.now() - clock.baseRealMs) / 1000 * clock.rate;
+  }
+  function setClock(sec, rate) {
+    clock.baseSimSec = sec;
+    clock.baseRealMs = Date.now();
+    if (rate != null) clock.rate = rate;
+  }
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+
+  // アプリ状態
+  var state = {
+    ridingId: null,
+    viewerDoorSide: "left",
+    fullscreenLed: false,
+    autoFollow: true,
+    wakeWanted: true,
+    dotFontReady: false,
+    minchoFontReady: false,
+    fontLoadRev: 0,
+    scrollJpFont: "mincho"
+  };
+
+  // =========================================================
+  // スリープ防止（Screen Wake Lock API + HTTP向け無音Canvasビデオ互換）
+  // =========================================================
+  var wakeSentinel = null;
+  var wakeVideoActive = false;
+  var wakeVideoEl = document.getElementById("wakeVideo");
+  var wakeStatusPill = document.getElementById("wakeStatusPill");
+  var wakeCanvas = null;
+  var wakeTickTimer = null;
+
+  function updateWakeBadge() {
+    if (!state.wakeWanted) {
+      wakeStatusPill.textContent = "オフ";
+    } else if (wakeSentinel) {
+      wakeStatusPill.textContent = "有効 (Wake Lock)";
+    } else if (wakeVideoActive) {
+      wakeStatusPill.textContent = "有効 (互換)";
+    } else {
+      wakeStatusPill.textContent = "待機中";
+    }
+  }
+
+  function stopWakeFallbackVideo() {
+    if (wakeTickTimer) { clearInterval(wakeTickTimer); wakeTickTimer = null; }
+    try { wakeVideoEl.pause(); } catch (_) {}
+    wakeVideoEl.srcObject = null;
+    wakeVideoActive = false;
+  }
+
+  function startWakeFallbackVideo() {
+    if (wakeVideoActive) return;
+    try {
+      if (!wakeCanvas) {
+        wakeCanvas = document.createElement("canvas");
+        wakeCanvas.width = 16;
+        wakeCanvas.height = 16;
+      }
+      var wctx = wakeCanvas.getContext("2d");
+      var flip = false;
+      var drawFrame = function () {
+        flip = !flip;
+        wctx.fillStyle = flip ? "#010101" : "#020202";
+        wctx.fillRect(0, 0, 16, 16);
+      };
+      drawFrame();
+      if (wakeCanvas.captureStream) {
+        var stream = wakeCanvas.captureStream(1);
+        wakeVideoEl.srcObject = stream;
+        var playPromise = wakeVideoEl.play();
+        if (playPromise && playPromise.then) {
+          playPromise.then(function () {
+            wakeVideoActive = true;
+            if (!wakeTickTimer) wakeTickTimer = setInterval(drawFrame, 1000);
+            updateWakeBadge();
+          }).catch(function () {
+            wakeVideoActive = false;
+            updateWakeBadge();
+          });
+        }
+      }
+    } catch (_) {
+      wakeVideoActive = false;
+    }
+  }
+
+  function acquireWakeLock(fromUserGesture) {
+    if (!state.wakeWanted || document.hidden) return;
+    if (navigator.wakeLock && navigator.wakeLock.request) {
+      navigator.wakeLock.request("screen").then(function (sentinel) {
+        wakeSentinel = sentinel;
+        sentinel.addEventListener("release", function () {
+          wakeSentinel = null;
+          updateWakeBadge();
+        });
+        stopWakeFallbackVideo();
+        updateWakeBadge();
+      }).catch(function () {
+        if (fromUserGesture) startWakeFallbackVideo();
+        updateWakeBadge();
+      });
+    } else if (fromUserGesture) {
+      startWakeFallbackVideo();
+      updateWakeBadge();
+    }
+  }
+
+  function releaseWakeLock() {
+    if (wakeSentinel) {
+      try { wakeSentinel.release(); } catch (_) {}
+      wakeSentinel = null;
+    }
+    stopWakeFallbackVideo();
+    updateWakeBadge();
+  }
+
+  // 起動時にもWake Lock取得を試行（対応環境なら即有効）
+  acquireWakeLock(false);
+
+  // =========================================================
+  // 音声制御（ユーザー操作で確実にAudioContext起動・復帰）
+  // =========================================================
+  var audioBtn = document.getElementById("audioBtn");
+  var audioIconOff = document.getElementById("audioIconOff");
+  var audioIconOn = document.getElementById("audioIconOn");
+
+  function syncAudioIcon() {
+    var playing = audioEnabled && !audio.isSuspended();
+    audioIconOn.style.display = playing ? "" : "none";
+    audioIconOff.style.display = playing ? "none" : "";
+    audioBtn.classList.toggle("accent", !playing);
+  }
+
+  function enableAudioSync() {
+    audio.ensureContextSync();
+    audio.init();
+    audioEnabled = true;
+    audio.fadeTo(1, 0.25);
+    acquireWakeLock(true);
+    syncAudioIcon();
+  }
+
+  function disableAudio() {
+    audioEnabled = false;
+    audio.fadeTo(0, 0.2);
+    syncAudioIcon();
+  }
+
+  audioBtn.addEventListener("click", function () {
+    if (audioEnabled && !audio.isSuspended()) {
+      disableAudio();
+    } else {
+      enableAudioSync();
+    }
+  });
+
+  // LED面タップでも未再生なら音＆スリープ防止を開始
+  document.getElementById("ledCanvas").addEventListener("click", function () {
+    if (!audioEnabled || audio.isSuspended()) {
+      enableAudioSync();
+    } else {
+      acquireWakeLock(true);
+    }
+  });
+
+  // 非アクティブ時もバックグラウンド再生を維持しつつ、OS強制サスペンド時のみ滑らかに復帰
+  var bgAudioTimer = null;
+
+  function syncAudioOnlyInBackground() {
+    if (!audioEnabled || !source) return;
+    var t = simSec();
+    var riding = null;
+    if (state.ridingId) {
+      riding = source.ridingStateAt ? source.ridingStateAt(state.ridingId, t) : null;
+    } else {
+      var states = source.statesAt(t);
+      if (states.length) {
+        state.ridingId = pickDefaultTrain(states);
+        riding = source.ridingStateAt ? source.ridingStateAt(state.ridingId, t) : null;
+      }
+    }
+    if (riding) {
+      audio.setControl(riding.speedKmh, riding.torque, riding.accKmhS);
+    } else {
+      audio.setControl(0, 0, 0);
+    }
+  }
+
+  function startBgAudioTimer() {
+    if (bgAudioTimer) return;
+    bgAudioTimer = setInterval(function () {
+      if (document.hidden && audioEnabled) {
+        syncAudioOnlyInBackground();
+      }
+    }, 250);
+  }
+
+  function stopBgAudioTimer() {
+    if (bgAudioTimer) {
+      clearInterval(bgAudioTimer);
+      bgAudioTimer = null;
+    }
+  }
+
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) {
+      // 非アクティブ時は描画を止め、音声制御だけを軽量タイマーで継続（メインスレッド負荷を削減）
+      if (audioEnabled) startBgAudioTimer();
+      stopWakeFallbackVideo();
+    } else {
+      stopBgAudioTimer();
+      if (state.wakeWanted) acquireWakeLock(false);
+      if (audioEnabled) {
+        // OSによりAudioContextが強制サスペンドされていた場合、滑らかに復帰を試みる
+        if (audio.isSuspended()) {
+          audio.fadeTo(0, 0);
+          audio.ensureContextSync();
+          if (!audio.isSuspended()) {
+            audio.fadeTo(1, 0.25);
+          }
+        }
+      }
+      ledDirty = true;
+      syncAudioIcon();
+    }
+  });
+
+  // =========================================================
+  // 水平 実距離ミニマップ構築（1km = 20px、乗換駅タップ切替・長押し時刻表対応）
+  // =========================================================
+  var PX_PER_KM = 20;
+  var PAD_X = 60;
+  var LONG_PRESS_MS = 450;
+  var LONG_PRESS_MOVE_PX = 10;
+
+  var hmapScroll = document.getElementById("hmapScroll");
+  var hmapTrack = document.getElementById("hmapTrack");
+  var hmapLines = document.getElementById("hmapLines");
+  var hmapStations = document.getElementById("hmapStations");
+  var hmapTrains = document.getElementById("hmapTrains");
+  var hTrainEls = {};
+  var mapMinKm = 0;
+  var mapMaxKm = 104.6;
+
+  function xForKm(km) { return PAD_X + (km - mapMinKm) * PX_PER_KM; }
+
+  function buildMinimap() {
+    var stList = Stations.STATIONS;
+    hmapLines.innerHTML = "";
+    hmapStations.innerHTML = "";
+    if (!stList.length) return;
+    mapMinKm = stList[0].km;
+    mapMaxKm = stList[stList.length - 1].km;
+    var spanKm = Math.max(1, mapMaxKm - mapMinKm);
+    hmapTrack.style.width = (PAD_X * 2 + spanKm * PX_PER_KM) + "px";
+
+    var segs = (source && source.routeSegments && source.routeSegments.length)
+      ? source.routeSegments
+      : [{ fromKm: mapMinKm, toKm: mapMaxKm, colorKey: "tokaido" }];
+    segs.forEach(function (seg) {
+      var x0 = xForKm(seg.fromKm);
+      var x1 = xForKm(seg.toKm);
+      if (x1 <= x0) return;
+      var lineEl = document.createElement("div");
+      lineEl.className = "hmap-line-seg";
+      lineEl.setAttribute("data-color", seg.colorKey || "tokaido");
+      lineEl.style.left = x0 + "px";
+      lineEl.style.width = (x1 - x0) + "px";
+      hmapLines.appendChild(lineEl);
+    });
+
+    var transferByName = Object.create(null);
+    if (source && Array.isArray(source.transfers)) {
+      source.transfers.forEach(function (tr) {
+        transferByName[tr.station] = tr;
+      });
+    }
+
+    stList.forEach(function (st) {
+      var meta = LedSpec.getStationMeta(st.name);
+      var tr = transferByName[st.name];
+      if (tr) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "hmap-transfer md-state";
+        btn.setAttribute("data-axis", tr.axis);
+        btn.setAttribute("data-next-color", tr.nextColorKey || "tokaido");
+        btn.style.left = xForKm(st.km) + "px";
+        btn.setAttribute("aria-label", st.name + " " + tr.nextLabel + "へ切替");
+        btn.title = st.name + " — " + tr.nextLabel + "へ切替";
+        btn.innerHTML =
+          '<span class="hmap-transfer-dot" aria-hidden="true"></span>' +
+          '<span class="hmap-transfer-name"></span>' +
+          '<span class="hmap-transfer-km num"></span>';
+        btn.querySelector(".hmap-transfer-name").textContent = st.name;
+        btn.querySelector(".hmap-transfer-km").textContent = Math.abs(st.km).toFixed(0);
+        btn.addEventListener("click", function (e) {
+          e.stopPropagation();
+          var anchorOffsetX = xForKm(st.km) - hmapScroll.scrollLeft;
+          switchRouteAxis(tr.axis, tr.nextValue, {
+            stationName: st.name,
+            screenOffsetX: anchorOffsetX
+          });
+        });
+        hmapStations.appendChild(btn);
+        return;
+      }
+
+      var colorKey = st.colorKey
+        || (st.line === "shonan" ? "ssl" : (st.line === "yokosuka" ? "yokosuka" : (st.line === "utl" ? "utl" : "tokaido")));
+      var el = document.createElement("div");
+      el.className = "hmap-st" + (meta && meta.major ? " major" : "");
+      el.setAttribute("data-color", colorKey);
+      el.style.left = xForKm(st.km) + "px";
+      el.innerHTML =
+        '<div class="hmap-dot"></div>' +
+        '<div class="hmap-name"></div>' +
+        '<div class="hmap-km num"></div>';
+      el.querySelector(".hmap-name").textContent = st.name;
+      el.querySelector(".hmap-km").textContent = Math.abs(st.km).toFixed(0);
+      hmapStations.appendChild(el);
+    });
+  }
+
+  function attachTrainInteractions(el, trainId) {
+    var pressTimer = null;
+    var startX = 0;
+    var startY = 0;
+
+    function cancelPress() {
+      if (pressTimer !== null) {
+        clearTimeout(pressTimer);
+        pressTimer = null;
+      }
+    }
+
+    el.addEventListener("pointerdown", function (e) {
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      startX = e.clientX;
+      startY = e.clientY;
+      cancelPress();
+      pressTimer = setTimeout(function () {
+        pressTimer = null;
+        el._suppressClickUntil = Date.now() + 600;
+        if (navigator.vibrate) {
+          try { navigator.vibrate(15); } catch (_) {}
+        }
+        openTrainInfoModal(trainId);
+      }, LONG_PRESS_MS);
+    });
+
+    el.addEventListener("pointermove", function (e) {
+      if (pressTimer === null) return;
+      var dx = e.clientX - startX;
+      var dy = e.clientY - startY;
+      if (dx * dx + dy * dy > LONG_PRESS_MOVE_PX * LONG_PRESS_MOVE_PX) {
+        cancelPress();
+      }
+    });
+
+    el.addEventListener("pointerup", cancelPress);
+    el.addEventListener("pointercancel", cancelPress);
+    el.addEventListener("pointerleave", cancelPress);
+
+    el.addEventListener("contextmenu", function (e) {
+      e.preventDefault();
+      cancelPress();
+      if (Date.now() >= (el._suppressClickUntil || 0)) {
+        el._suppressClickUntil = Date.now() + 600;
+        openTrainInfoModal(trainId);
+      }
+    });
+
+    el.addEventListener("click", function (e) {
+      if (Date.now() < (el._suppressClickUntil || 0)) {
+        e.preventDefault();
+        e.stopPropagation();
+        return;
+      }
+      selectTrain(trainId, true);
+    });
+  }
+
+  function getHTrainEl(st) {
+    var el = hTrainEls[st.trainId];
+    if (!el) {
+      el = document.createElement("button");
+      el.type = "button";
+      el.className = "hmap-train " + st.direction;
+      el.innerHTML = st.direction === "down"
+        ? '<svg viewBox="0 0 24 24"><path d="M19 12L6 4.5v15z"/></svg>'
+        : '<svg viewBox="0 0 24 24"><path d="M5 12l13-7.5v15z"/></svg>';
+      var trainLabel = (st.trainNumber ? st.trainNumber + " " : "") +
+        st.typeLabel + " " + st.destinationLabel + "行き";
+      el.setAttribute("aria-label", trainLabel + "に乗車（長押しで時刻表）");
+      el.title = trainLabel;
+      attachTrainInteractions(el, st.trainId);
+      hmapTrains.appendChild(el);
+      hTrainEls[st.trainId] = el;
+    }
+    return el;
+  }
+
+  function selectTrain(trainId, fromUser) {
+    state.ridingId = trainId;
+    state.autoFollow = true;
+    invalidateLedCaches(true);
+    if (fromUser) {
+      enableAudioSync();
+    }
+  }
+
+  function pickDefaultTrain(states) {
+    if (!states.length) return null;
+    // 東京(0km)に最も近い南行列車を優先選択
+    var best = null;
+    var bestDist = Infinity;
+    for (var i = 0; i < states.length; i++) {
+      var d = Math.abs(states[i].km);
+      if (states[i].direction === "down" && d < bestDist) {
+        bestDist = d;
+        best = states[i];
+      }
+    }
+    return (best || states[0]).trainId;
+  }
+
+  hmapScroll.addEventListener("pointerdown", function () { state.autoFollow = false; });
+
+  // =========================================================
+  // 極細1ドット幅 3色ドットマトリクスLED レンダラー (128 x 32 dots)
+  // =========================================================
+  var LED_COLS = 128;
+  var LED_ROWS = 32;
+  var LED_GREEN = 1;
+  var LED_AMBER = 2;
+  var LED_RED = 3;
+
+  var ledMatrix = new Uint8Array(LED_COLS * LED_ROWS);
+  function clearLed() { ledMatrix.fill(0); }
+  function setDot(x, y, c) {
+    if (x < 0 || x >= LED_COLS || y < 0 || y >= LED_ROWS) return;
+    ledMatrix[y * LED_COLS + x] = c;
+  }
+
+  // 右下「現在時刻の分」専用 7x11 極鮮明ピクセル数字ビットマップ（0〜9）
+  var MINUTE_DIGITS = {
+    "0": [
+      "0111110",
+      "1100011",
+      "1100011",
+      "1100011",
+      "1100011",
+      "1100011",
+      "1100011",
+      "1100011",
+      "1100011",
+      "1100011",
+      "0111110"
+    ],
+    "1": [
+      "0011100",
+      "0111100",
+      "0001100",
+      "0001100",
+      "0001100",
+      "0001100",
+      "0001100",
+      "0001100",
+      "0001100",
+      "0001100",
+      "0111110"
+    ],
+    "2": [
+      "0111110",
+      "1100011",
+      "0000011",
+      "0000011",
+      "0000110",
+      "0011100",
+      "0110000",
+      "1100000",
+      "1100000",
+      "1100011",
+      "1111111"
+    ],
+    "3": [
+      "0111110",
+      "1100011",
+      "0000011",
+      "0000011",
+      "0011110",
+      "0000011",
+      "0000011",
+      "0000011",
+      "0000011",
+      "1100011",
+      "0111110"
+    ],
+    "4": [
+      "0000110",
+      "0001110",
+      "0011110",
+      "0110110",
+      "1100110",
+      "1100110",
+      "1111111",
+      "0000110",
+      "0000110",
+      "0000110",
+      "0000110"
+    ],
+    "5": [
+      "1111111",
+      "1100000",
+      "1100000",
+      "1100000",
+      "1111110",
+      "0000011",
+      "0000011",
+      "0000011",
+      "0000011",
+      "1100011",
+      "0111110"
+    ],
+    "6": [
+      "0111110",
+      "1100011",
+      "1100000",
+      "1100000",
+      "1111110",
+      "1100011",
+      "1100011",
+      "1100011",
+      "1100011",
+      "1100011",
+      "0111110"
+    ],
+    "7": [
+      "1111111",
+      "1100011",
+      "0000011",
+      "0000110",
+      "0000110",
+      "0001100",
+      "0001100",
+      "0011000",
+      "0011000",
+      "0011000",
+      "0011000"
+    ],
+    "8": [
+      "0111110",
+      "1100011",
+      "1100011",
+      "1100011",
+      "0111110",
+      "1100011",
+      "1100011",
+      "1100011",
+      "1100011",
+      "1100011",
+      "0111110"
+    ],
+    "9": [
+      "0111110",
+      "1100011",
+      "1100011",
+      "1100011",
+      "1100011",
+      "0111111",
+      "0000011",
+      "0000011",
+      "0000011",
+      "1100011",
+      "0111110"
+    ]
+  };
+
+  function drawMinuteBadge(minStr) {
+    var bx = 107;
+    var by = 16;
+    var bw = 21;
+    var bh = 16;
+    // 橙の反転矩形
+    for (var y = 0; y < bh; y++) {
+      for (var x = 0; x < bw; x++) {
+        setDot(bx + x, by + y, LED_AMBER);
+      }
+    }
+    // 黒抜きで2桁の分を描画
+    var d0 = MINUTE_DIGITS[minStr[0]] || MINUTE_DIGITS["0"];
+    var d1 = MINUTE_DIGITS[minStr[1]] || MINUTE_DIGITS["0"];
+    var ox0 = bx + 3;
+    var ox1 = bx + 11;
+    var oy = by + 2;
+    for (var ry = 0; ry < 11; ry++) {
+      for (var rx = 0; rx < 7; rx++) {
+        if (d0[ry][rx] === "1") setDot(ox0 + rx, oy + ry, 0);
+        if (d1[ry][rx] === "1") setDot(ox1 + rx, oy + ry, 0);
+      }
+    }
+  }
+
+  // テキストを1行(16px高)の16ドットビットマップへラスタライズ
+  // - 固定表示の欧文: 内蔵16ドットビットマップ（森尾電機系）
+  // - スクロール表示の欧文: 内蔵16ドットビットマップ（SONY系）
+  // - 固定表示の和文: DotGothic16
+  // - スクロール表示の和文: BIZ UDMincho（TB明朝風の細線保持二値化）または DotGothic16
+  var textCanvas = document.createElement("canvas");
+  textCanvas.width = 4096;
+  textCanvas.height = 16;
+  var textCtx = textCanvas.getContext("2d", { willReadFrequently: true });
+
+  var SCROLL_AREA_W = 105;
+  var scrollState = {
+    contextKey: "",
+    modeTag: "",
+    lastTrainId: "",
+    lastMode: "",
+    blankUntilMs: 0,
+    approachBlankOffsetSec: 0,
+    modeStartMs: performance.now(),
+    queue: [],
+    itemIndex: 0,
+    raster: null,
+    offsetPx: -SCROLL_AREA_W,
+    stepCarryMs: 0,
+    phase: "pause",
+    waitRemainMs: 0,
+    lastMs: performance.now()
+  };
+  var topCache = { key: "", raster: null };
+  var subCache = { key: "", raster: null };
+  var lastLedSig = "";
+  var ledDirty = true;
+
+  function invalidateLedCaches(resetTransition) {
+    scrollState.contextKey = "";
+    scrollState.stepCarryMs = 0;
+    if (resetTransition) {
+      scrollState.lastTrainId = "";
+      scrollState.lastMode = "";
+      scrollState.blankUntilMs = 0;
+      scrollState.approachBlankOffsetSec = 0;
+    }
+    topCache.key = "";
+    subCache.key = "";
+    ledDirty = true;
+  }
+
+  // DotGothic16 / BIZ UDMincho の日本語サブセット読み込み検知とキャッシュ更新
+  var LED_FONT_PRELOAD_TEXT = "こちら側のドアが開きます反対まもなく次は行東京新橋品川川崎横浜戸塚大船藤沢辻堂茅ヶ崎平塚大磯二宮国府津鴨宮小田原早川根府川真鶴湯河原熱海宇都宮高崎上野赤羽浦和大宮湘南新宿横須賀線急停車します携帯電話マナーモード";
+  var requestedFontChars = { "DotGothic16": {}, "BIZ UDMincho": {} };
+
+  function markFontLoadedAndRefresh() {
+    if (!document.fonts) return;
+    state.dotFontReady = document.fonts.check('16px "DotGothic16"', "東京");
+    state.minchoFontReady = document.fonts.check('16px "BIZ UDMincho"', "東京");
+    state.fontLoadRev++;
+    invalidateLedCaches();
+  }
+
+  function ensureFontCharsLoaded(family, text) {
+    if (!document.fonts || !document.fonts.load || !text) return;
+    var seen = requestedFontChars[family];
+    if (!seen) return;
+    var missing = "";
+    var chars = Array.from(String(text));
+    for (var i = 0; i < chars.length; i++) {
+      var ch = chars[i];
+      if (ch.charCodeAt(0) < 0x80 || seen[ch]) continue;
+      seen[ch] = true;
+      missing += ch;
+    }
+    if (!missing) return;
+    if (document.fonts.check('16px "' + family + '"', missing)) return;
+    document.fonts.load('16px "' + family + '"', missing).then(function () {
+      markFontLoadedAndRefresh();
+    }).catch(function () {});
+  }
+
+  if (document.fonts && document.fonts.load) {
+    document.fonts.load('16px "DotGothic16"', LED_FONT_PRELOAD_TEXT).then(function () {
+      markFontLoadedAndRefresh();
+    }).catch(function () {});
+    document.fonts.load('16px "BIZ UDMincho"', LED_FONT_PRELOAD_TEXT).then(function () {
+      markFontLoadedAndRefresh();
+    }).catch(function () {});
+    if (document.fonts.addEventListener) {
+      document.fonts.addEventListener("loadingdone", function () {
+        markFontLoadedAndRefresh();
+      });
+    }
+  }
+
+  function splitRunByBitmap(text, latinStyle, allowBitmap) {
+    var chunks = [];
+    if (!text) return chunks;
+    if (!allowBitmap) {
+      chunks.push({ isBitmap: false, text: text });
+      return chunks;
+    }
+    var curKind = LedFonts.hasBitmapGlyph(text[0], latinStyle);
+    var buf = text[0];
+    for (var i = 1; i < text.length; i++) {
+      var ch = text[i];
+      var kind = LedFonts.hasBitmapGlyph(ch, latinStyle);
+      if (kind === curKind) {
+        buf += ch;
+      } else {
+        chunks.push({ isBitmap: curKind, text: buf });
+        curKind = kind;
+        buf = ch;
+      }
+    }
+    chunks.push({ isBitmap: curKind, text: buf });
+    return chunks;
+  }
+
+  function rasterizeJpMask16(text, jpFont, xOffset, yOffset, useMincho, useDotFont) {
+    textCtx.font = jpFont;
+    textCtx.textBaseline = "alphabetic";
+    textCtx.imageSmoothingEnabled = useMincho || !useDotFont;
+    var cw = Math.max(1, Math.ceil(textCtx.measureText(text).width));
+    if (textCanvas.width < cw + 8) {
+      textCanvas.width = cw + 64;
+    }
+    textCtx.clearRect(0, 0, cw + 4, 16);
+    textCtx.fillStyle = "#ffffff";
+    textCtx.fillText(text, xOffset, yOffset);
+    var imgData = textCtx.getImageData(0, 0, cw, 16).data;
+    var mask = (useMincho || !useDotFont)
+      ? LedFonts.binarizeMincho16(imgData, cw, 16)
+      : LedFonts.binarizeDot16(imgData, cw, 16);
+    return { width: cw, mask: mask };
+  }
+
+  // 横圧縮が必要な和文セグメントを、1倍ラスタライズ→左右余白詰め→縦線保持縮小で描画する
+  function rasterizeJpTightFit(text, targetW, jpFont, xOffset, yOffset, useMincho, useDotFont) {
+    var chars = Array.from(String(text || ""));
+    if (!chars.length) return { width: 1, mask: new Uint8Array(16) };
+    var glyphs = [];
+    for (var i = 0; i < chars.length; i++) {
+      var ch = chars[i];
+      var g = rasterizeJpMask16(ch, jpFont, xOffset, yOffset, useMincho, useDotFont);
+      var minX = g.width;
+      var maxX = -1;
+      for (var y = 0; y < 16; y++) {
+        for (var x = 0; x < g.width; x++) {
+          if (g.mask[y * g.width + x]) {
+            if (x < minX) minX = x;
+            if (x > maxX) maxX = x;
+          }
+        }
+      }
+      if (maxX < minX) {
+        var sw = Math.max(3, Math.floor(g.width / 3));
+        glyphs.push({ w: sw, data: new Uint8Array(sw * 16) });
+      } else {
+        var tw = maxX - minX + 1;
+        var trimmed = new Uint8Array(tw * 16);
+        for (var ty = 0; ty < 16; ty++) {
+          for (var tx = 0; tx < tw; tx++) {
+            trimmed[ty * tw + tx] = g.mask[ty * g.width + (minX + tx)];
+          }
+        }
+        glyphs.push({ w: tw, data: trimmed });
+      }
+    }
+    var gap = glyphs.length > 1 ? 1 : 0;
+    var totalGap = gap * Math.max(0, glyphs.length - 1);
+    var availForGlyphs = Math.max(glyphs.length, targetW - totalGap);
+    var sumW = 0;
+    for (var k = 0; k < glyphs.length; k++) sumW += glyphs[k].w;
+
+    var targetWs = [];
+    for (var m = 0; m < glyphs.length; m++) targetWs.push(glyphs[m].w);
+    if (sumW > availForGlyphs) {
+      var sumTarget = 0;
+      for (var n = 0; n < glyphs.length; n++) {
+        var tw2 = Math.max(4, Math.round((glyphs[n].w * availForGlyphs) / sumW));
+        targetWs[n] = tw2;
+        sumTarget += tw2;
+      }
+      while (sumTarget > availForGlyphs) {
+        var widestIdx = 0;
+        for (var p = 1; p < targetWs.length; p++) {
+          if (targetWs[p] > targetWs[widestIdx]) widestIdx = p;
+        }
+        if (targetWs[widestIdx] <= 1) break;
+        targetWs[widestIdx]--;
+        sumTarget--;
+      }
+    }
+
+    var shrunk = [];
+    var outW = totalGap;
+    for (var q = 0; q < glyphs.length; q++) {
+      var sGlyph = LedFonts.shrinkHorizontalPreservingStrokes(glyphs[q].data, glyphs[q].w, targetWs[q]);
+      shrunk.push(sGlyph);
+      outW += sGlyph.width;
+    }
+    outW = Math.max(1, outW);
+    var outMask = new Uint8Array(outW * 16);
+    var cx = 0;
+    for (var r = 0; r < shrunk.length; r++) {
+      var sg = shrunk[r];
+      for (var ry = 0; ry < 16; ry++) {
+        for (var rx = 0; rx < sg.width; rx++) {
+          if (sg.data[ry * sg.width + rx]) {
+            outMask[ry * outW + (cx + rx)] = 1;
+          }
+        }
+      }
+      cx += sg.width + gap;
+    }
+    return { width: outW, mask: outMask };
+  }
+
+  function rasterizeRuns(runs, opts) {
+    opts = opts || {};
+    var role = opts.role === "scroll" ? "scroll" : "fixed";
+    var latinStyle = role === "scroll" ? "sony" : "morio";
+    var useDotFont = state.dotFontReady || (document.fonts && document.fonts.check('16px "DotGothic16"', "東京"));
+    var useMincho = (role === "scroll" && state.scrollJpFont === "mincho");
+    var defaultScaleX = opts.scaleX != null ? opts.scaleX : 1.0;
+
+    var jpFont;
+    var xOffset;
+    var yOffset;
+    if (useMincho) {
+      jpFont = '400 15.5px "BIZ UDMincho", "Yu Mincho", "Hiragino Mincho ProN", "Noto Serif JP", serif';
+      xOffset = 0;
+      yOffset = 13.5;
+    } else if (useDotFont) {
+      jpFont = '400 16px "DotGothic16", monospace';
+      xOffset = 0.125;
+      yOffset = 14.5;
+    } else {
+      jpFont = '300 14.5px "Yu Gothic UI", "Hiragino Sans", "Noto Sans JP", sans-serif';
+      xOffset = 0;
+      yOffset = 13.5;
+    }
+
+    textCtx.font = jpFont;
+    textCtx.textBaseline = "alphabetic";
+    textCtx.imageSmoothingEnabled = useMincho || !useDotFont;
+
+    // パス1: 内蔵ビットマップ区間と Canvas 和文区間へ分割し、各区間をラスタライズ・総幅算出
+    var segments = [];
+    var totalW = 0;
+    for (var i = 0; i < runs.length; i++) {
+      var run = runs[i];
+      if (!run || !run.text) continue;
+      var sx = run.scaleX != null ? run.scaleX : defaultScaleX;
+      var allowBitmap = (Math.abs(sx - 1.0) < 0.01);
+      var parts = splitRunByBitmap(run.text, latinStyle, allowBitmap);
+      for (var p = 0; p < parts.length; p++) {
+        var part = parts[p];
+        var segW;
+        var segMask = null;
+        if (part.isBitmap) {
+          segW = LedFonts.measureBitmapText(part.text, latinStyle);
+        } else {
+          ensureFontCharsLoaded(useMincho ? "BIZ UDMincho" : "DotGothic16", part.text);
+          textCtx.font = jpFont;
+          var targetW = Math.max(1, Math.ceil(textCtx.measureText(part.text).width * sx));
+          var rendered = (sx < 0.99)
+            ? rasterizeJpTightFit(part.text, targetW, jpFont, xOffset, yOffset, useMincho, useDotFont)
+            : rasterizeJpMask16(part.text, jpFont, xOffset, yOffset, useMincho, useDotFont);
+          segW = rendered.width;
+          segMask = rendered.mask;
+        }
+        segments.push({
+          isBitmap: part.isBitmap,
+          text: part.text,
+          color: run.color,
+          scaleX: sx,
+          startX: totalW,
+          width: segW,
+          mask: segMask
+        });
+        totalW += segW;
+      }
+    }
+
+    totalW = Math.max(1, totalW);
+    var out = new Uint8Array(totalW * 16);
+
+    // パス2: 各区間を 16px 行バッファへ書き込み
+    for (var s = 0; s < segments.length; s++) {
+      var seg = segments[s];
+      if (seg.isBitmap) {
+        var bx = seg.startX;
+        for (var ci = 0; ci < seg.text.length; ci++) {
+          bx += LedFonts.blitBitmapChar(out, totalW, bx, seg.text[ci], latinStyle, seg.color);
+        }
+      } else if (seg.mask) {
+        var mw = seg.width;
+        for (var my = 0; my < 16; my++) {
+          for (var mx = 0; mx < mw; mx++) {
+            if (seg.mask[my * mw + mx]) {
+              out[my * totalW + (seg.startX + mx)] = seg.color;
+            }
+          }
+        }
+      }
+    }
+
+    // 固定表示で最大幅を超える場合のみ自動縮小して見切れを防ぐ
+    if (opts.maxWidth && totalW > opts.maxWidth && !opts._fitted) {
+      var fitRatio = (opts.maxWidth - 2) / totalW;
+      var scaledRuns = runs.map(function (r) {
+        return {
+          text: r.text,
+          color: r.color,
+          scaleX: (r.scaleX != null ? r.scaleX : defaultScaleX) * fitRatio
+        };
+      });
+      return rasterizeRuns(scaledRuns, { role: role, scaleX: defaultScaleX * fitRatio, maxWidth: opts.maxWidth, _fitted: true });
+    }
+
+    return { width: totalW, data: out };
+  }
+
+  function blitBuffer16(dst, dstW, src, srcW, dstX) {
+    for (var y = 0; y < 16; y++) {
+      for (var x = 0; x < srcW; x++) {
+        var ox = dstX + x;
+        if (ox < 0 || ox >= dstW) continue;
+        var c = src[y * srcW + x];
+        if (c) dst[y * dstW + ox] = c;
+      }
+    }
+  }
+
+  // 和文テキストを1文字ずつ字間(letterGapPx)付きでラスタライズ
+  function rasterizeJpSpaced(text, color, letterGapPx, maxWidth) {
+    var chars = Array.from(String(text || ""));
+    if (!chars.length) return { width: 1, data: new Uint8Array(16) };
+    if (chars.length === 1 || !letterGapPx) {
+      return rasterizeRuns([{ text: text, color: color }], { role: "fixed", scaleX: 1.0, maxWidth: maxWidth });
+    }
+    var parts = [];
+    var sumW = 0;
+    for (var i = 0; i < chars.length; i++) {
+      var r = rasterizeRuns([{ text: chars[i], color: color }], { role: "fixed", scaleX: 1.0 });
+      parts.push(r);
+      sumW += r.width;
+    }
+    var gap = letterGapPx;
+    if (maxWidth && sumW + gap * (chars.length - 1) > maxWidth) {
+      if (sumW <= maxWidth) {
+        gap = Math.max(0, Math.floor((maxWidth - sumW) / (chars.length - 1)));
+      } else {
+        return rasterizeRuns([{ text: text, color: color }], { role: "fixed", scaleX: 1.0, maxWidth: maxWidth });
+      }
+    }
+    var totalW = Math.max(1, sumW + gap * (chars.length - 1));
+    var out = new Uint8Array(totalW * 16);
+    var curX = 0;
+    for (var j = 0; j < parts.length; j++) {
+      blitBuffer16(out, totalW, parts[j].data, parts[j].width, curX);
+      curX += parts[j].width + gap;
+    }
+    return { width: totalW, data: out };
+  }
+
+  // 半角カタカナ専用ビットマップを字間付きでラスタライズ
+  function rasterizeKanaHalfSpaced(text, color, letterGapPx, maxWidth) {
+    var str = String(text || "");
+    if (!str.length) return { width: 1, data: new Uint8Array(16) };
+    var allSupported = true;
+    for (var i = 0; i < str.length; i++) {
+      if (!LedFonts.hasKanaHalfGlyph(str[i])) {
+        allSupported = false;
+        break;
+      }
+    }
+    if (!allSupported) {
+      return rasterizeJpSpaced(str, color, Math.min(letterGapPx || 0, 4), maxWidth);
+    }
+    var gap = letterGapPx != null ? letterGapPx : 1;
+    var w = LedFonts.measureKanaHalfText(str, gap);
+    while (maxWidth && w > maxWidth && gap > 1) {
+      gap--;
+      w = LedFonts.measureKanaHalfText(str, gap);
+    }
+    if (maxWidth && w > maxWidth) {
+      gap = 0;
+      w = LedFonts.measureKanaHalfText(str, 0);
+    }
+    var totalW = Math.max(1, w);
+    var out = new Uint8Array(totalW * 16);
+    LedFonts.blitKanaHalfText(out, totalW, 0, str, color, gap);
+    return { width: totalW, data: out };
+  }
+
+  function measureCompact8Runs(runs) {
+    var totalW = 0;
+    for (var i = 0; i < runs.length; i++) {
+      var r = runs[i];
+      if (!r || !r.text) continue;
+      if (i > 0 && totalW > 0 && runs[i - 1].text && runs[i - 1].text[runs[i - 1].text.length - 1] !== " " && r.text[0] !== " ") {
+        totalW += 1;
+      }
+      totalW += LedFonts.measureCompact8Text(r.text);
+    }
+    return totalW;
+  }
+
+  function blitCompact8Runs(out, totalW, dstX, dstY, runs, maxWidth) {
+    var rawW = measureCompact8Runs(runs);
+    if (!maxWidth || rawW <= maxWidth) {
+      var x = dstX;
+      for (var i = 0; i < runs.length; i++) {
+        var r = runs[i];
+        if (!r || !r.text) continue;
+        if (i > 0 && x > dstX && runs[i - 1].text && runs[i - 1].text[runs[i - 1].text.length - 1] !== " " && r.text[0] !== " ") {
+          x += 1;
+        }
+        x += LedFonts.blitCompact8Text(out, totalW, x, dstY, r.text, r.color);
+      }
+      return;
+    }
+    // 万一エリア幅を超える超長駅名は一時バッファからニアレスト縮小して収める
+    var tmpW = Math.max(1, rawW);
+    var tmp = new Uint8Array(tmpW * 16);
+    var tx = 0;
+    for (var j = 0; j < runs.length; j++) {
+      var r2 = runs[j];
+      if (!r2 || !r2.text) continue;
+      tx += LedFonts.blitCompact8Text(tmp, tmpW, tx, 0, r2.text, r2.color);
+    }
+    var fitW = Math.max(1, maxWidth);
+    for (var ry = 0; ry < 8; ry++) {
+      var oy = dstY + ry;
+      if (oy < 0 || oy >= 16) continue;
+      for (var fx = 0; fx < fitW; fx++) {
+        var sx = Math.min(tmpW - 1, Math.floor((fx * tmpW) / fitW));
+        var c = tmp[ry * tmpW + sx];
+        if (c) {
+          var ox = dstX + fx;
+          if (ox >= 0 && ox < totalW) out[oy * totalW + ox] = c;
+        }
+      }
+    }
+  }
+
+  // 上段128x16ドットを実車準拠レイアウト仕様に従ってラスタライズ
+  function rasterizeTopDisplay(topDisp) {
+    var out = new Uint8Array(LED_COLS * 16);
+    var layout = topDisp.layout || "center";
+    var spec = topDisp.spec || { kind: "runs" };
+
+    if (layout === "split") {
+      var px = spec.prefixX != null ? spec.prefixX : 2;
+      if (spec.prefixGlyph) {
+        LedFonts.blitSpecialGlyph(out, LED_COLS, px, spec.prefixGlyph, spec.prefixColor);
+      } else if (spec.prefixText) {
+        var prefR = rasterizeRuns([{ text: spec.prefixText, color: spec.prefixColor }], { role: "fixed", scaleX: 1.0 });
+        blitBuffer16(out, LED_COLS, prefR.data, prefR.width, px);
+      } else if (spec.prefixRuns) {
+        var prefRunsR = rasterizeRuns(spec.prefixRuns, { role: "fixed", scaleX: 1.0 });
+        blitBuffer16(out, LED_COLS, prefRunsR.data, prefRunsR.width, px);
+      }
+
+      var aStart = spec.areaStartX != null ? spec.areaStartX : 36;
+      var aEnd = spec.areaEndX != null ? spec.areaEndX : (LED_COLS - 2);
+      var aW = Math.max(16, aEnd - aStart);
+      var mainR;
+      if (spec.mainStyle === "kana_half") {
+        mainR = rasterizeKanaHalfSpaced(spec.mainText, spec.mainColor, spec.letterGapPx, aW);
+      } else if (spec.mainStyle === "jp_spaced") {
+        mainR = rasterizeJpSpaced(spec.mainText, spec.mainColor, spec.letterGapPx, aW);
+      } else {
+        mainR = rasterizeRuns([{ text: spec.mainText, color: spec.mainColor }], { role: "fixed", scaleX: 1.0, maxWidth: aW });
+      }
+      var mainX = aStart + Math.floor((aW - mainR.width) / 2);
+      blitBuffer16(out, LED_COLS, mainR.data, mainR.width, mainX);
+      return { width: LED_COLS, data: out };
+    }
+
+    if (layout === "split_stacked" || layout === "center_stacked") {
+      if (layout === "split_stacked" && spec.prefixText) {
+        var spx = spec.prefixX != null ? spec.prefixX : 2;
+        LedFonts.blitCompact8Text(out, LED_COLS, spx, 0, spec.prefixText, spec.prefixColor);
+      }
+      var sStart = spec.areaStartX != null ? spec.areaStartX : 2;
+      var sEnd = spec.areaEndX != null ? spec.areaEndX : (LED_COLS - 2);
+      var sW = Math.max(16, sEnd - sStart);
+
+      if (spec.line1Runs && spec.line1Runs.length) {
+        var w1 = Math.min(sW, measureCompact8Runs(spec.line1Runs));
+        var x1 = sStart + Math.floor((sW - w1) / 2);
+        blitCompact8Runs(out, LED_COLS, x1, 0, spec.line1Runs, sW);
+      }
+      if (spec.line2Runs && spec.line2Runs.length) {
+        var w2 = Math.min(sW, measureCompact8Runs(spec.line2Runs));
+        var x2 = sStart + Math.floor((sW - w2) / 2);
+        blitCompact8Runs(out, LED_COLS, x2, 8, spec.line2Runs, sW);
+      }
+      return { width: LED_COLS, data: out };
+    }
+
+    // layout === "center"
+    if (spec.kind === "for_jp") {
+      var sufW = LedFonts.measureSpecialGlyph(spec.suffixGlyph);
+      var sufGap = spec.suffixGapPx != null ? spec.suffixGapPx : 10;
+      var maxMainW = Math.max(16, LED_COLS - 4 - sufW - sufGap);
+      var destR = rasterizeJpSpaced(spec.mainText, spec.mainColor, spec.letterGapPx, maxMainW);
+      var totalForW = destR.width + sufGap + sufW;
+      var startForX = Math.floor((LED_COLS - totalForW) / 2);
+      blitBuffer16(out, LED_COLS, destR.data, destR.width, startForX);
+      LedFonts.blitSpecialGlyph(out, LED_COLS, startForX + destR.width + sufGap, spec.suffixGlyph, spec.suffixColor);
+      return { width: LED_COLS, data: out };
+    }
+
+    if (spec.kind === "for_en") {
+      var pText = spec.prefixText || "For";
+      var mText = spec.mainText || "";
+      var pw = LedFonts.measureBitmapText(pText, "morio");
+      var mw = LedFonts.measureBitmapText(mText, "morio");
+      var gapEn = spec.prefixGapPx != null ? spec.prefixGapPx : 9;
+      if (pw + gapEn + mw > LED_COLS - 4) {
+        gapEn = Math.max(4, LED_COLS - 4 - pw - mw);
+      }
+      if (pw + gapEn + mw <= LED_COLS - 2) {
+        var sxEn = Math.floor((LED_COLS - (pw + gapEn + mw)) / 2);
+        var cx = sxEn;
+        for (var pi = 0; pi < pText.length; pi++) {
+          cx += LedFonts.blitBitmapChar(out, LED_COLS, cx, pText[pi], "morio", spec.prefixColor);
+        }
+        cx = sxEn + pw + gapEn;
+        for (var mi = 0; mi < mText.length; mi++) {
+          cx += LedFonts.blitBitmapChar(out, LED_COLS, cx, mText[mi], "morio", spec.mainColor);
+        }
+        return { width: LED_COLS, data: out };
+      }
+    }
+
+    if (spec.kind === "jp_spaced") {
+      var jpR = rasterizeJpSpaced(spec.mainText, spec.mainColor, spec.letterGapPx, LED_COLS - 4);
+      blitBuffer16(out, LED_COLS, jpR.data, jpR.width, Math.floor((LED_COLS - jpR.width) / 2));
+      return { width: LED_COLS, data: out };
+    }
+
+    var fallbackR = rasterizeRuns(topDisp.topRuns, { role: "fixed", scaleX: topDisp.topOpts.scaleX, maxWidth: LED_COLS });
+    blitBuffer16(out, LED_COLS, fallbackR.data, fallbackR.width, Math.floor((LED_COLS - fallbackR.width) / 2));
+    return { width: LED_COLS, data: out };
+  }
+
+  function blitRow(raster, rowOffsetY, dstX, clipMinX, clipMaxX) {
+    var w = raster.width;
+    var data = raster.data;
+    for (var y = 0; y < 16; y++) {
+      var dy = rowOffsetY + y;
+      if (dy < 0 || dy >= LED_ROWS) continue;
+      for (var x = 0; x < w; x++) {
+        var dx = dstX + x;
+        if (dx < clipMinX || dx >= clipMaxX) continue;
+        var c = data[y * w + x];
+        if (c) ledMatrix[dy * LED_COLS + dx] = c;
+      }
+    }
+  }
+
+  function buildScrollQueue(mode, ctx) {
+    var langGap = LedSpec.TIMING.SCROLL_LANG_GAP_MS || 1000;
+    if (mode === "stop") {
+      if (ctx.arrivedTerminal) return [];
+      var stopLine = LedSpec.buildLineGuide(ctx.dest.viaUenoTokyo, ctx.lineHint);
+      return [
+        { runs: stopLine.jpRuns, waitAfterMs: langGap },
+        { runs: stopLine.enRuns, waitAfterMs: LedSpec.TIMING.SCROLL_PAUSE_MS }
+      ];
+    }
+    if (mode === "run") {
+      var runLine = LedSpec.buildLineGuide(ctx.dest.viaUenoTokyo, ctx.lineHint);
+      var manner = LedSpec.buildMannerGuide();
+      var alert = LedSpec.buildAlertGuide();
+      var runIdles = LedSpec.TIMING.SCROLL_RUN_IDLE_MS_LIST || [12000, 16000, 18000];
+      return [
+        { runs: runLine.jpRuns, waitAfterMs: langGap },
+        { runs: runLine.enRuns, waitAfterMs: runIdles[0] },
+        { runs: manner.jpRuns, waitAfterMs: langGap },
+        { runs: manner.enRuns, waitAfterMs: runIdles[1 % runIdles.length] },
+        { runs: alert.jpRuns, waitAfterMs: langGap },
+        { runs: alert.enRuns, waitAfterMs: runIdles[2 % runIdles.length] }
+      ];
+    }
+    if (mode === "approach" || mode === "terminal") {
+      var arr = LedSpec.buildArrivalGuide(ctx.nextName || ctx.nextIdx, {
+        isTerminal: ctx.isTerminal,
+        afterNextIdx: ctx.afterNextIdx,
+        afterNextName: ctx.afterNextName,
+        afterNextIsTerminal: ctx.afterNextIsTerminal
+      });
+      return [
+        { runs: arr.jpRuns, waitAfterMs: langGap },
+        { runs: arr.enRuns, waitAfterMs: LedSpec.TIMING.SCROLL_PAUSE_MS }
+      ];
+    }
+    return [];
+  }
+
+  function loadScrollItem(index, nowMs) {
+    if (!scrollState.queue.length) {
+      scrollState.raster = null;
+      scrollState.phase = "pause";
+      scrollState.stepCarryMs = 0;
+      return;
+    }
+    scrollState.itemIndex = index % scrollState.queue.length;
+    scrollState.raster = rasterizeRuns(scrollState.queue[scrollState.itemIndex].runs, { role: "scroll" });
+    scrollState.offsetPx = -SCROLL_AREA_W;
+    scrollState.stepCarryMs = 0;
+    scrollState.phase = "scrolling";
+    scrollState.waitRemainMs = 0;
+    scrollState.lastMs = nowMs;
+  }
+
+  function buildLedContent(ridingState, tSec, nowMs) {
+    var minuteInt = Math.floor(((Math.floor(tSec) % 3600) + 3600) % 3600 / 60);
+    var minStr = pad(minuteInt);
+    var fontTag = (state.dotFontReady ? "D" : "F") + (state.minchoFontReady ? "M" : "m") + state.scrollJpFont[0] + ":" + state.fontLoadRev;
+
+    if (!ridingState) {
+      var idleLineName = (source && source.lineName) ? source.lineName.split("").join(" ") : "読 込 中";
+      var idleSig = "idle:" + idleLineName + ":" + minStr + ":" + fontTag;
+      if (lastLedSig === idleSig && !ledDirty) return false;
+      lastLedSig = idleSig;
+      clearLed();
+      var idleKey = "idle:" + idleLineName + ":" + fontTag;
+      if (topCache.key !== idleKey) {
+        topCache.key = idleKey;
+        topCache.raster = rasterizeRuns([{ text: idleLineName, color: LED_AMBER }], { role: "fixed" });
+      }
+      blitRow(topCache.raster, 0, Math.floor((LED_COLS - topCache.raster.width) / 2), 0, LED_COLS);
+      drawMinuteBadge(minStr);
+      return true;
+    }
+
+    var pt = (source && source.getRidePrepared)
+      ? source.getRidePrepared(ridingState.trainId)
+      : preparedById[ridingState.trainId];
+    var curBlock = (pt && ridingState.blockIndex >= 0) ? pt.blocks[ridingState.blockIndex] : null;
+    var lastStopIdx = pt && pt.blocks.length ? pt.blocks[pt.blocks.length - 1].toStation : ridingState.nextStopStation;
+    var nextIdx = ridingState.nextStopStation;
+    var fromIdx = ridingState.fromStation;
+    var hereIdx = ridingState.dwellStation != null ? ridingState.dwellStation : fromIdx;
+    var hereName = ridingState.dwellStationName || ridingState.fromStationName || null;
+    var nextName = ridingState.nextStopStationName || ridingState.toStationName || null;
+
+    var afterNextIdx = null;
+    var afterNextName = null;
+    var afterNextIsTerminal = false;
+    if (pt && ridingState.blockIndex >= 0 && ridingState.blockIndex + 1 < pt.blocks.length) {
+      afterNextIdx = pt.blocks[ridingState.blockIndex + 1].toStation;
+      afterNextName = pt.blocks[ridingState.blockIndex + 1].toStationName || null;
+      afterNextIsTerminal = (ridingState.blockIndex + 1 === pt.blocks.length - 1);
+    }
+
+    var dest = LedSpec.resolveDestination(ridingState.destinationLabel, lastStopIdx, ridingState.viaUenoTokyo);
+    var nextMeta = LedSpec.getStationMeta(nextName || nextIdx);
+    var exitSide = ridingState.direction === "down"
+      ? nextMeta.downExit
+      : nextMeta.upExit;
+    var isThisSideDoor = (exitSide === state.viewerDoorSide);
+    var rawLineHint = ridingState.lineHint || null;
+    var lineHint = (rawLineHint && rawLineHint !== "tokaido" && rawLineHint !== "utl")
+      ? rawLineHint
+      : (ridingState.coreTag === "ssl" ? "shonan" : null);
+
+    var modeInfo = LedSpec.determineLedMode(ridingState, curBlock, tSec, lastStopIdx);
+    var mode = modeInfo.mode;
+
+    // モード切替時に上下段無表示（1〜2秒）を挟み、ブランク明けから先頭項目で開始する
+    var modeStationKey = mode === "stop" ? (hereName || hereIdx) : (nextName || nextIdx);
+    var modeTag = ridingState.trainId + ":" + mode + ":" + modeStationKey + (ridingState.arrivedTerminal ? ":term" : "");
+    if (scrollState.lastTrainId !== ridingState.trainId) {
+      scrollState.lastTrainId = ridingState.trainId;
+      scrollState.lastMode = mode;
+      scrollState.blankUntilMs = 0;
+      scrollState.approachBlankOffsetSec = 0;
+      scrollState.modeTag = modeTag;
+      scrollState.modeStartMs = nowMs;
+    } else if (scrollState.lastMode !== mode) {
+      var prevMode = scrollState.lastMode;
+      scrollState.lastMode = mode;
+      scrollState.modeTag = modeTag;
+      if (LedSpec.shouldBlankOnModeTransition(prevMode, mode)) {
+        var rateScale = Math.max(1, clock.rate || 1);
+        var blankMs = rateScale > 1
+          ? Math.max(150, Math.round(LedSpec.TIMING.MODE_TRANSITION_BLANK_MS / rateScale))
+          : LedSpec.TIMING.MODE_TRANSITION_BLANK_MS;
+        scrollState.blankUntilMs = nowMs + blankMs;
+        scrollState.modeStartMs = scrollState.blankUntilMs;
+        scrollState.approachBlankOffsetSec = (mode === "approach" || mode === "terminal")
+          ? (blankMs / 1000) * Math.max(0, clock.rate || 0)
+          : 0;
+      } else {
+        scrollState.blankUntilMs = 0;
+        scrollState.modeStartMs = nowMs;
+        scrollState.approachBlankOffsetSec = 0;
+      }
+    } else if (scrollState.modeTag !== modeTag) {
+      scrollState.modeTag = modeTag;
+      scrollState.modeStartMs = nowMs;
+      scrollState.approachBlankOffsetSec = 0;
+    }
+
+    if (scrollState.blankUntilMs > nowMs) {
+      // 表示モード切り替わり直前の全消灯区間（右下の分表示のみ維持）
+      scrollState.contextKey = "";
+      scrollState.raster = null;
+      scrollState.phase = "blank_wait";
+      scrollState.stepCarryMs = 0;
+      scrollState.lastMs = nowMs;
+      var blankSig = "blank|" + modeTag + "|" + minStr;
+      if (lastLedSig === blankSig && !ledDirty) return false;
+      lastLedSig = blankSig;
+      clearLed();
+      drawMinuteBadge(minStr);
+      return true;
+    }
+
+    var cycleSlot = Math.floor(Math.max(0, nowMs - scrollState.modeStartMs) / LedSpec.TIMING.TOP_SLOT_MS);
+    var effectiveApproachElapsedSec = Math.max(0, modeInfo.approachElapsedSec - scrollState.approachBlankOffsetSec);
+    var isDoorNoticeActive = LedSpec.isApproachDoorSlot(mode, effectiveApproachElapsedSec);
+
+    // 下段スクロール状態更新
+    var scrollCtxKey = fontTag + "|" + modeTag + "|" + (afterNextName || afterNextIdx) + "|" + (dest.viaUenoTokyo ? "U" : "T") + "|" + (lineHint || "");
+
+    if (mode === "emergency") {
+      scrollState.contextKey = scrollCtxKey;
+      scrollState.queue = [];
+      scrollState.raster = null;
+      scrollState.phase = "pause";
+      scrollState.stepCarryMs = 0;
+    } else if (scrollState.contextKey !== scrollCtxKey) {
+      scrollState.contextKey = scrollCtxKey;
+      scrollState.queue = buildScrollQueue(mode, {
+        nextIdx: nextIdx,
+        nextName: nextName,
+        afterNextIdx: afterNextIdx,
+        afterNextName: afterNextName,
+        afterNextIsTerminal: afterNextIsTerminal,
+        isTerminal: modeInfo.isTerminal,
+        arrivedTerminal: !!ridingState.arrivedTerminal,
+        lineHint: lineHint,
+        dest: dest
+      });
+      if (isDoorNoticeActive) {
+        // 開扉方向案内の表示中は下段を無表示にして待機し、「まもなく ○○」と同時にスクロール開始
+        scrollState.phase = "intro_wait";
+        scrollState.raster = null;
+        scrollState.stepCarryMs = 0;
+        scrollState.lastMs = nowMs;
+      } else {
+        loadScrollItem(0, nowMs);
+      }
+    } else if (isDoorNoticeActive) {
+      // 2回目以降の開扉方向案内表示中も下段を無表示にし、スクロールを一時停止または次項目待機する
+      var doorDtMs = Math.min(100, Math.max(0, nowMs - scrollState.lastMs));
+      scrollState.lastMs = nowMs;
+      scrollState.stepCarryMs = 0;
+      if (scrollState.phase === "pause") {
+        scrollState.waitRemainMs = Math.max(0, scrollState.waitRemainMs - doorDtMs);
+      }
+    } else if (scrollState.phase === "intro_wait" || scrollState.phase === "blank_wait") {
+      loadScrollItem(0, nowMs);
+    } else if (scrollState.phase === "scrolling" && scrollState.raster) {
+      var stepDtMs = Math.min(100, Math.max(0, nowMs - scrollState.lastMs));
+      scrollState.lastMs = nowMs;
+      var stepped = LedSpec.advanceScrollOffset(
+        scrollState.offsetPx,
+        scrollState.stepCarryMs,
+        stepDtMs,
+        LedSpec.TIMING.SCROLL_PX_PER_SEC
+      );
+      scrollState.offsetPx = stepped.offsetPx;
+      scrollState.stepCarryMs = stepped.stepCarryMs;
+      if (scrollState.offsetPx > scrollState.raster.width + 12) {
+        var curItem = scrollState.queue[scrollState.itemIndex];
+        scrollState.phase = "pause";
+        scrollState.stepCarryMs = 0;
+        scrollState.waitRemainMs = (curItem && curItem.waitAfterMs) || LedSpec.TIMING.SCROLL_PAUSE_MS;
+      }
+    } else if (scrollState.phase === "pause") {
+      var dtMs = Math.min(100, Math.max(0, nowMs - scrollState.lastMs));
+      scrollState.lastMs = nowMs;
+      scrollState.waitRemainMs -= dtMs;
+      if (scrollState.waitRemainMs <= 0 && scrollState.queue.length) {
+        loadScrollItem(scrollState.itemIndex + 1, nowMs);
+      }
+    }
+
+    var isScrollActive = !isDoorNoticeActive && (scrollState.phase === "scrolling" && !!scrollState.raster);
+    var prevBlockFromName = curBlock && curBlock.fromStationName
+      ? curBlock.fromStationName
+      : (pt && pt.blocks && pt.blocks.length ? pt.blocks[pt.blocks.length - 1].fromStationName : null);
+    var topDisp = LedSpec.buildTopDisplay(mode, {
+      stationIdx: hereIdx,
+      stationName: hereName,
+      nextIdx: nextIdx,
+      nextName: nextName,
+      fromStationName: ridingState.arrivedTerminal ? (prevBlockFromName || ridingState.fromStationName || null) : (ridingState.fromStationName || null),
+      lineHint: rawLineHint,
+      arrivedTerminal: !!ridingState.arrivedTerminal,
+      dest: dest,
+      isThisSideDoor: isThisSideDoor,
+      isScrollActive: isScrollActive,
+      approachElapsedSec: effectiveApproachElapsedSec,
+      cycleSlot: cycleSlot
+    });
+
+    var suppressBottom = isDoorNoticeActive || !!topDisp.suppressBottom;
+    var topKey = fontTag + "|" + modeTag + "|" + topDisp.slotName + "|" + (topDisp.layout || "c") + "|" + (topDisp.resolvedCode || "") + "|" + dest.jp + "|" + (isThisSideDoor ? "1" : "0");
+    var subKey = (!suppressBottom && !isScrollActive && topDisp.subLineRuns && !topDisp.inTopStack)
+      ? (fontTag + "|sub|" + topDisp.slotName + "|" + modeStationKey)
+      : "";
+    var scrollPx = isScrollActive ? Math.floor(scrollState.offsetPx) : 0;
+    var sig = topKey + "|" + subKey + "|" + (!suppressBottom && isScrollActive ? (scrollState.itemIndex + ":" + scrollPx) : "idle") + "|" + minStr;
+    if (lastLedSig === sig && !ledDirty) return false;
+    lastLedSig = sig;
+
+    clearLed();
+
+    // 上段（実車準拠レイアウト・キャッシュ付き）
+    if (topCache.key !== topKey) {
+      topCache.key = topKey;
+      topCache.raster = rasterizeTopDisplay(topDisp);
+    }
+    blitRow(topCache.raster, 0, 0, 0, LED_COLS);
+
+    // 下段（開扉方向案内中は無表示。それ以外はスクロール表示または休止中の駅番号併記）
+    if (!suppressBottom) {
+      if (isScrollActive) {
+        blitRow(scrollState.raster, 16, -scrollPx, 0, SCROLL_AREA_W);
+      } else if (subKey) {
+        if (subCache.key !== subKey) {
+          subCache.key = subKey;
+          subCache.raster = rasterizeRuns(topDisp.subLineRuns, { role: "fixed", scaleX: 1.0, maxWidth: SCROLL_AREA_W });
+        }
+        var subX = Math.floor((SCROLL_AREA_W - subCache.raster.width) / 2);
+        blitRow(subCache.raster, 16, subX, 0, SCROLL_AREA_W);
+      }
+    }
+
+    drawMinuteBadge(minStr);
+    return true;
+  }
+
+  // ドットマトリクスをCanvasへ物理LED質感で描画（ドット間黒隙間をしっかり確保）
+  var ledCanvas = document.getElementById("ledCanvas");
+  function renderLedToCanvas(contentChanged) {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var rect = ledCanvas.getBoundingClientRect();
+    if (rect.width < 10 || rect.height < 10) return;
+    var targetW = Math.round(rect.width * dpr);
+    var targetH = Math.round(rect.height * dpr);
+    var resized = (ledCanvas.width !== targetW || ledCanvas.height !== targetH);
+    if (!contentChanged && !resized && !ledDirty) return;
+    ledDirty = false;
+    if (resized) {
+      ledCanvas.width = targetW;
+      ledCanvas.height = targetH;
+    }
+    var ctx = ledCanvas.getContext("2d");
+    var w = ledCanvas.width;
+    var h = ledCanvas.height;
+    ctx.fillStyle = "#050607";
+    ctx.fillRect(0, 0, w, h);
+
+    var cellW = w / LED_COLS;
+    var cellH = h / LED_ROWS;
+    var unit = Math.min(cellW, cellH);
+    var rOff = unit * 0.27;
+    var rOn = unit * 0.34;
+    var rCore = unit * 0.19;
+
+    // 消灯ドット（実機LEDレンズの粒々感）
+    ctx.fillStyle = "#1c1b1a";
+    ctx.beginPath();
+    for (var y = 0; y < LED_ROWS; y++) {
+      var cy = (y + 0.5) * cellH;
+      for (var x = 0; x < LED_COLS; x++) {
+        if (ledMatrix[y * LED_COLS + x] === 0) {
+          var cx = (x + 0.5) * cellW;
+          ctx.moveTo(cx + rOff, cy);
+          ctx.arc(cx, cy, rOff, 0, Math.PI * 2);
+        }
+      }
+    }
+    ctx.fill();
+
+    // 点灯ドット（実車GaP緑＝やや黄緑寄り、橙、赤）
+    var palette = [
+      null,
+      { outer: "#74c61a", core: "#d2ff68" },
+      { outer: "#e86c0a", core: "#ffbe59" },
+      { outer: "#de1b16", core: "#ff665c" }
+    ];
+    for (var c = 1; c <= 3; c++) {
+      ctx.fillStyle = palette[c].outer;
+      ctx.beginPath();
+      for (var y2 = 0; y2 < LED_ROWS; y2++) {
+        var cy2 = (y2 + 0.5) * cellH;
+        for (var x2 = 0; x2 < LED_COLS; x2++) {
+          if (ledMatrix[y2 * LED_COLS + x2] === c) {
+            var cx2 = (x2 + 0.5) * cellW;
+            ctx.moveTo(cx2 + rOn, cy2);
+            ctx.arc(cx2, cy2, rOn, 0, Math.PI * 2);
+          }
+        }
+      }
+      ctx.fill();
+
+      ctx.fillStyle = palette[c].core;
+      ctx.beginPath();
+      for (var y3 = 0; y3 < LED_ROWS; y3++) {
+        var cy3 = (y3 + 0.5) * cellH;
+        for (var x3 = 0; x3 < LED_COLS; x3++) {
+          if (ledMatrix[y3 * LED_COLS + x3] === c) {
+            var cx3 = (x3 + 0.5) * cellW;
+            ctx.moveTo(cx3 + rCore, cy3);
+            ctx.arc(cx3, cy3, rCore, 0, Math.PI * 2);
+          }
+        }
+      }
+      ctx.fill();
+    }
+  }
+
+  // =========================================================
+  // 全画面LED切替（左下ボタン）とアイコン自動非表示
+  // =========================================================
+  var expandBtn = document.getElementById("expandBtn");
+  var expandIconOpen = document.getElementById("expandIconOpen");
+  var expandIconClose = document.getElementById("expandIconClose");
+  var ledStageEl = document.getElementById("ledStage");
+  var hudHideTimer = null;
+  var HUD_HIDE_DELAY_MS = 5000;
+  var suppressNextHudClick = false;
+
+  function clearHudHideTimer() {
+    if (hudHideTimer !== null) {
+      clearTimeout(hudHideTimer);
+      hudHideTimer = null;
+    }
+  }
+
+  function isAnyModalOpen() {
+    return (settingsModal && !settingsModal.hidden) || (trainInfoModal && !trainInfoModal.hidden);
+  }
+
+  function showHudAndScheduleHide() {
+    document.body.classList.remove("is-hud-hidden");
+    clearHudHideTimer();
+    if (!state.fullscreenLed) return;
+    if (isAnyModalOpen()) return;
+    hudHideTimer = setTimeout(function () {
+      hudHideTimer = null;
+      if (state.fullscreenLed && !isAnyModalOpen()) {
+        document.body.classList.add("is-hud-hidden");
+      }
+    }, HUD_HIDE_DELAY_MS);
+  }
+
+  ledStageEl.addEventListener("pointerdown", function () {
+    if (!state.fullscreenLed) return;
+    if (document.body.classList.contains("is-hud-hidden")) {
+      suppressNextHudClick = true;
+      setTimeout(function () { suppressNextHudClick = false; }, 500);
+    }
+    showHudAndScheduleHide();
+  });
+
+  ledStageEl.addEventListener("click", function (e) {
+    if (suppressNextHudClick) {
+      suppressNextHudClick = false;
+      e.stopPropagation();
+      e.preventDefault();
+    }
+  }, true);
+
+  expandBtn.addEventListener("click", function () {
+    state.fullscreenLed = !state.fullscreenLed;
+    document.body.classList.toggle("is-fullscreen-led", state.fullscreenLed);
+    expandIconOpen.style.display = state.fullscreenLed ? "none" : "";
+    expandIconClose.style.display = state.fullscreenLed ? "" : "none";
+    expandBtn.setAttribute("aria-label", state.fullscreenLed ? "ミニマップ表示" : "全画面LED");
+    expandBtn.title = state.fullscreenLed ? "ミニマップ表示" : "全画面LED";
+    if (!state.fullscreenLed) {
+      state.autoFollow = true;
+    }
+    showHudAndScheduleHide();
+    acquireWakeLock(true);
+  });
+
+  // =========================================================
+  // 列車時刻表モーダル（三角長押しで表示）
+  // =========================================================
+  var trainInfoModal = document.getElementById("trainInfoModal");
+  var trainInfoTitle = document.getElementById("trainInfoTitle");
+  var trainInfoSub = document.getElementById("trainInfoSub");
+  var trainInfoRows = document.getElementById("trainInfoRows");
+  var trainInfoStatus = document.getElementById("trainInfoStatus");
+  var trainInfoRideBtn = document.getElementById("trainInfoRideBtn");
+  var inspectingTrainId = null;
+  var lastModalRefreshMs = 0;
+
+  function fmtHM(sec) {
+    if (sec == null || !isFinite(sec)) return "";
+    var s = ((Math.round(sec) % 86400) + 86400) % 86400;
+    return pad(Math.floor(s / 3600)) + ":" + pad(Math.floor((s % 3600) / 60));
+  }
+
+  function buildTrainTitle(sch) {
+    var head = sch.trainName && sch.trainName !== sch.typeLabel
+      ? sch.trainName
+      : (sch.typeLabel || "普通");
+    var dest = sch.destinationLabel || (sch.stops.length ? sch.stops[sch.stops.length - 1].name : "");
+    return head + " " + dest + "行き";
+  }
+
+  function renderTrainInfoModal(tSec, shouldScrollToCurrent) {
+    if (!inspectingTrainId || !source || !source.getTrainSchedule) return;
+    var sch = source.getTrainSchedule(inspectingTrainId);
+    if (!sch) {
+      closeTrainInfoModal();
+      return;
+    }
+
+    var rs = source.ridingStateAt ? source.ridingStateAt(inspectingTrainId, tSec) : null;
+    trainInfoTitle.textContent = buildTrainTitle(sch);
+
+    // サブ情報（列車番号・運転区間・経由）
+    trainInfoSub.innerHTML = "";
+    if (sch.trainNumber) {
+      var numChip = document.createElement("span");
+      numChip.className = "train-dlg-chip num";
+      numChip.textContent = sch.trainNumber;
+      trainInfoSub.appendChild(numChip);
+    }
+    var orig = sch.originLabel || (sch.stops[0] ? sch.stops[0].name : "");
+    var dest = sch.destinationLabel || (sch.stops.length ? sch.stops[sch.stops.length - 1].name : "");
+    if (orig && dest) {
+      var spanTxt = document.createElement("span");
+      spanTxt.textContent = orig + " → " + dest;
+      trainInfoSub.appendChild(spanTxt);
+    }
+    if (sch.coreTag === "ssl") {
+      var sslChip = document.createElement("span");
+      sslChip.className = "train-dlg-chip ssl";
+      sslChip.textContent = "湘南新宿ライン";
+      trainInfoSub.appendChild(sslChip);
+    } else if (sch.viaUenoTokyo) {
+      var utlChip = document.createElement("span");
+      utlChip.className = "train-dlg-chip utl";
+      utlChip.textContent = "上野東京ライン";
+      trainInfoSub.appendChild(utlChip);
+    } else if (sch.stops.some(function (s) { return s.line === "ito" || s.line === "izukyu"; })) {
+      var itoChip = document.createElement("span");
+      itoChip.className = "train-dlg-chip ito";
+      itoChip.textContent = "伊東線";
+      trainInfoSub.appendChild(itoChip);
+    }
+    if (sch.stops.some(function (s) { return s.line === "yokosuka"; })) {
+      var ykChip = document.createElement("span");
+      ykChip.className = "train-dlg-chip yokosuka";
+      ykChip.textContent = "横須賀線";
+      trainInfoSub.appendChild(ykChip);
+    }
+
+    // 現在停車・次停車インデックス算出
+    var currentIdx = -1;
+    if (rs) {
+      var targetName = rs.arrivedTerminal
+        ? (sch.stops.length ? sch.stops[sch.stops.length - 1].name : "")
+        : (rs.phase === "停車" ? (rs.dwellStationName || rs.fromStationName) : (rs.nextStopStationName || rs.toStationName));
+      for (var k = 0; k < sch.stops.length; k++) {
+        if (sch.stops[k].name === targetName) {
+          currentIdx = k;
+          break;
+        }
+      }
+    }
+
+    var frag = document.createDocumentFragment();
+    var currentRowEl = null;
+    for (var i = 0; i < sch.stops.length; i++) {
+      var st = sch.stops[i];
+      var tr = document.createElement("tr");
+      tr.className = "tt-row";
+      if (st.line) tr.setAttribute("data-line", st.line);
+      if (currentIdx >= 0) {
+        if (i < currentIdx) tr.classList.add("is-passed");
+        else if (i === currentIdx) {
+          tr.classList.add("is-current");
+          currentRowEl = tr;
+        }
+      }
+
+      var isFirst = (i === 0);
+      var isLast = (i === sch.stops.length - 1);
+      var arrStr = isFirst ? "" : fmtHM(st.arrRaw != null ? st.arrRaw : st.arrSec);
+      var depStr = isLast ? "" : fmtHM(st.depRaw != null ? st.depRaw : st.depSec);
+      var estPrefix = st.estimated ? "~" : "";
+
+      var tdName = document.createElement("td");
+      var cell = document.createElement("div");
+      cell.className = "tt-st-cell";
+      var dot = document.createElement("span");
+      dot.className = "tt-st-dot";
+      cell.appendChild(dot);
+      var nameSpan = document.createElement("span");
+      nameSpan.textContent = st.name;
+      cell.appendChild(nameSpan);
+      if (!st.inMap) {
+        var tag = document.createElement("span");
+        tag.className = "tt-tag";
+        tag.textContent = "直通";
+        cell.appendChild(tag);
+      }
+      tdName.appendChild(cell);
+
+      var tdArr = document.createElement("td");
+      tdArr.className = "num" + (st.estimated ? " tt-est" : "");
+      tdArr.textContent = arrStr ? (estPrefix + arrStr) : "";
+
+      var tdDep = document.createElement("td");
+      tdDep.className = "num" + (st.estimated ? " tt-est" : "");
+      tdDep.textContent = depStr ? (estPrefix + depStr) : "";
+
+      tr.appendChild(tdName);
+      tr.appendChild(tdArr);
+      tr.appendChild(tdDep);
+      frag.appendChild(tr);
+    }
+    trainInfoRows.innerHTML = "";
+    trainInfoRows.appendChild(frag);
+
+    if (rs) {
+      if (rs.arrivedTerminal) {
+        trainInfoStatus.textContent = (rs.fromStationName || dest) + " 終点到着";
+      } else if (rs.beforeDeparture) {
+        trainInfoStatus.textContent = (rs.fromStationName || orig) + " 発車前";
+      } else if (rs.phase === "停車") {
+        trainInfoStatus.textContent = (rs.dwellStationName || rs.fromStationName) + " 停車中";
+      } else {
+        trainInfoStatus.textContent = rs.fromStationName + " → " + rs.toStationName + " " + rs.speedKmh.toFixed(0) + " km/h";
+      }
+    } else {
+      trainInfoStatus.textContent = "";
+    }
+
+    var isRidingThis = (state.ridingId === inspectingTrainId);
+    trainInfoRideBtn.textContent = isRidingThis ? "乗車中" : "乗車";
+    trainInfoRideBtn.disabled = isRidingThis;
+
+    if (shouldScrollToCurrent && currentRowEl) {
+      requestAnimationFrame(function () {
+        try {
+          currentRowEl.scrollIntoView({ block: "center", behavior: "auto" });
+        } catch (_) {}
+      });
+    }
+  }
+
+  function openTrainInfoModal(trainId) {
+    if (!source || !source.getTrainSchedule || !source.getTrainSchedule(trainId)) return;
+    inspectingTrainId = trainId;
+    clearHudHideTimer();
+    document.body.classList.remove("is-hud-hidden");
+    trainInfoModal.hidden = false;
+    lastModalRefreshMs = performance.now();
+    renderTrainInfoModal(simSec(), true);
+  }
+
+  function closeTrainInfoModal() {
+    inspectingTrainId = null;
+    trainInfoModal.hidden = true;
+    if (state.fullscreenLed) showHudAndScheduleHide();
+  }
+
+  document.getElementById("trainInfoCloseX").addEventListener("click", closeTrainInfoModal);
+  document.getElementById("trainInfoCloseBtn").addEventListener("click", closeTrainInfoModal);
+  trainInfoModal.addEventListener("click", function (e) {
+    if (e.target === trainInfoModal) closeTrainInfoModal();
+  });
+  trainInfoRideBtn.addEventListener("click", function () {
+    if (inspectingTrainId) {
+      selectTrain(inspectingTrainId, true);
+      closeTrainInfoModal();
+    }
+  });
+
+  // =========================================================
+  // 設定モーダル制御（右上歯車ボタン）
+  // =========================================================
+  var settingsModal = document.getElementById("settingsModal");
+  var debugTimeInput = document.getElementById("debugTime");
+
+  function openSettings() {
+    var s = ((Math.floor(simSec()) % 86400) + 86400) % 86400;
+    debugTimeInput.value = pad(Math.floor(s / 3600)) + ":" + pad(Math.floor(s % 3600 / 60)) + ":" + pad(s % 60);
+    updateWakeBadge();
+    syncRouteControls();
+    clearHudHideTimer();
+    document.body.classList.remove("is-hud-hidden");
+    settingsModal.hidden = false;
+  }
+  function closeSettings() {
+    settingsModal.hidden = true;
+    if (state.fullscreenLed) showHudAndScheduleHide();
+  }
+
+  document.getElementById("settingsBtn").addEventListener("click", openSettings);
+  document.getElementById("settingsCloseX").addEventListener("click", closeSettings);
+  document.getElementById("settingsCloseBtn").addEventListener("click", closeSettings);
+  settingsModal.addEventListener("click", function (e) {
+    if (e.target === settingsModal) closeSettings();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") {
+      if (!trainInfoModal.hidden) closeTrainInfoModal();
+      else if (!settingsModal.hidden) closeSettings();
+    }
+  });
+
+  // ドア位置
+  document.querySelectorAll("[data-door]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      state.viewerDoorSide = btn.getAttribute("data-door");
+      document.querySelectorAll("[data-door]").forEach(function (b) {
+        b.setAttribute("aria-pressed", String(b === btn));
+      });
+      topCache.key = "";
+      ledDirty = true;
+    });
+  });
+
+  // 音響オプション
+  function bindRange(id, outId, key) {
+    var input = document.getElementById(id);
+    var out = document.getElementById(outId);
+    input.addEventListener("input", function () {
+      var val = Number(input.value);
+      out.textContent = val.toFixed(2);
+      var patch = {};
+      patch[key] = val;
+      audio.setOverrides(patch);
+    });
+  }
+  bindRange("optVolume", "optVolumeOut", "masterGain");
+  bindRange("optRail", "optRailOut", "railGain");
+  bindRange("optGear", "optGearOut", "gearGain");
+  bindRange("optFan", "optFanOut", "fanGain");
+  bindRange("optSiv", "optSivOut", "sivGain");
+  document.getElementById("optListen").addEventListener("change", function (e) {
+    audio.setOverrides({ listeningMode: e.target.value });
+  });
+
+  // 配色
+  document.querySelectorAll("[data-theme-choice]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var choice = btn.getAttribute("data-theme-choice");
+      if (choice === "auto") document.documentElement.removeAttribute("data-theme");
+      else document.documentElement.setAttribute("data-theme", choice);
+      document.querySelectorAll("[data-theme-choice]").forEach(function (b) {
+        b.setAttribute("aria-pressed", String(b === btn));
+      });
+    });
+  });
+
+  // 下段書体（明朝: TB明朝風 / ゴシック: DotGothic16）
+  document.querySelectorAll("[data-led-font]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      state.scrollJpFont = btn.getAttribute("data-led-font") === "gothic" ? "gothic" : "mincho";
+      document.querySelectorAll("[data-led-font]").forEach(function (b) {
+        b.setAttribute("aria-pressed", String(b === btn));
+      });
+      invalidateLedCaches();
+    });
+  });
+
+  // スリープ防止トグル
+  var wakeToggleBtn = document.getElementById("wakeToggleBtn");
+  wakeToggleBtn.addEventListener("click", function () {
+    state.wakeWanted = !state.wakeWanted;
+    wakeToggleBtn.setAttribute("aria-pressed", String(state.wakeWanted));
+    wakeToggleBtn.textContent = state.wakeWanted ? "オン" : "オフ";
+    if (state.wakeWanted) acquireWakeLock(true);
+    else releaseWakeLock();
+  });
+
+  // デバッグ時刻・速度
+  document.getElementById("debugApply").addEventListener("click", function () {
+    var v = debugTimeInput.value;
+    if (!v) return;
+    var parts = v.split(":").map(Number);
+    var sec = parts[0] * 3600 + parts[1] * 60 + (parts[2] || 0);
+    setClock(sec, clock.rate);
+    invalidateLedCaches(true);
+  });
+  document.getElementById("debugNow").addEventListener("click", function () {
+    setClock(nowServiceSec(), 1);
+    document.querySelectorAll("[data-rate]").forEach(function (b) {
+      b.setAttribute("aria-pressed", String(b.getAttribute("data-rate") === "1"));
+    });
+    invalidateLedCaches(true);
+  });
+  document.querySelectorAll("[data-rate]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var r = Number(btn.getAttribute("data-rate"));
+      setClock(simSec(), r);
+      document.querySelectorAll("[data-rate]").forEach(function (b) {
+        b.setAttribute("aria-pressed", String(b === btn));
+      });
+    });
+  });
+
+  var sourcePill = document.getElementById("sourcePill");
+
+  function clearTrainMarks() {
+    Object.keys(hTrainEls).forEach(function (id) {
+      hTrainEls[id].remove();
+      delete hTrainEls[id];
+    });
+  }
+
+  function syncRouteControls() {
+    document.querySelectorAll("[data-route-axis]").forEach(function (btn) {
+      var axis = btn.getAttribute("data-route-axis");
+      var val = btn.getAttribute("data-route-val");
+      btn.setAttribute("aria-pressed", String(activeRouteSpec[axis] === val));
+    });
+  }
+
+  function applyLoadedSource(newSource, isInitial, opts) {
+    var o = opts || {};
+    source = newSource;
+    if (source.routeSpec) {
+      activeRouteSpec = Object.assign({}, source.routeSpec);
+    }
+    preparedById = {};
+    source.preparedTrains.forEach(function (pt) { preparedById[pt.id] = pt; });
+    clearTrainMarks();
+
+    if (!o.preserveRiding) {
+      state.ridingId = null;
+      state.autoFollow = true;
+    } else if (o.anchor) {
+      state.autoFollow = false;
+    }
+
+    buildMinimap();
+    syncRouteControls();
+    sourcePill.textContent = source.sourceLabel || (source.isSample ? "サンプルデータ" : "時刻表");
+
+    if (o.anchor && o.anchor.stationName) {
+      var stIdx = source.geometry ? source.geometry.resolveStationIndex(o.anchor.stationName) : -1;
+      if (stIdx >= 0) {
+        var newX = xForKm(source.geometry.STATIONS[stIdx].km);
+        var desiredOffset = o.anchor.screenOffsetX != null ? o.anchor.screenOffsetX : (hmapScroll.clientWidth / 2);
+        hmapScroll.scrollLeft = Math.max(0, newX - desiredOffset);
+      }
+    }
+
+    if (isInitial && source.statesAt(simSec()).length === 0) {
+      setClock(9 * 3600 + 10 * 60, clock.rate);
+    }
+    if (!o.preserveRiding) {
+      invalidateLedCaches(true);
+    }
+    if (inspectingTrainId && !trainInfoModal.hidden) {
+      renderTrainInfoModal(simSec(), false);
+    }
+  }
+
+  function switchRouteAxis(axis, nextValue, anchor) {
+    if (!axis || !nextValue || activeRouteSpec[axis] === nextValue) return;
+    var nextSpec = Object.assign({}, activeRouteSpec);
+    nextSpec[axis] = nextValue;
+    if (source && typeof source.switchRoute === "function") {
+      var nextSource = source.switchRoute(nextSpec);
+      applyLoadedSource(nextSource, false, { preserveRiding: true, anchor: anchor });
+    } else {
+      activeRouteSpec = nextSpec;
+      loadActiveTimetable(false, { preserveRiding: true, anchor: anchor });
+    }
+  }
+
+  function loadActiveTimetable(isInitial, opts) {
+    if (!catalog) return;
+    var o = opts || {};
+    var token = ++loadToken;
+    sourcePill.textContent = "読み込み中...";
+    Datasource.loadNetworkCorridor(catalog, activeRouteSpec, {
+      calendarId: calendarChoice
+    }).then(function (loadedSource) {
+      if (token !== loadToken) return;
+      applyLoadedSource(loadedSource, isInitial, o);
+    }).catch(function (err) {
+      if (token !== loadToken) return;
+      console.error("Timetable load failed:", err);
+      sourcePill.textContent = "時刻表の読み込みに失敗しました";
+    });
+  }
+
+  // 設定モーダルからの路線切替
+  document.querySelectorAll("[data-route-axis]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var axis = btn.getAttribute("data-route-axis");
+      var val = btn.getAttribute("data-route-val");
+      switchRouteAxis(axis, val, null);
+    });
+  });
+
+  // ダイヤ切替（自動 / 平日 / 土休日）
+  document.querySelectorAll("[data-calendar]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      calendarChoice = btn.getAttribute("data-calendar") || "auto";
+      document.querySelectorAll("[data-calendar]").forEach(function (b) {
+        b.setAttribute("aria-pressed", String(b === btn));
+      });
+      loadActiveTimetable(false);
+    });
+  });
+
+  Datasource.loadCatalog("data/lines.json").then(function (cat) {
+    catalog = cat;
+    activeRouteSpec = Datasource.normalizeRouteSpec(cat, activeRouteSpec);
+    syncRouteControls();
+    loadActiveTimetable(true);
+  }).catch(function (err) {
+    console.error("Catalog load failed:", err);
+    sourcePill.textContent = "路線カタログの読み込みに失敗しました";
+  });
+
+  // =========================================================
+  // メインフレームループ
+  // =========================================================
+  var lastFollowMs = 0;
+
+  function frame(nowMs) {
+    // 非アクティブ時は描画を完全にスキップし、軽量バックグラウンドタイマーへ任せる
+    if (document.hidden) {
+      requestAnimationFrame(frame);
+      return;
+    }
+
+    var t = simSec();
+    if (!source) {
+      var idleChanged = buildLedContent(null, t, nowMs);
+      renderLedToCanvas(idleChanged);
+      requestAnimationFrame(frame);
+      return;
+    }
+
+    var states = source.statesAt(t);
+    var seen = {};
+
+    if (!state.ridingId && states.length) {
+      state.ridingId = pickDefaultTrain(states);
+    }
+
+    // 乗車中列車は地図範囲外・終点到着後も勝手に乗り換えず、そのまま状態を継続する
+    var riding = state.ridingId && source.ridingStateAt
+      ? source.ridingStateAt(state.ridingId, t)
+      : null;
+
+    var curMinKm = (source.geometry && source.geometry.minKm != null) ? source.geometry.minKm : mapMinKm;
+    var curMaxKm = (source.geometry && source.geometry.maxKm != null) ? source.geometry.maxKm : mapMaxKm;
+
+    for (var i = 0; i < states.length; i++) {
+      var st = states[i];
+      seen[st.trainId] = true;
+      var hel = getHTrainEl(st);
+      var isRiding = (st.trainId === state.ridingId);
+      var displayKm = (isRiding && riding) ? Math.max(curMinKm, Math.min(curMaxKm, riding.km)) : st.km;
+      hel.style.left = xForKm(displayKm) + "px";
+      hel.classList.toggle("riding", isRiding);
+      hel.classList.toggle("out-of-map", isRiding && !!riding && !!riding.outOfMap);
+    }
+
+    // 乗車列車が終点停車中または地図範囲外へ出た場合もマークを端・終点位置に保持する
+    if (riding && !seen[riding.trainId]) {
+      seen[riding.trainId] = true;
+      var rel = getHTrainEl(riding);
+      var clampedKm = Math.max(curMinKm, Math.min(curMaxKm, riding.km));
+      rel.style.left = xForKm(clampedKm) + "px";
+      rel.classList.add("riding");
+      rel.classList.toggle("out-of-map", !!riding.outOfMap);
+    }
+
+    Object.keys(hTrainEls).forEach(function (id) {
+      if (!seen[id]) {
+        hTrainEls[id].remove();
+        delete hTrainEls[id];
+      }
+    });
+
+    // 音響カーネルへ制御値供給
+    if (audioEnabled) {
+      if (riding) {
+        audio.setControl(riding.speedKmh, riding.torque, riding.accKmhS);
+      } else {
+        audio.setControl(0, 0, 0);
+      }
+      syncAudioIcon();
+    }
+
+    // 3色LED更新＆描画（ドット変化・リサイズ時のみ再描画してメインスレッド負荷を削減）
+    var changed = buildLedContent(riding, t, nowMs);
+    renderLedToCanvas(changed);
+
+    // 列車時刻表モーダル表示中は1秒間隔で現在位置・走行状態を更新
+    if (inspectingTrainId && !trainInfoModal.hidden && nowMs - lastModalRefreshMs > 1000) {
+      lastModalRefreshMs = nowMs;
+      renderTrainInfoModal(t, false);
+    }
+
+    // ミニマップ自列車追従
+    if (riding && !state.fullscreenLed && state.autoFollow && nowMs - lastFollowMs > 300) {
+      lastFollowMs = nowMs;
+      var followKm = Math.max(curMinKm, Math.min(curMaxKm, riding.km));
+      var targetX = xForKm(followKm) - hmapScroll.clientWidth / 2;
+      hmapScroll.scrollLeft = Math.max(0, targetX);
+    }
+
+    requestAnimationFrame(frame);
+  }
+
+  syncAudioIcon();
+  requestAnimationFrame(frame);
+})();
+</script>
 </body>
 </html>

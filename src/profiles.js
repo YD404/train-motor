@@ -75,9 +75,22 @@
       r4Gain: 1.22,
       saturation: 1.05,
       slotDepth: 0.042,
-      gearGain: 0.26,
-      fanGain: 0.40,
+      gearGain: 0.52,
+      fanGain: 0.78,
+      railGain: 0.65,
+      coastMotorGain: 0.42,
+      sivGain: 0.05,
       randomCarrierHz: 5
+    },
+    siv: {
+      out_freq_hz: 50,
+      carrier_hz: 7500,
+      mod_index: 0.85,
+      jitter_hz: 15,
+      lpf_cutoff_hz: 1140,
+      hum_level: 0.45,
+      pwm_level: 0.35,
+      noise_level: 0.02
     },
     modal: {
       breathing_r0: [

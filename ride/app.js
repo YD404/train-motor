@@ -8,10 +8,10 @@
   "use strict";
 
   var Stations = window.RideStations;
+  var Datasource = window.RideDatasource;
   var ROW_H = 56;
 
-  var source = window.RideDatasource.createTimetableSource(
-    window.RideDatasource.generateSampleTimetable());
+  var source = null;
   var audio = new window.RideAudio();
   var ridingTrainId = null;
   var trainEls = {}; // trainId -> button要素
@@ -44,22 +44,33 @@
 
   // ---- 路線図構築 ----
   var stationsEl = document.getElementById("stations");
-  Stations.STATIONS.forEach(function (st) {
-    var row = document.createElement("div");
-    row.className = "stationRow";
-    row.innerHTML =
-      '<span class="stationName"></span>' +
-      '<span class="stationKm"></span>' +
-      '<span class="stationDot"></span>';
-    row.querySelector(".stationName").textContent = st.name;
-    row.querySelector(".stationKm").textContent = st.km.toFixed(1) + " km";
-    stationsEl.appendChild(row);
-  });
+  function renderStations() {
+    stationsEl.innerHTML = "";
+    Stations.STATIONS.forEach(function (st) {
+      var row = document.createElement("div");
+      row.className = "stationRow";
+      row.innerHTML =
+        '<span class="stationName"></span>' +
+        '<span class="stationKm"></span>' +
+        '<span class="stationDot"></span>';
+      row.querySelector(".stationName").textContent = st.name;
+      row.querySelector(".stationKm").textContent = st.km.toFixed(1) + " km";
+      stationsEl.appendChild(row);
+    });
+  }
   var trainsEl = document.getElementById("trains");
   var mapEl = document.getElementById("map");
 
-  document.getElementById("sampleBadge").hidden = !source.isSample;
-  document.getElementById("sourceLabel").textContent = source.sourceLabel;
+  Datasource.loadCatalog("data/lines.json").then(function (catalog) {
+    return Datasource.loadLineSource(catalog, { calendarId: "auto" });
+  }).then(function (loaded) {
+    source = loaded;
+    renderStations();
+    document.getElementById("sampleBadge").hidden = !source.isSample;
+    document.getElementById("sourceLabel").textContent = source.sourceLabel;
+  }).catch(function (err) {
+    console.error("Failed to load timetable:", err);
+  });
 
   function trainElFor(state) {
     var el = trainEls[state.trainId];
@@ -156,6 +167,10 @@
   function frame() {
     var t = simSec();
     clockLabel.textContent = fmtClock(t) + (clock.debug ? "（デバッグ）" : "");
+    if (!source) {
+      requestAnimationFrame(frame);
+      return;
+    }
     var states = source.statesAt(t);
     var seen = {};
     var ridingState = null;
@@ -180,22 +195,27 @@
     });
 
     if (ridingTrainId) {
-      if (!ridingState) {
-        // 範囲外へ出た: 自動降車 + フェードアウト（計画3.2）
-        alight(0.5);
-      } else {
+      if (!ridingState && source.ridingStateAt) {
+        ridingState = source.ridingStateAt(ridingTrainId, t);
+      }
+      if (ridingState) {
         audio.setControl(ridingState.speedKmh, ridingState.torque, ridingState.accKmhS);
-        var fromName = Stations.STATIONS[ridingState.fromStation].name;
-        var toName = Stations.STATIONS[ridingState.toStation].name;
+        var fromName = ridingState.fromStationName ||
+          (Stations.STATIONS[ridingState.fromStation] ? Stations.STATIONS[ridingState.fromStation].name : "");
+        var toName = ridingState.toStationName ||
+          (Stations.STATIONS[ridingState.toStation] ? Stations.STATIONS[ridingState.toStation].name : "");
+        var nextStopName = ridingState.nextStopStationName ||
+          (Stations.STATIONS[ridingState.nextStopStation] ? Stations.STATIONS[ridingState.nextStopStation].name : "");
         rideTitle.textContent =
           ridingState.typeLabel + " " + ridingState.destinationLabel + "行き";
         rideDetail.textContent =
           (ridingState.phase === "停車"
-            ? fromName + " 停車中"
+            ? fromName + (ridingState.arrivedTerminal ? " 終点到着" : " 停車中")
             : fromName + " → " + toName + " " + ridingState.phase) +
           " / " + ridingState.speedKmh.toFixed(0) + " km/h" +
-          " / 次駅 " + Stations.STATIONS[ridingState.nextStopStation].name +
-          " " + fmtHM(ridingState.nextArrivalSec) + "着";
+          (ridingState.arrivedTerminal
+            ? ""
+            : " / 次駅 " + nextStopName + " " + fmtHM(ridingState.nextArrivalSec) + "着");
         if (!document.hidden && audio.isSuspended() && audio.ready) {
           resumeBtn.hidden = false;
         }

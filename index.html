@@ -1169,6 +1169,10 @@
             <svg class="chip-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
             <span>ファン</span>
           </button>
+          <button type="button" class="md-chip md-state" id="soloSiv" aria-pressed="true">
+            <svg class="chip-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+            <span>SIV</span>
+          </button>
         </div>
       </div>
 
@@ -1229,13 +1233,18 @@
         </div>
         <div class="md-slider-row">
           <label for="slGear">歯車ゲイン</label>
-          <input type="range" id="slGear" min="0" max="1.2" step="0.02" value="0.26">
-          <output class="num" id="outGear">0.26</output>
+          <input type="range" id="slGear" min="0" max="1.2" step="0.02" value="0.52">
+          <output class="num" id="outGear">0.52</output>
         </div>
         <div class="md-slider-row">
           <label for="slFan">ファンゲイン</label>
-          <input type="range" id="slFan" min="0" max="1.0" step="0.02" value="0.40">
-          <output class="num" id="outFan">0.40</output>
+          <input type="range" id="slFan" min="0" max="1.5" step="0.02" value="0.78">
+          <output class="num" id="outFan">0.78</output>
+        </div>
+        <div class="md-slider-row">
+          <label for="slSiv">SIVゲイン</label>
+          <input type="range" id="slSiv" min="0" max="0.80" step="0.01" value="0.05">
+          <output class="num" id="outSiv">0.05</output>
         </div>
         <div class="md-slider-row">
           <label for="slRand">キャリア揺らぎ</label>

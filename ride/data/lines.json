@@ -1,0 +1,641 @@
+{
+  "schemaVersion": "1.0",
+  "defaultLineId": "JR-East.Tokaido",
+  "stationAliases": {
+    "茅ケ崎": "茅ヶ崎"
+  },
+  "lines": [
+    {
+      "id": "JR-East.Tokaido",
+      "odptRailway": "odpt.Railway:JR-East.Tokaido",
+      "name": "東海道線",
+      "nameEn": "Tōkaidō Line",
+      "color": "#e06b12",
+      "active": true,
+      "corridorLabel": "東京〜熱海",
+      "throughLines": [
+        { "lineId": "JR-East.Takasaki", "direction": "up", "coordSign": -1 },
+        { "lineId": "JR-East.Utsunomiya", "direction": "up", "coordSign": -1 }
+      ],
+      "extensionStations": [
+        { "name": "上野", "km": -3.6, "limitToNextKmh": 95, "code": "JU-02", "line": "utl" },
+        { "name": "来宮", "km": 105.8, "limitToNextKmh": 95, "code": "JT-22", "line": "ito" },
+        { "name": "伊豆多賀", "km": 110.6, "limitToNextKmh": 95, "code": "JT-23", "line": "ito" },
+        { "name": "網代", "km": 113.3, "limitToNextKmh": 95, "code": "JT-24", "line": "ito" },
+        { "name": "宇佐美", "km": 117.6, "limitToNextKmh": 95, "code": "JT-25", "line": "ito" },
+        { "name": "伊東", "km": 121.5, "limitToNextKmh": 90, "code": "JT-26", "line": "ito" },
+        { "name": "南伊東", "km": 123.5, "limitToNextKmh": 90, "code": "IZ-02", "line": "izukyu" },
+        { "name": "川奈", "km": 127.6, "limitToNextKmh": 90, "code": "IZ-03", "line": "izukyu" },
+        { "name": "富戸", "km": 132.4, "limitToNextKmh": 90, "code": "IZ-04", "line": "izukyu" },
+        { "name": "城ケ崎海岸", "km": 134.8, "limitToNextKmh": 90, "code": "IZ-05", "line": "izukyu" },
+        { "name": "伊豆高原", "km": 137.4, "limitToNextKmh": 90, "code": "IZ-06", "line": "izukyu" },
+        { "name": "伊豆大川", "km": 142.3, "limitToNextKmh": 90, "code": "IZ-07", "line": "izukyu" },
+        { "name": "伊豆北川", "km": 144.3, "limitToNextKmh": 90, "code": "IZ-08", "line": "izukyu" },
+        { "name": "伊豆熱川", "km": 145.8, "limitToNextKmh": 90, "code": "IZ-09", "line": "izukyu" },
+        { "name": "片瀬白田", "km": 147.6, "limitToNextKmh": 90, "code": "IZ-10", "line": "izukyu" },
+        { "name": "伊豆稲取", "km": 151.8, "limitToNextKmh": 90, "code": "IZ-11", "line": "izukyu" },
+        { "name": "今井浜海岸", "km": 155.7, "limitToNextKmh": 90, "code": "IZ-12", "line": "izukyu" },
+        { "name": "河津", "km": 156.9, "limitToNextKmh": 90, "code": "IZ-13", "line": "izukyu" },
+        { "name": "稲梓", "km": 162.3, "limitToNextKmh": 90, "code": "IZ-14", "line": "izukyu" },
+        { "name": "蓮台寺", "km": 165.0, "limitToNextKmh": 90, "code": "IZ-15", "line": "izukyu" },
+        { "name": "伊豆急下田", "km": 167.2, "limitToNextKmh": 90, "code": "IZ-16", "line": "izukyu" },
+        { "name": "函南", "km": 114.5, "limitToNextKmh": 110, "code": "CA-01", "line": "tokaido" },
+        { "name": "三島", "km": 120.7, "limitToNextKmh": 110, "code": "CA-02", "line": "tokaido" },
+        { "name": "沼津", "km": 126.2, "limitToNextKmh": 110, "code": "CA-03", "line": "tokaido" },
+        { "name": "前橋", "km": -114.8, "limitToNextKmh": 100, "code": "", "line": "takasaki" },
+        { "name": "池袋", "km": -7.7, "limitToNextKmh": 95, "code": "JS-21", "line": "shonan" },
+        { "name": "新宿", "km": -2.9, "limitToNextKmh": 95, "code": "JS-20", "line": "shonan" },
+        { "name": "渋谷", "km": 0.5, "limitToNextKmh": 95, "code": "JS-19", "line": "shonan" },
+        { "name": "恵比寿", "km": 2.1, "limitToNextKmh": 95, "code": "JS-18", "line": "shonan" },
+        { "name": "大崎", "km": 5.7, "limitToNextKmh": 110, "code": "JS-17", "line": "shonan" },
+        { "name": "武蔵小杉", "km": 17.6, "limitToNextKmh": 120, "code": "JS-15", "line": "shonan" },
+        { "name": "北鎌倉", "km": 48.8, "limitToNextKmh": 100, "code": "JO-08", "line": "yokosuka" },
+        { "name": "鎌倉", "km": 51.0, "limitToNextKmh": 100, "code": "JO-07", "line": "yokosuka" },
+        { "name": "逗子", "km": 54.9, "limitToNextKmh": 95, "code": "JO-06", "line": "yokosuka" },
+        { "name": "東逗子", "km": 56.9, "limitToNextKmh": 90, "code": "JO-05", "line": "yokosuka" },
+        { "name": "田浦", "km": 60.3, "limitToNextKmh": 90, "code": "JO-04", "line": "yokosuka" },
+        { "name": "横須賀", "km": 62.4, "limitToNextKmh": 90, "code": "JO-03", "line": "yokosuka" },
+        { "name": "衣笠", "km": 65.8, "limitToNextKmh": 90, "code": "JO-02", "line": "yokosuka" },
+        { "name": "久里浜", "km": 70.4, "limitToNextKmh": null, "code": "JO-01", "line": "yokosuka" },
+        { "name": "高松", "km": 804.7, "limitToNextKmh": 120, "code": "", "line": "tokaido" },
+        { "name": "出雲市", "km": 953.6, "limitToNextKmh": 120, "code": "", "line": "tokaido" }
+      ],
+      "stations": [
+        {
+          "name": "東京",
+          "km": 0,
+          "limitToNextKmh": 110,
+          "code": "JT-01"
+        },
+        {
+          "name": "新橋",
+          "km": 1.9,
+          "limitToNextKmh": 110,
+          "code": "JT-02"
+        },
+        {
+          "name": "品川",
+          "km": 6.8,
+          "limitToNextKmh": 110,
+          "code": "JT-03"
+        },
+        {
+          "name": "川崎",
+          "km": 18.2,
+          "limitToNextKmh": 110,
+          "code": "JT-04"
+        },
+        {
+          "name": "横浜",
+          "km": 28.8,
+          "limitToNextKmh": 110,
+          "code": "JT-05"
+        },
+        {
+          "name": "戸塚",
+          "km": 40.9,
+          "limitToNextKmh": 120,
+          "code": "JT-06"
+        },
+        {
+          "name": "大船",
+          "km": 46.5,
+          "limitToNextKmh": 120,
+          "code": "JT-07"
+        },
+        {
+          "name": "藤沢",
+          "km": 51.1,
+          "limitToNextKmh": 120,
+          "code": "JT-08"
+        },
+        {
+          "name": "辻堂",
+          "km": 54.8,
+          "limitToNextKmh": 120,
+          "code": "JT-09"
+        },
+        {
+          "name": "茅ヶ崎",
+          "km": 58.6,
+          "limitToNextKmh": 120,
+          "code": "JT-10"
+        },
+        {
+          "name": "平塚",
+          "km": 63.8,
+          "limitToNextKmh": 120,
+          "code": "JT-11"
+        },
+        {
+          "name": "大磯",
+          "km": 67.8,
+          "limitToNextKmh": 120,
+          "code": "JT-12"
+        },
+        {
+          "name": "二宮",
+          "km": 73.1,
+          "limitToNextKmh": 120,
+          "code": "JT-13"
+        },
+        {
+          "name": "国府津",
+          "km": 77.7,
+          "limitToNextKmh": 120,
+          "code": "JT-14"
+        },
+        {
+          "name": "鴨宮",
+          "km": 80.8,
+          "limitToNextKmh": 120,
+          "code": "JT-15"
+        },
+        {
+          "name": "小田原",
+          "km": 83.9,
+          "limitToNextKmh": 110,
+          "code": "JT-16"
+        },
+        {
+          "name": "早川",
+          "km": 86,
+          "limitToNextKmh": 110,
+          "code": "JT-17"
+        },
+        {
+          "name": "根府川",
+          "km": 90.4,
+          "limitToNextKmh": 110,
+          "code": "JT-18"
+        },
+        {
+          "name": "真鶴",
+          "km": 95.8,
+          "limitToNextKmh": 110,
+          "code": "JT-19"
+        },
+        {
+          "name": "湯河原",
+          "km": 99.1,
+          "limitToNextKmh": 110,
+          "code": "JT-20"
+        },
+        {
+          "name": "熱海",
+          "km": 104.6,
+          "limitToNextKmh": null,
+          "code": "JT-21"
+        }
+      ],
+      "allStations": [
+        "上野",
+        "東京",
+        "新橋",
+        "品川",
+        "川崎",
+        "横浜",
+        "戸塚",
+        "大船",
+        "藤沢",
+        "辻堂",
+        "茅ヶ崎",
+        "平塚",
+        "大磯",
+        "二宮",
+        "国府津",
+        "鴨宮",
+        "小田原",
+        "早川",
+        "根府川",
+        "真鶴",
+        "湯河原",
+        "熱海",
+        "来宮",
+        "伊豆多賀",
+        "網代",
+        "宇佐美",
+        "伊東",
+        "南伊東",
+        "川奈",
+        "富戸",
+        "城ケ崎海岸",
+        "伊豆高原",
+        "伊豆大川",
+        "伊豆北川",
+        "伊豆熱川",
+        "片瀬白田",
+        "伊豆稲取",
+        "今井浜海岸",
+        "河津",
+        "稲梓",
+        "蓮台寺",
+        "伊豆急下田"
+      ],
+      "rawCsv": {
+        "edition": "2026年12月号ダイヤ",
+        "source": "JR東日本 公式デジタル時刻表",
+        "calendars": {
+          "weekday": {
+            "odptCalendar": "odpt.Calendar:Weekday",
+            "label": "平日",
+            "down": "data/raw/東海道線/東海道線_下り_平日.csv",
+            "up": "data/raw/東海道線/東海道線_上り_平日.csv"
+          },
+          "holiday": {
+            "odptCalendar": "odpt.Calendar:SaturdayHoliday",
+            "label": "土曜・休日",
+            "down": "data/raw/東海道線/東海道線_下り_土曜・休日(土日祝).csv",
+            "up": "data/raw/東海道線/東海道線_上り_土曜・休日(土日祝).csv"
+          }
+        }
+      },
+      "timetableSource": {
+        "provider": "static-json",
+        "sourceLabel": "JR東日本時刻表 2026年12月号",
+        "calendars": {
+          "weekday": {
+            "odptCalendar": "odpt.Calendar:Weekday",
+            "label": "平日",
+            "url": "data/timetables/JR-East.Tokaido.weekday.json"
+          },
+          "holiday": {
+            "odptCalendar": "odpt.Calendar:SaturdayHoliday",
+            "label": "土曜・休日",
+            "url": "data/timetables/JR-East.Tokaido.holiday.json"
+          }
+        }
+      }
+    },
+    {
+      "id": "JR-East.Takasaki",
+      "odptRailway": "odpt.Railway:JR-East.Takasaki",
+      "name": "高崎線",
+      "nameEn": "Takasaki Line",
+      "color": "#e06b12",
+      "active": false,
+      "corridorLabel": "データ収録済み",
+      "stations": [
+        { "name": "東京", "km": 0, "limitToNextKmh": 95, "code": "JU-01" },
+        { "name": "上野", "km": 3.6, "limitToNextKmh": 95, "code": "JU-02" },
+        { "name": "尾久", "km": 8.4, "limitToNextKmh": 100, "code": "JU-03" },
+        { "name": "赤羽", "km": 13.2, "limitToNextKmh": 110, "code": "JU-04" },
+        { "name": "浦和", "km": 24.2, "limitToNextKmh": 110, "code": "JU-05" },
+        { "name": "さいたま新都心", "km": 28.7, "limitToNextKmh": 110, "code": "JU-06" },
+        { "name": "大宮", "km": 30.3, "limitToNextKmh": 120, "code": "JU-07" },
+        { "name": "宮原", "km": 34.3, "limitToNextKmh": 120, "code": "" },
+        { "name": "上尾", "km": 38.5, "limitToNextKmh": 120, "code": "" },
+        { "name": "北上尾", "km": 40.2, "limitToNextKmh": 120, "code": "" },
+        { "name": "桶川", "km": 42.1, "limitToNextKmh": 120, "code": "" },
+        { "name": "北本", "km": 46.7, "limitToNextKmh": 120, "code": "" },
+        { "name": "鴻巣", "km": 50.3, "limitToNextKmh": 120, "code": "" },
+        { "name": "北鴻巣", "km": 54.6, "limitToNextKmh": 120, "code": "" },
+        { "name": "吹上", "km": 57.6, "limitToNextKmh": 120, "code": "" },
+        { "name": "行田", "km": 59.9, "limitToNextKmh": 120, "code": "" },
+        { "name": "熊谷", "km": 64.7, "limitToNextKmh": 120, "code": "" },
+        { "name": "籠原", "km": 71.3, "limitToNextKmh": 120, "code": "" },
+        { "name": "深谷", "km": 76.1, "limitToNextKmh": 120, "code": "" },
+        { "name": "岡部", "km": 80.4, "limitToNextKmh": 120, "code": "" },
+        { "name": "本庄", "km": 86.0, "limitToNextKmh": 120, "code": "" },
+        { "name": "神保原", "km": 90.0, "limitToNextKmh": 120, "code": "" },
+        { "name": "新町", "km": 94.5, "limitToNextKmh": 120, "code": "" },
+        { "name": "倉賀野", "km": 100.6, "limitToNextKmh": 120, "code": "" },
+        { "name": "高崎", "km": 105.0, "limitToNextKmh": 110, "code": "" },
+        { "name": "高崎問屋町", "km": 107.8, "limitToNextKmh": 110, "code": "" },
+        { "name": "井野", "km": 109.0, "limitToNextKmh": 110, "code": "" },
+        { "name": "新前橋", "km": 112.3, "limitToNextKmh": 100, "code": "" },
+        { "name": "群馬総社", "km": 117.1, "limitToNextKmh": 95, "code": "" },
+        { "name": "八木原", "km": 122.7, "limitToNextKmh": 95, "code": "" },
+        { "name": "渋川", "km": 126.1, "limitToNextKmh": 95, "code": "" },
+        { "name": "敷島", "km": 132.5, "limitToNextKmh": 95, "code": "" },
+        { "name": "津久田", "km": 135.5, "limitToNextKmh": 95, "code": "" },
+        { "name": "岩本", "km": 141.3, "limitToNextKmh": 95, "code": "" },
+        { "name": "沼田", "km": 146.4, "limitToNextKmh": 95, "code": "" },
+        { "name": "後閑", "km": 151.6, "limitToNextKmh": 95, "code": "" },
+        { "name": "上牧", "km": 158.7, "limitToNextKmh": 95, "code": "" },
+        { "name": "水上", "km": 164.1, "limitToNextKmh": null, "code": "" }
+      ],
+      "allStations": [
+        "東京",
+        "上野",
+        "尾久",
+        "赤羽",
+        "浦和",
+        "さいたま新都心",
+        "大宮",
+        "宮原",
+        "上尾",
+        "北上尾",
+        "桶川",
+        "北本",
+        "鴻巣",
+        "北鴻巣",
+        "吹上",
+        "行田",
+        "熊谷",
+        "籠原",
+        "深谷",
+        "岡部",
+        "本庄",
+        "神保原",
+        "新町",
+        "倉賀野",
+        "高崎",
+        "高崎問屋町",
+        "井野",
+        "新前橋",
+        "群馬総社",
+        "八木原",
+        "渋川",
+        "敷島",
+        "津久田",
+        "岩本",
+        "沼田",
+        "後閑",
+        "上牧",
+        "水上"
+      ],
+      "rawCsv": {
+        "edition": "2026年12月号ダイヤ",
+        "source": "JR東日本 公式デジタル時刻表",
+        "calendars": {
+          "weekday": {
+            "odptCalendar": "odpt.Calendar:Weekday",
+            "label": "平日",
+            "down": "data/raw/高崎線/高崎線_下り_平日.csv",
+            "up": "data/raw/高崎線/高崎線_上り_平日.csv"
+          },
+          "holiday": {
+            "odptCalendar": "odpt.Calendar:SaturdayHoliday",
+            "label": "土曜・休日",
+            "down": "data/raw/高崎線/高崎線_下り_土曜・休日(土日祝).csv",
+            "up": "data/raw/高崎線/高崎線_上り_土曜・休日(土日祝).csv"
+          }
+        }
+      },
+      "timetableSource": {
+        "provider": "static-json",
+        "sourceLabel": "JR東日本時刻表 2026年12月号",
+        "calendars": {
+          "weekday": {
+            "odptCalendar": "odpt.Calendar:Weekday",
+            "label": "平日",
+            "url": "data/timetables/JR-East.Takasaki.weekday.json"
+          },
+          "holiday": {
+            "odptCalendar": "odpt.Calendar:SaturdayHoliday",
+            "label": "土曜・休日",
+            "url": "data/timetables/JR-East.Takasaki.holiday.json"
+          }
+        }
+      }
+    },
+    {
+      "id": "JR-East.Utsunomiya",
+      "odptRailway": "odpt.Railway:JR-East.Utsunomiya",
+      "name": "宇都宮線",
+      "nameEn": "Utsunomiya Line",
+      "color": "#e06b12",
+      "active": false,
+      "corridorLabel": "データ収録済み",
+      "stations": [
+        { "name": "東京", "km": 0, "limitToNextKmh": 95, "code": "JU-01" },
+        { "name": "上野", "km": 3.6, "limitToNextKmh": 95, "code": "JU-02" },
+        { "name": "尾久", "km": 8.4, "limitToNextKmh": 100, "code": "JU-03" },
+        { "name": "赤羽", "km": 13.2, "limitToNextKmh": 110, "code": "JU-04" },
+        { "name": "浦和", "km": 24.2, "limitToNextKmh": 110, "code": "JU-05" },
+        { "name": "さいたま新都心", "km": 28.7, "limitToNextKmh": 110, "code": "JU-06" },
+        { "name": "大宮", "km": 30.3, "limitToNextKmh": 120, "code": "JU-07" },
+        { "name": "土呂", "km": 33.3, "limitToNextKmh": 120, "code": "" },
+        { "name": "東大宮", "km": 35.4, "limitToNextKmh": 120, "code": "" },
+        { "name": "蓮田", "km": 39.2, "limitToNextKmh": 120, "code": "" },
+        { "name": "白岡", "km": 43.5, "limitToNextKmh": 120, "code": "" },
+        { "name": "新白岡", "km": 45.9, "limitToNextKmh": 120, "code": "" },
+        { "name": "久喜", "km": 48.9, "limitToNextKmh": 120, "code": "" },
+        { "name": "東鷲宮", "km": 51.6, "limitToNextKmh": 120, "code": "" },
+        { "name": "栗橋", "km": 57.2, "limitToNextKmh": 120, "code": "" },
+        { "name": "古河", "km": 64.7, "limitToNextKmh": 120, "code": "" },
+        { "name": "野木", "km": 69.4, "limitToNextKmh": 120, "code": "" },
+        { "name": "間々田", "km": 73.3, "limitToNextKmh": 120, "code": "" },
+        { "name": "小山", "km": 80.6, "limitToNextKmh": 120, "code": "" },
+        { "name": "小金井", "km": 88.1, "limitToNextKmh": 120, "code": "" },
+        { "name": "自治医大", "km": 90.7, "limitToNextKmh": 120, "code": "" },
+        { "name": "石橋", "km": 95.4, "limitToNextKmh": 120, "code": "" },
+        { "name": "雀宮", "km": 101.8, "limitToNextKmh": 120, "code": "" },
+        { "name": "宇都宮", "km": 109.5, "limitToNextKmh": 110, "code": "" },
+        { "name": "岡本", "km": 115.7, "limitToNextKmh": 110, "code": "" },
+        { "name": "宝積寺", "km": 121.2, "limitToNextKmh": 110, "code": "" },
+        { "name": "氏家", "km": 127.1, "limitToNextKmh": 110, "code": "" },
+        { "name": "蒲須坂", "km": 131.6, "limitToNextKmh": 110, "code": "" },
+        { "name": "片岡", "km": 135.5, "limitToNextKmh": 110, "code": "" },
+        { "name": "矢板", "km": 141.8, "limitToNextKmh": 110, "code": "" },
+        { "name": "野崎", "km": 146.6, "limitToNextKmh": 110, "code": "" },
+        { "name": "西那須野", "km": 151.8, "limitToNextKmh": 110, "code": "" },
+        { "name": "那須塩原", "km": 157.8, "limitToNextKmh": 110, "code": "" },
+        { "name": "黒磯", "km": 163.3, "limitToNextKmh": null, "code": "" }
+      ],
+      "allStations": [
+        "東京",
+        "上野",
+        "尾久",
+        "赤羽",
+        "浦和",
+        "さいたま新都心",
+        "大宮",
+        "土呂",
+        "東大宮",
+        "蓮田",
+        "白岡",
+        "新白岡",
+        "久喜",
+        "東鷲宮",
+        "栗橋",
+        "古河",
+        "野木",
+        "間々田",
+        "小山",
+        "小金井",
+        "自治医大",
+        "石橋",
+        "雀宮",
+        "宇都宮",
+        "岡本",
+        "宝積寺",
+        "氏家",
+        "蒲須坂",
+        "片岡",
+        "矢板",
+        "野崎",
+        "西那須野",
+        "那須塩原",
+        "黒磯"
+      ],
+      "rawCsv": {
+        "edition": "2026年12月号ダイヤ",
+        "source": "JR東日本 公式デジタル時刻表",
+        "calendars": {
+          "weekday": {
+            "odptCalendar": "odpt.Calendar:Weekday",
+            "label": "平日",
+            "down": "data/raw/宇都宮線/宇都宮線_下り_平日.csv",
+            "up": "data/raw/宇都宮線/宇都宮線_上り_平日.csv"
+          },
+          "holiday": {
+            "odptCalendar": "odpt.Calendar:SaturdayHoliday",
+            "label": "土曜・休日",
+            "down": "data/raw/宇都宮線/宇都宮線_下り_土曜・休日(土日祝).csv",
+            "up": "data/raw/宇都宮線/宇都宮線_上り_土曜・休日(土日祝).csv"
+          }
+        }
+      },
+      "timetableSource": {
+        "provider": "static-json",
+        "sourceLabel": "JR東日本時刻表 2026年12月号",
+        "calendars": {
+          "weekday": {
+            "odptCalendar": "odpt.Calendar:Weekday",
+            "label": "平日",
+            "url": "data/timetables/JR-East.Utsunomiya.weekday.json"
+          },
+          "holiday": {
+            "odptCalendar": "odpt.Calendar:SaturdayHoliday",
+            "label": "土曜・休日",
+            "url": "data/timetables/JR-East.Utsunomiya.holiday.json"
+          }
+        }
+      }
+    }
+  ],
+  "network": {
+    "defaultRoute": {
+      "north": "utsunomiya",
+      "core": "utl",
+      "south": "tokaido"
+    },
+    "sharedNorthCore": [
+      { "name": "大宮", "km": -30.3, "limitToNextKmh": 110, "code": "JU-07", "line": "utl" },
+      { "name": "さいたま新都心", "km": -28.7, "limitToNextKmh": 110, "code": "JU-06", "line": "utl" },
+      { "name": "浦和", "km": -24.2, "limitToNextKmh": 110, "code": "JU-05", "line": "utl" },
+      { "name": "赤羽", "km": -13.2, "limitToNextKmh": 100, "code": "JU-04", "line": "utl" }
+    ],
+    "sharedSouthCore": [
+      { "name": "横浜", "km": 28.8, "limitToNextKmh": 110, "code": "JT-05", "line": "tokaido" },
+      { "name": "戸塚", "km": 40.9, "limitToNextKmh": 120, "code": "JT-06", "line": "tokaido" },
+      { "name": "大船", "km": 46.5, "limitToNextKmh": 120, "code": "JT-07", "line": "tokaido" },
+      { "name": "藤沢", "km": 51.1, "limitToNextKmh": 120, "code": "JT-08", "line": "tokaido" },
+      { "name": "辻堂", "km": 54.8, "limitToNextKmh": 120, "code": "JT-09", "line": "tokaido" },
+      { "name": "茅ヶ崎", "km": 58.6, "limitToNextKmh": 120, "code": "JT-10", "line": "tokaido" },
+      { "name": "平塚", "km": 63.8, "limitToNextKmh": 120, "code": "JT-11", "line": "tokaido" },
+      { "name": "大磯", "km": 67.8, "limitToNextKmh": 120, "code": "JT-12", "line": "tokaido" },
+      { "name": "二宮", "km": 73.1, "limitToNextKmh": 120, "code": "JT-13", "line": "tokaido" },
+      { "name": "国府津", "km": 77.7, "limitToNextKmh": 120, "code": "JT-14", "line": "tokaido" },
+      { "name": "鴨宮", "km": 80.8, "limitToNextKmh": 120, "code": "JT-15", "line": "tokaido" },
+      { "name": "小田原", "km": 83.9, "limitToNextKmh": 110, "code": "JT-16", "line": "tokaido" },
+      { "name": "早川", "km": 86.0, "limitToNextKmh": 110, "code": "JT-17", "line": "tokaido" },
+      { "name": "根府川", "km": 90.4, "limitToNextKmh": 110, "code": "JT-18", "line": "tokaido" },
+      { "name": "真鶴", "km": 95.8, "limitToNextKmh": 110, "code": "JT-19", "line": "tokaido" },
+      { "name": "湯河原", "km": 99.1, "limitToNextKmh": 110, "code": "JT-20", "line": "tokaido" },
+      { "name": "熱海", "km": 104.6, "limitToNextKmh": 110, "code": "JT-21", "line": "tokaido" }
+    ],
+    "branches": {
+      "north": {
+        "utsunomiya": {
+          "label": "宇都宮線",
+          "shortLabel": "宇都宮線",
+          "sourceLineId": "JR-East.Utsunomiya",
+          "terminalStation": "宇都宮",
+          "lineTag": "utsunomiya",
+          "colorKey": "tokaido"
+        },
+        "takasaki": {
+          "label": "高崎線",
+          "shortLabel": "高崎線",
+          "sourceLineId": "JR-East.Takasaki",
+          "terminalStation": "新前橋",
+          "lineTag": "takasaki",
+          "colorKey": "tokaido"
+        }
+      },
+      "core": {
+        "utl": {
+          "label": "上野東京ライン",
+          "shortLabel": "東京経由",
+          "lineTag": "utl",
+          "colorKey": "utl",
+          "stations": [
+            { "name": "尾久", "km": -8.4, "limitToNextKmh": 95, "code": "JU-03", "line": "utl" },
+            { "name": "上野", "km": -3.6, "limitToNextKmh": 95, "code": "JU-02", "line": "utl" },
+            { "name": "東京", "km": 0, "limitToNextKmh": 110, "code": "JT-01", "line": "tokaido" },
+            { "name": "新橋", "km": 1.9, "limitToNextKmh": 110, "code": "JT-02", "line": "tokaido" },
+            { "name": "品川", "km": 6.8, "limitToNextKmh": 110, "code": "JT-03", "line": "tokaido" },
+            { "name": "川崎", "km": 18.2, "limitToNextKmh": 110, "code": "JT-04", "line": "tokaido" }
+          ]
+        },
+        "ssl": {
+          "label": "湘南新宿ライン",
+          "shortLabel": "湘南新宿",
+          "lineTag": "shonan",
+          "colorKey": "ssl",
+          "stations": [
+            { "name": "池袋", "km": -7.7, "limitToNextKmh": 95, "code": "JS-21", "line": "shonan" },
+            { "name": "新宿", "km": -2.9, "limitToNextKmh": 95, "code": "JS-20", "line": "shonan" },
+            { "name": "渋谷", "km": 0.5, "limitToNextKmh": 95, "code": "JS-19", "line": "shonan" },
+            { "name": "恵比寿", "km": 2.1, "limitToNextKmh": 95, "code": "JS-18", "line": "shonan" },
+            { "name": "大崎", "km": 5.7, "limitToNextKmh": 110, "code": "JS-17", "line": "shonan" },
+            { "name": "武蔵小杉", "km": 17.6, "limitToNextKmh": 120, "code": "JS-15", "line": "shonan" }
+          ]
+        }
+      },
+      "south": {
+        "tokaido": {
+          "label": "東海道線（沼津）",
+          "shortLabel": "沼津方面",
+          "lineTag": "tokaido",
+          "colorKey": "tokaido",
+          "stations": [
+            { "name": "函南", "km": 114.5, "limitToNextKmh": 110, "code": "CA-01", "line": "tokaido" },
+            { "name": "三島", "km": 120.7, "limitToNextKmh": 110, "code": "CA-02", "line": "tokaido" },
+            { "name": "沼津", "km": 126.2, "limitToNextKmh": null, "code": "CA-03", "line": "tokaido" }
+          ]
+        },
+        "ito": {
+          "label": "伊東線",
+          "shortLabel": "伊東線",
+          "lineTag": "ito",
+          "colorKey": "tokaido",
+          "stations": [
+            { "name": "来宮", "km": 105.8, "limitToNextKmh": 95, "code": "JT-22", "line": "ito" },
+            { "name": "伊豆多賀", "km": 110.6, "limitToNextKmh": 95, "code": "JT-23", "line": "ito" },
+            { "name": "網代", "km": 113.3, "limitToNextKmh": 95, "code": "JT-24", "line": "ito" },
+            { "name": "宇佐美", "km": 117.6, "limitToNextKmh": 95, "code": "JT-25", "line": "ito" },
+            { "name": "伊東", "km": 121.5, "limitToNextKmh": null, "code": "JT-26", "line": "ito" }
+          ]
+        },
+        "yokosuka": {
+          "label": "横須賀線",
+          "shortLabel": "横須賀線",
+          "lineTag": "yokosuka",
+          "colorKey": "yokosuka",
+          "branchFrom": "大船",
+          "stations": [
+            { "name": "北鎌倉", "km": 48.8, "limitToNextKmh": 100, "code": "JO-08", "line": "yokosuka" },
+            { "name": "鎌倉", "km": 51.0, "limitToNextKmh": 100, "code": "JO-07", "line": "yokosuka" },
+            { "name": "逗子", "km": 54.9, "limitToNextKmh": 95, "code": "JO-06", "line": "yokosuka" },
+            { "name": "東逗子", "km": 56.9, "limitToNextKmh": 90, "code": "JO-05", "line": "yokosuka" },
+            { "name": "田浦", "km": 60.3, "limitToNextKmh": 90, "code": "JO-04", "line": "yokosuka" },
+            { "name": "横須賀", "km": 62.4, "limitToNextKmh": 90, "code": "JO-03", "line": "yokosuka" },
+            { "name": "衣笠", "km": 65.8, "limitToNextKmh": 90, "code": "JO-02", "line": "yokosuka" },
+            { "name": "久里浜", "km": 70.4, "limitToNextKmh": null, "code": "JO-01", "line": "yokosuka" }
+          ]
+        }
+      }
+    },
+    "transfers": [
+      { "station": "大宮", "axis": "north", "options": ["utsunomiya", "takasaki"] },
+      { "station": "赤羽", "axis": "core", "options": ["utl", "ssl"] },
+      { "station": "横浜", "axis": "core", "options": ["utl", "ssl"] },
+      { "station": "大船", "axis": "south", "options": ["tokaido", "yokosuka"] },
+      { "station": "熱海", "axis": "south", "options": ["tokaido", "ito"] }
+    ]
+  }
+}

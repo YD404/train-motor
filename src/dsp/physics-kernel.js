@@ -314,13 +314,18 @@
         slotDepth: 0.042,
         r0Gain: 1.70,
         r4Gain: 1.22,
-        gearGain: 0.26,
-        fanGain: 0.40,
+        gearGain: 0.52,
+        fanGain: 0.78,
+        railGain: 0.65,
+        coastMotorGain: 0.42,
+        sivGain: 0.05,
         muteR0: false,
         muteR4: false,
         muteSlot: false,
         muteGear: false,
         muteFan: false,
+        muteRail: false,
+        muteSiv: false,
         randomCarrierHz: 5
       };
 
@@ -330,6 +335,16 @@
       this.phaseFr = 0;
       this.phaseFg = 0;
       this.phaseFan = 0;
+
+      /* 補助電源(SIV)連続状態 */
+      this.sivRng = makeRng(0x51750042);
+      this.phaseSivOut = 0;
+      this.phaseSivFc = 0;
+      this.sivJitter = 0;
+      this.sivLpfY = 0;
+      this.prevSivD = 0;
+      this.sivInit = false;
+      this.sivEnv = 0;
 
       /* 1ステップ前のPWM指令・キャリア差分(積分平均用) */
       this.prevDa = 0; this.prevDb = 0; this.prevDc = 0;
@@ -370,7 +385,7 @@
       this.r4Modes = [];
       this.gearModes = [];
 
-      /* 歯車摩擦・冷却ファン用フィルタ */
+      /* 歯車摩擦・冷却ファン・車輪レール転動音用フィルタ */
       this.gearFricBP = new Biquad();
       this.gearHP = new Biquad();
       this.gearHP.setHighpass(this.sr, 80, 0.707);
@@ -378,6 +393,15 @@
       this.fanBpfBP = new Biquad();
       this.fanLP = new Biquad();
       this.fanLP.setLowpass(this.sr, 2600, 0.7);
+      this.railRumbleLP = new Biquad();
+      this.railRumbleLP.setLowpass(this.sr, 140, 0.8);
+      this.railLowBP = new Biquad();
+      this.railMidBP = new Biquad();
+      this.railAirLP = new Biquad();
+      this.railAirLP.setLowpass(this.sr, 1800, 0.707);
+      this.railMod = 0;
+      this.railModTarget = 0;
+      this.railModTimer = 0;
 
       /* 聴取位置伝搬フィルタ(車内床下遮音 / 床下近接 / 生加振力) */
       this.listenLP = new Biquad();
@@ -527,19 +551,34 @@
       this.fc = plan.fc + this.randFcOffset;
       this.modIndex = plan.modIndex;
       this.mode = plan.mode;
-      this.modeLabel = Math.abs(this.torque) <= 0.03
-        ? (this.speedKmh > 0.4 ? "惰行(ゲートブロック)" : "停止")
+      var coastLevel = ov.coastMotorGain != null ? clamp(ov.coastMotorGain, 0, 1) : 0.42;
+      var isDriven = Math.abs(this.torque) > 0.03 && (this.speedKmh > 0.05 || Math.abs(this.torque) > 0.06);
+      var isCoasting = !isDriven && this.speedKmh > 0.4;
+      this.modeLabel = !isDriven
+        ? (this.speedKmh > 0.4 ? (coastLevel > 0.001 ? "惰行(" + plan.modeLabel + ")" : "惰行(ゲートブロック)") : "停止")
         : plan.modeLabel;
 
-      /* ゲートブロック(惰行遮断)エンベロープ */
-      var gateActive = (Math.abs(this.torque) > 0.03 && (this.speedKmh > 0.05 || Math.abs(this.torque) > 0.06)) ? 1.0 : 0.0;
+      /* ゲートエンベロープ（惰行時も設定値に応じて励磁を維持し、停車時は0へ収束） */
+      var gateActive = isDriven
+        ? 1.0
+        : (isCoasting && coastLevel > 0.001 ? smoothstep(0.4, 2.5, this.speedKmh) : 0.0);
 
-      /* 歯車摩擦・冷却ファン共振のブロック更新 */
+      /* 歯車摩擦・冷却ファン・転動音共振のブロック更新 */
       var fgSafe = clamp(this.fg, 30, 8000);
       this.gearFricBP.setBandpassPeak(this.sr, clamp(fgSafe * 1.4 + 350, 200, 6500), 2.2);
       this.fanDuctBP.setBandpassPeak(this.sr, clamp(240 + frTarget * 11.5, 160, 2600), 1.3);
       var fanBlades = mech.fan_blades || 12;
       this.fanBpfBP.setBandpassPeak(this.sr, clamp(frTarget * fanBlades, 60, 4000), 6.0);
+      var vRatio = clamp(this.speedKmh / (mech.max_speed_kmh || 120), 0, 1.2);
+      this.railLowBP.setBandpassPeak(this.sr, clamp(85 + vRatio * 120, 70, 240), 0.95);
+      this.railMidBP.setBandpassPeak(this.sr, clamp(300 + vRatio * 520, 260, 950), 0.85);
+      this.railModTimer -= blockDt;
+      if (this.railModTimer <= 0) {
+        this.railModTimer = 0.14;
+        this.railModTarget = this.rng();
+      }
+      this.railMod += (this.railModTarget - this.railMod) * (1 - Math.exp(-blockDt / 0.12));
+      var railModGain = 1.0 + 0.14 * this.railMod;
 
       /* 磁束積分器の係数(コーナー周波数4.5Hz、基底周波数で振幅~1.0正規化) */
       var fCorner = 4.5;
@@ -564,6 +603,22 @@
       var alphaCtrl = 1 - Math.exp(-dt / 0.018);
       var alphaGate = 1 - Math.exp(-dt / (gateActive > this.gateEnv ? 0.022 : 0.035));
 
+      /* 補助電源(SIV)設定と係数 */
+      var sivCfg = this.profile.siv || {};
+      var sivOutHz = sivCfg.out_freq_hz != null ? sivCfg.out_freq_hz : 50;
+      var sivFcBase = sivCfg.carrier_hz != null ? sivCfg.carrier_hz : 7500;
+      var sivMod = sivCfg.mod_index != null ? sivCfg.mod_index : 0.85;
+      var sivJitterHz = sivCfg.jitter_hz != null ? sivCfg.jitter_hz : 15;
+      var sivLpfHz = sivCfg.lpf_cutoff_hz != null ? sivCfg.lpf_cutoff_hz : 1140;
+      var sivHumLv = sivCfg.hum_level != null ? sivCfg.hum_level : 0.45;
+      var sivPwmLv = sivCfg.pwm_level != null ? sivCfg.pwm_level : 0.35;
+      var sivNoiseLv = sivCfg.noise_level != null ? sivCfg.noise_level : 0.02;
+      var sivGain = ov.sivGain != null ? ov.sivGain : 0.05;
+      var sivActive = (!ov.muteSiv && sivGain > 0.0001) ? 1.0 : 0.0;
+      var alphaSivEnv = 1 - Math.exp(-dt / 0.025);
+      var alphaSivJitter = 1 - Math.exp(-TWO_PI * 235 * dt);
+      var alphaSivLpf = 1 - Math.exp(-TWO_PI * sivLpfHz * dt);
+
       for (var n = 0; n < nSamples; n++) {
         this.smFc += (this.fc - this.smFc) * alphaCtrl;
         this.smMod += (this.modIndex - this.smMod) * alphaCtrl;
@@ -572,6 +627,14 @@
         this.smTq += (this.torque - this.smTq) * alphaCtrl;
         this.smSpeed += (this.speedKmh - this.smSpeed) * alphaCtrl;
         this.gateEnv += (gateActive - this.gateEnv) * alphaGate;
+        this.sivEnv += (sivActive - this.sivEnv) * alphaSivEnv;
+
+        var sivRunning = this.sivEnv > 0.0001 || sivActive > 0;
+        var sivPwmAcc = 0;
+        if (sivRunning) {
+          this.sivJitter += alphaSivJitter * (this.sivRng() * sivJitterHz - this.sivJitter);
+        }
+        var sivFcNow = sivFcBase + this.sivJitter;
 
         var f0Dec = 0;
         var f4Dec = 0;
@@ -586,6 +649,19 @@
 
         /* === 4倍オーバーサンプリング内部物理ループ(192kHz) === */
         for (var k = 0; k < os; k++) {
+          if (sivRunning) {
+            this.phaseSivOut += sivOutHz * hdt;
+            if (this.phaseSivOut >= 1) this.phaseSivOut -= Math.floor(this.phaseSivOut);
+            this.phaseSivFc += sivFcNow * hdt;
+            if (this.phaseSivFc >= 1) this.phaseSivFc -= Math.floor(this.phaseSivFc);
+            var sivRef = sivMod * Math.sin(TWO_PI * this.phaseSivOut);
+            var sivCar = triangleWave(this.phaseSivFc);
+            var sivD = sivRef - sivCar;
+            var sivSw = !this.sivInit ? (sivD >= 0 ? 1 : 0) : areaAveragedSwitch(this.prevSivD, sivD);
+            this.prevSivD = sivD;
+            this.sivInit = true;
+            sivPwmAcc += (2 * sivSw - 1) - sivRef;
+          }
           this.phaseF1 += f1Now * hdt;
           if (this.phaseF1 >= 1) this.phaseF1 -= Math.floor(this.phaseF1);
 
@@ -687,8 +763,9 @@
           /* 空間4節モード(cos/sinの合成放射) */
           var acF4 = 0.7071 * ((rawF4c - this.dcF4c) + 0.55 * (rawF4s - this.dcF4s));
 
-          /* トルク負荷による磁歪・電磁力実効ゲイン */
-          var loadScale = 0.30 + 0.70 * tqAbs;
+          /* トルク負荷による磁歪・電磁力実効ゲイン（惰行維持時は最小負荷係数を滑らかに確保） */
+          var baseLoad = coastLevel > 0.001 ? coastLevel : 0.30;
+          var loadScale = baseLoad + (1.0 - baseLoad) * tqAbs;
           f0Dec = this.decF0.process(acF0 * loadScale);
           f4Dec = this.decF4.process(acF4 * loadScale);
 
@@ -755,36 +832,68 @@
           var fricNoise = this.gearFricBP.process(this.rng()) * (0.28 + 0.45 * tqAbs);
 
           var gearSpeedEnv = clamp(this.smSpeed / 14, 0, 1);
-          var gearLoad = 0.28 + 0.72 * tqAbs;
+          var gearLoad = 0.45 + 0.55 * tqAbs;
           var gearExc = this.gearHP.process((toothWave * ecc * 0.34 + fricNoise * 0.22) * gearSpeedEnv * gearLoad);
 
           var gearOut = gearExc * 0.35;
           for (var mg = 0; mg < this.gearModes.length; mg++) {
             gearOut += this.gearModes[mg].filter.process(gearExc) * this.gearModes[mg].gain;
           }
-          gearAudio = gearOut * ov.gearGain * 0.95;
+          gearAudio = gearOut * ov.gearGain * 1.45;
         }
 
         /* === 自己通風冷却ファン(BPF + 空力ノイズ) === */
         var fanAudio = 0;
         if (!ov.muteFan && this.smSpeed > 1.0) {
           var vNorm = clamp(this.smSpeed / (mech.max_speed_kmh || 120), 0, 1.15);
-          var fanEnv = Math.pow(vNorm, 2.2);
+          var fanEnv = Math.pow(vNorm, 1.65);
           var wNoise = this.rng();
           var duct = this.fanDuctBP.process(wNoise);
           var bpf = this.fanBpfBP.process(wNoise) * 0.35;
-          fanAudio = this.fanLP.process(duct + bpf) * fanEnv * ov.fanGain * 0.85;
+          fanAudio = this.fanLP.process(duct + bpf) * fanEnv * ov.fanGain * 1.65;
+        }
+
+        /* === 車輪・レール転動走行音(低域振動 + 中域転動ノイズ) === */
+        var railAudio = 0;
+        var railGain = ov.railGain != null ? ov.railGain : 0.65;
+        if (!ov.muteRail && railGain > 0.0001 && this.smSpeed > 0.3) {
+          var rSpeed = clamp(this.smSpeed / (mech.max_speed_kmh || 120), 0, 1.2);
+          var rFade = smoothstep(0.3, 8.0, this.smSpeed);
+          var rEnv = rFade * (0.18 + 0.82 * Math.pow(rSpeed, 1.25));
+          var rNoise = this.rng();
+          var rRumble = this.railRumbleLP.process(rNoise) * 3.0;
+          var rLow = this.railLowBP.process(rNoise) * 2.4;
+          var rMid = this.railMidBP.process(rNoise) * 1.3;
+          railAudio = this.railAirLP.process(rRumble + rLow + rMid) * rEnv * railModGain * railGain * 1.65;
+        }
+
+        /* === 補助電源(SIV)ノイズ(磁歪音 + PWMスイッチング音 + 暗騒音) === */
+        var sivAudio = 0;
+        if (sivRunning) {
+          this.sivLpfY += alphaSivLpf * (sivPwmAcc * 0.25 - this.sivLpfY);
+          var sivPwmNorm = this.sivLpfY * 2.743;
+          var sivHumTh = TWO_PI * 2 * this.phaseSivOut;
+          var sivHumRaw = 0;
+          var sivAmp = 1.0;
+          for (var hk = 1; hk <= 6; hk++) {
+            sivHumRaw += sivAmp * Math.sin(hk * sivHumTh);
+            sivAmp *= 0.55;
+          }
+          var sivHumNorm = sivHumRaw * 0.6767;
+          var sivNoise = this.sivRng() * 1.73205;
+          var sivMix = (sivHumLv * sivHumNorm + sivPwmLv * sivPwmNorm + sivNoiseLv * sivNoise) * 1.14;
+          sivAudio = sivMix * this.sivEnv * sivGain;
         }
 
         /* === 合算・聴取位置伝搬・ソフトリミッタ === */
-        var sum = motorAudio + gearAudio + fanAudio;
+        var sum = motorAudio + gearAudio + fanAudio + railAudio + sivAudio;
         if (!rawDebug) {
           sum = this.listenPresence.process(this.listenBody.process(this.listenLP.process(sum)));
         }
         sum = this.outHP.process(sum) * ov.masterGain;
 
-        /* 過大ピークのみ抑える緩やかなソフトクリップ(通常音域はほぼ線形) */
-        var limited = Math.tanh(sum * 0.85) / 0.85;
+        /* 厳密に±0.95以内へ収めるソフトリミッタ（±1.0超過によるOS/DACクリップを防止） */
+        var limited = 0.95 * Math.tanh(sum / 0.95);
         outL[n] = limited;
         if (outR) outR[n] = limited;
       }

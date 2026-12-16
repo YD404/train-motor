@@ -31,13 +31,18 @@
       slotDepth: 0.042,
       r0Gain: 1.70,
       r4Gain: 1.22,
-      gearGain: 0.26,
-      fanGain: 0.40,
+      gearGain: 0.52,
+      fanGain: 0.78,
+      railGain: 0.65,
+      coastMotorGain: 0.42,
+      sivGain: 0.05,
       muteR0: false,
       muteR4: false,
       muteSlot: false,
       muteGear: false,
       muteFan: false,
+      muteRail: false,
+      muteSiv: false,
       randomCarrierHz: 5
     };
   }
@@ -46,7 +51,7 @@
   RideAudio.prototype.ensureContextSync = function () {
     if (!this.AC) {
       var Ctx = root.AudioContext || root.webkitAudioContext;
-      this.AC = new Ctx({ latencyHint: "interactive" });
+      this.AC = new Ctx({ latencyHint: "playback" });
       this.gain = this.AC.createGain();
       this.gain.gain.value = 0;
       this.gain.connect(this.AC.destination);
@@ -101,7 +106,7 @@
     this.fallbackEngine = new root.PhysicsKernel.MotorPhysicsEngine(
       this.AC.sampleRate, root.cloneProfile());
     this.fallbackEngine.updateOverrides(this.overrides);
-    this.fallbackNode = this.AC.createScriptProcessor(2048, 1, 2);
+    this.fallbackNode = this.AC.createScriptProcessor(4096, 1, 2);
     this.fallbackNode.onaudioprocess = function (ev) {
       var L = ev.outputBuffer.getChannelData(0);
       var R = ev.outputBuffer.getChannelData(1);

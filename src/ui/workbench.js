@@ -55,13 +55,18 @@
       slotDepth: 0.042,
       r0Gain: 1.70,
       r4Gain: 1.22,
-      gearGain: 0.26,
-      fanGain: 0.40,
+      gearGain: 0.52,
+      fanGain: 0.78,
+      railGain: 0.65,
+      coastMotorGain: 0.42,
+      sivGain: 0.05,
       muteR0: false,
       muteR4: false,
       muteSlot: false,
       muteGear: false,
       muteFan: false,
+      muteRail: false,
+      muteSiv: false,
       randomCarrierHz: 5
     }
   };
@@ -163,7 +168,7 @@
   function ensureContextSync() {
     if (!AC) {
       var Ctx = window.AudioContext || window.webkitAudioContext;
-      AC = new Ctx({ latencyHint: "interactive" });
+      AC = new Ctx({ latencyHint: "playback" });
       analyser = AC.createAnalyser();
       analyser.fftSize = 4096;
       analyser.smoothingTimeConstant = 0.52;
@@ -187,7 +192,7 @@
     fallbackEngine.updateOverrides(S.overrides);
     fallbackVehicle = { v: S.v, acc: S.acc, torque: S.torque, regime: S.regime };
     fallbackInput = { mode: S.mode, target: S.target, notchIdx: S.notch, timeScale: S.timeScale };
-    fallbackNode = AC.createScriptProcessor(2048, 1, 2);
+    fallbackNode = AC.createScriptProcessor(4096, 1, 2);
     fallbackNode.onaudioprocess = function (ev) {
       var L = ev.outputBuffer.getChannelData(0);
       var R = ev.outputBuffer.getChannelData(1);
@@ -857,6 +862,7 @@
     $("slSlot").value = o.slotDepth; $("outSlot").textContent = o.slotDepth.toFixed(3);
     $("slGear").value = o.gearGain; $("outGear").textContent = o.gearGain.toFixed(2);
     $("slFan").value = o.fanGain; $("outFan").textContent = o.fanGain.toFixed(2);
+    $("slSiv").value = o.sivGain; $("outSiv").textContent = o.sivGain.toFixed(2);
     $("slRand").value = o.randomCarrierHz; $("outRand").textContent = Math.round(o.randomCarrierHz) + " Hz";
 
     document.querySelectorAll("[data-mod]").forEach(function (b) {
@@ -889,6 +895,7 @@
     S.overrides.slotDepth = def.slotDepth != null ? def.slotDepth : S.overrides.slotDepth;
     S.overrides.gearGain = def.gearGain != null ? def.gearGain : S.overrides.gearGain;
     S.overrides.fanGain = def.fanGain != null ? def.fanGain : S.overrides.fanGain;
+    S.overrides.sivGain = def.sivGain != null ? def.sivGain : S.overrides.sivGain;
     S.overrides.randomCarrierHz = def.randomCarrierHz != null ? def.randomCarrierHz : (inv.random_width_hz || 5);
 
     $("vehicleTitle").textContent = compactTitle(prof.meta);
@@ -921,6 +928,7 @@
   bindToggle("soloSlot", "muteSlot");
   bindToggle("soloGear", "muteGear");
   bindToggle("soloFan", "muteFan");
+  bindToggle("soloSiv", "muteSiv");
 
   document.querySelectorAll("[data-mod]").forEach(function (btn) {
     btn.addEventListener("click", function () {
@@ -963,6 +971,7 @@
   bindRange("slSlot", "outSlot", function (v) { return v.toFixed(3); }, function (v) { pushOverrides({ slotDepth: v }); });
   bindRange("slGear", "outGear", function (v) { return v.toFixed(2); }, function (v) { pushOverrides({ gearGain: v }); });
   bindRange("slFan", "outFan", function (v) { return v.toFixed(2); }, function (v) { pushOverrides({ fanGain: v }); });
+  bindRange("slSiv", "outSiv", function (v) { return v.toFixed(2); }, function (v) { pushOverrides({ sivGain: v }); });
   bindRange("slRand", "outRand", function (v) { return Math.round(v) + " Hz"; }, function (v) { pushOverrides({ randomCarrierHz: v }); });
 
   /* ---------- JSON ホットリロード ---------- */
