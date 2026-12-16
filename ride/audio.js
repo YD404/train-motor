@@ -26,7 +26,7 @@
       carrierBaseHz: 1050,
       crashBottomHz: 730,
       modulationScheme: "svpwm",
-      listeningMode: "raw",
+      listeningMode: "cabin",
       saturation: 1.05,
       slotDepth: 0.042,
       r0Gain: 1.70,
