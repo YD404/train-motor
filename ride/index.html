@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>東海道線 乗車モーター音</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<header id="topbar">
+  <div id="titleRow">
+    <h1>東海道線 東京〜熱海</h1>
+    <span id="sampleBadge" hidden>サンプルデータ</span>
+  </div>
+  <div id="clockRow">
+    <span id="clockLabel">--:--:--</span>
+    <span id="sourceLabel"></span>
+  </div>
+  <div id="debugBar">
+    <label>デバッグ時刻
+      <input type="time" id="debugTime" step="1" />
+    </label>
+    <button id="debugApply" type="button">適用</button>
+    <label>速度
+      <select id="debugRate">
+        <option value="0">停止</option>
+        <option value="1" selected>×1</option>
+        <option value="10">×10</option>
+        <option value="60">×60</option>
+        <option value="300">×300</option>
+      </select>
+    </label>
+    <button id="debugNow" type="button">現在時刻</button>
+    <button id="optionsBtn" type="button">音響設定</button>
+  </div>
+</header>
+
+<main id="mapWrap">
+  <div id="dirLabelTop" class="dirLabel">東京・大宮方面</div>
+  <div id="map">
+    <div id="line"></div>
+    <div id="stations"></div>
+    <div id="trains"></div>
+  </div>
+  <div id="dirLabelBottom" class="dirLabel">熱海方面</div>
+</main>
+
+<section id="ridePanel" hidden>
+  <div id="rideInfo">
+    <div id="rideTitle">-</div>
+    <div id="rideDetail">-</div>
+  </div>
+  <button id="resumeAudioBtn" type="button" hidden>音声を再開</button>
+  <button id="alightBtn" type="button">降りる</button>
+</section>
+
+<div id="optionsModal" hidden>
+  <div id="optionsCard">
+    <h2>音響設定</h2>
+    <label>音量 <input type="range" id="optVolume" min="0" max="1.2" step="0.01" value="0.72" />
+      <output id="optVolumeOut">0.72</output></label>
+    <label>歯車ゲイン <input type="range" id="optGear" min="0" max="0.8" step="0.01" value="0.26" />
+      <output id="optGearOut">0.26</output></label>
+    <label>ファンゲイン <input type="range" id="optFan" min="0" max="1" step="0.01" value="0.40" />
+      <output id="optFanOut">0.40</output></label>
+    <label>聴取モード
+      <select id="optListen">
+        <option value="raw" selected>生加振力</option>
+        <option value="underfloor">床下近接</option>
+        <option value="cabin">車内</option>
+      </select></label>
+    <button id="optionsClose" type="button">閉じる</button>
+  </div>
+</div>
+
+<script src="../src/dsp/physics-kernel.js"></script>
+<script src="../src/profiles.js"></script>
+<script src="stations.js"></script>
+<script src="trajectory.js"></script>
+<script src="datasource.js"></script>
+<script src="audio.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
