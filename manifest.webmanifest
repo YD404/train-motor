@@ -1,0 +1,48 @@
+{
+  "id": "./",
+  "name": "E231系1000番台 音再現",
+  "short_name": "E231音再現",
+  "description": "E231系1000番台のモーター音物理シミュレーションと乗車シミュレーション",
+  "lang": "ja",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#121212",
+  "theme_color": "#1e0955",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "乗車シミュレーション",
+      "short_name": "乗車",
+      "description": "路線上の列車にリアルタイム乗車して車内LEDとモーター音を体験",
+      "url": "./ride/",
+      "icons": [
+        {
+          "src": "./icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ]
+}

@@ -4,7 +4,17 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
-<link rel="icon" href="data:," />
+<meta name="description" content="E231系1000番台のモーター音物理シミュレーションと乗車シミュレーション。" />
+<meta name="theme-color" content="#f7f5fc" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#191622" media="(prefers-color-scheme: dark)" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="E231音再現" />
+<link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+<link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+<link rel="manifest" href="./manifest.webmanifest" />
 <title>E231系1000番台 — 音再現</title>
 <style>
   :root {
@@ -146,6 +156,7 @@
     position: sticky;
     top: 0;
     z-index: 20;
+    padding-top: env(safe-area-inset-top, 0px);
     background: var(--md-sys-color-surface-container-low);
     border-bottom: 1px solid var(--md-sys-color-outline-variant);
   }
@@ -254,8 +265,10 @@
     font-size: 0.9375rem;
     font-weight: 500;
     text-align: left;
+    text-decoration: none;
     cursor: pointer;
   }
+  .md-menu-item[hidden] { display: none; }
   .md-menu-item .icon { color: var(--md-sys-color-on-surface-variant); }
   .md-menu-divider {
     height: 1px;
@@ -869,11 +882,11 @@
       <button type="button" class="md-icon-btn md-state" id="menuBtn"
               aria-label="メニュー" aria-haspopup="menu" aria-expanded="false" aria-controls="appMenu">
         <svg class="icon-lg" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/>
+          <path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/>
         </svg>
       </button>
 
-      <!-- ハンバーガーメニュー (MD3 Menu) -->
+      <!-- 3点リーダーメニュー (MD3 Menu) -->
       <div class="md-menu" id="appMenu" role="menu" aria-labelledby="menuBtn">
         <button type="button" class="md-menu-item md-state" id="menuAudioToggle" role="menuitem">
           <svg class="icon" id="menuAudioIcon" viewBox="0 0 24 24" aria-hidden="true">
@@ -881,6 +894,12 @@
           </svg>
           <span id="menuAudioLabel">音声開始</span>
         </button>
+        <a class="md-menu-item md-state" id="menuOpenRide" href="./ride/" role="menuitem">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 2c-4 0-8 .5-8 4v9.5C4 17.43 5.57 19 7.5 19L6 20.5v.5h2.23l2-2H14l2 2h2v-.5L16.5 19c1.93 0 3.5-1.57 3.5-3.5V6c0-3.5-3.58-4-8-4zM7.5 17c-.83 0-1.5-.67-1.5-1.5S6.67 14 7.5 14s1.5.67 1.5 1.5S8.33 17 7.5 17zm3.5-6H6V6h5v5zm2 0V6h5v5h-5zm3.5 6c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/>
+          </svg>
+          <span>乗車シミュレーション</span>
+        </a>
         <div class="md-menu-divider" role="separator"></div>
         <button type="button" class="md-menu-item md-state" id="menuOpenSettings" role="menuitem">
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -893,6 +912,12 @@
             <path d="M4 7.25V10c0 .55-.45 1-1 1H2v2h1c.55 0 1 .45 1 1v2.75c0 1.24 1.01 2.25 2.25 2.25H8v-2H6.25c-.14 0-.25-.11-.25-.25V14c0-1.1-.9-2-2-2 1.1 0 2-.9 2-2V7.25C6 7.11 6.11 7 6.25 7H8V5H6.25C5.01 5 4 6.01 4 7.25zM21 11c-.55 0-1-.45-1-1V7.25C20 6.01 18.99 5 17.75 5H16v2h1.75c.14 0 .25.11.25.25V10c0 1.1.9 2 2 2-1.1 0-2 .9-2 2v2.75c0 .14-.11.25-.25.25H16v2h1.75c1.24 0 2.25-1.01 2.25-2.25V14c0-.55.45-1 1-1h1v-2h-1z"/>
           </svg>
           <span>JSON</span>
+        </button>
+        <button type="button" class="md-menu-item md-state" id="menuInstallApp" role="menuitem" hidden>
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/>
+          </svg>
+          <span>アプリをインストール</span>
         </button>
       </div>
     </div>
@@ -1310,6 +1335,13 @@
 <script src="src/dsp/physics-kernel.js?v=4"></script>
 <script src="src/profiles.js?v=4"></script>
 <script src="src/ui/gps-speedometer.js?v=4"></script>
-<script src="src/ui/workbench.js?v=4"></script>
+<script src="src/ui/workbench.js?v=5"></script>
+<script>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("./sw.js").catch(function () {});
+    });
+  }
+</script>
 </body>
 </html>

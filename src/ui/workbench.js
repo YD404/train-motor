@@ -408,6 +408,37 @@
     openModal("jsonModal");
   });
 
+  var menuOpenRide = $("menuOpenRide");
+  if (menuOpenRide) {
+    menuOpenRide.addEventListener("click", function () {
+      setMenuOpen(false);
+    });
+  }
+
+  /* ---------- PWA インストール誘導 ---------- */
+  var deferredInstallPrompt = null;
+  var menuInstallApp = $("menuInstallApp");
+  window.addEventListener("beforeinstallprompt", function (e) {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    if (menuInstallApp) menuInstallApp.hidden = false;
+  });
+  window.addEventListener("appinstalled", function () {
+    deferredInstallPrompt = null;
+    if (menuInstallApp) menuInstallApp.hidden = true;
+  });
+  if (menuInstallApp) {
+    menuInstallApp.addEventListener("click", function () {
+      setMenuOpen(false);
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      deferredInstallPrompt.userChoice.catch(function () {}).then(function () {
+        deferredInstallPrompt = null;
+        menuInstallApp.hidden = true;
+      });
+    });
+  }
+
   document.querySelectorAll("[data-close-modal]").forEach(function (btn) {
     btn.addEventListener("click", function () {
       closeModal(btn.getAttribute("data-close-modal"));

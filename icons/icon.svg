@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#1e0955"/>
+  <!-- 音波アーク（左右） -->
+  <path d="M98 188a112 112 0 0 0 0 136" fill="none" stroke="#b7a2ee" stroke-width="18" stroke-linecap="round" opacity="0.55"/>
+  <path d="M414 188a112 112 0 0 1 0 136" fill="none" stroke="#b7a2ee" stroke-width="18" stroke-linecap="round" opacity="0.55"/>
+  <!-- 車両正面ボディ -->
+  <rect x="148" y="118" width="216" height="254" rx="40" fill="#e2daf8"/>
+  <!-- 前面窓 -->
+  <rect x="172" y="160" width="168" height="92" rx="18" fill="#1e0955"/>
+  <!-- 行き先LEDライン -->
+  <rect x="208" y="135" width="96" height="14" rx="7" fill="#1e0955"/>
+  <rect x="218" y="139" width="76" height="6" rx="3" fill="#b7a2ee"/>
+  <!-- 貫通扉風センターライン -->
+  <rect x="252" y="160" width="8" height="92" fill="#e2daf8" opacity="0.32"/>
+  <!-- 前帯（モーター・波形のアクセント） -->
+  <rect x="148" y="274" width="216" height="16" fill="#63e2c6"/>
+  <rect x="148" y="294" width="216" height="14" fill="#b7a2ee"/>
+  <!-- 前照灯 -->
+  <circle cx="192" cy="336" r="14" fill="#1e0955"/>
+  <circle cx="192" cy="336" r="8" fill="#ffffff"/>
+  <circle cx="320" cy="336" r="14" fill="#1e0955"/>
+  <circle cx="320" cy="336" r="8" fill="#ffffff"/>
+  <!-- レール -->
+  <path d="M180 398l26-26h100l26 26" fill="none" stroke="#b7a2ee" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
