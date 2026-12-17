@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
-<meta name="description" content="E231系1000番台のモーター音物理シミュレーションと乗車シミュレーション。" />
+<meta name="description" content="E231系1000番台の乗車シミュレーションとモーター音物理シミュレーション。" />
 <meta name="theme-color" content="#f7f5fc" media="(prefers-color-scheme: light)" />
 <meta name="theme-color" content="#191622" media="(prefers-color-scheme: dark)" />
 <meta name="mobile-web-app-capable" content="yes" />
@@ -15,1333 +15,134 @@
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
 <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
 <link rel="manifest" href="./manifest.webmanifest" />
-<title>E231系1000番台 — 音再現</title>
+<title>E231系1000番台 音再現</title>
+<link rel="stylesheet" href="./common/theme.css" />
+<script src="./common/ui.js"></script>
 <style>
-  :root {
-    /* ブランド基準色（固定） */
-    --brand-main: #1e0955;
-    --brand-accent: #b7a2ee;
-    --brand-base: #e2daf8;
-    --brand-alert: #ff4284;
-
-    /* Material Design 3 カラートークン (Light) */
-    --md-sys-color-primary: #1e0955;
-    --md-sys-color-on-primary: #ffffff;
-    --md-sys-color-primary-container: #e2daf8;
-    --md-sys-color-on-primary-container: #1e0955;
-    --md-sys-color-secondary-container: #efeaf9;
-    --md-sys-color-on-secondary-container: #1e0955;
-    --md-sys-color-background: #fcfcfc;
-    --md-sys-color-surface: #fcfcfc;
-    --md-sys-color-surface-container-lowest: #ffffff;
-    --md-sys-color-surface-container-low: #f7f5fc;
-    --md-sys-color-surface-container: #f2eefb;
-    --md-sys-color-surface-container-high: #eae3f8;
-    --md-sys-color-surface-container-highest: #e2daf8;
-    --md-sys-color-on-surface: #1e0955;
-    --md-sys-color-on-surface-variant: #5b5075;
-    --md-sys-color-outline: #8d80ab;
-    --md-sys-color-outline-variant: #d9cff0;
-    --md-sys-color-error: #a40e45;
-    --md-sys-color-scrim: rgba(18, 12, 34, 0.42);
-
-    /* 計器・キャンバス用 */
-    --canvas-bg: #150735;
-    --wave-v: #b7a2ee;
-    --wave-b: #63e2c6;
-    --wave-f: #ff85b3;
-
-    /* Material Design 3 Shape */
-    --md-shape-xs: 4px;
-    --md-shape-sm: 8px;
-    --md-shape-md: 12px;
-    --md-shape-lg: 16px;
-    --md-shape-xl: 28px;
-    --md-shape-full: 9999px;
-  }
-
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --md-sys-color-primary: #b7a2ee;
-      --md-sys-color-on-primary: #1e0955;
-      --md-sys-color-primary-container: #382766;
-      --md-sys-color-on-primary-container: #e2daf8;
-      --md-sys-color-secondary-container: #2c2246;
-      --md-sys-color-on-secondary-container: #e2daf8;
-      --md-sys-color-background: #121212;
-      --md-sys-color-surface: #121212;
-      --md-sys-color-surface-container-lowest: #0e0c14;
-      --md-sys-color-surface-container-low: #191622;
-      --md-sys-color-surface-container: #1f1b2b;
-      --md-sys-color-surface-container-high: #282238;
-      --md-sys-color-surface-container-highest: #322b46;
-      --md-sys-color-on-surface: #e2daf8;
-      --md-sys-color-on-surface-variant: #b0a3cf;
-      --md-sys-color-outline: #796c99;
-      --md-sys-color-outline-variant: #3d315b;
-      --md-sys-color-error: #ff77a8;
-      --md-sys-color-scrim: rgba(0, 0, 0, 0.56);
-      --canvas-bg: #0c061c;
-    }
-  }
-
-  *, *::before, *::after { box-sizing: border-box; }
-  html { -webkit-text-size-adjust: 100%; }
   body {
-    margin: 0;
-    background: var(--md-sys-color-background);
-    color: var(--md-sys-color-on-surface);
-    font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", system-ui, -apple-system, sans-serif;
-    font-size: 14px;
-    line-height: 1.45;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
     overflow-x: hidden;
-    padding-bottom: env(safe-area-inset-bottom, 0px);
-  }
-  body.modal-open { overflow: hidden; }
-
-  .num {
-    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-    font-variant-numeric: tabular-nums;
-  }
-  .icon {
-    width: 20px;
-    height: 20px;
-    flex: none;
-    fill: currentColor;
-  }
-  .icon-lg {
-    width: 24px;
-    height: 24px;
-    flex: none;
-    fill: currentColor;
   }
 
-  /* State Layer 共通 (MD3: hover 8%, focus/active 12%) */
-  .md-state {
-    position: relative;
-    overflow: hidden;
-    isolation: isolate;
-  }
-  .md-state::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: currentColor;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.14s ease;
-  }
-  .md-state:hover:not(:disabled)::after { opacity: 0.08; }
-  .md-state:focus-visible::after,
-  .md-state:active:not(:disabled)::after { opacity: 0.12; }
-
-  button, input, textarea {
-    font: inherit;
-    color: inherit;
-  }
-  button:focus-visible,
-  input:focus-visible,
-  textarea:focus-visible,
-  [tabindex]:focus-visible {
-    outline: 2px solid var(--md-sys-color-primary);
-    outline-offset: 2px;
-  }
-  button:disabled {
-    opacity: 0.38;
-    cursor: default;
-  }
-
-  /* Top App Bar (MD3 Small Top App Bar, 64px) */
-  .md-top-app-bar {
-    position: sticky;
-    top: 0;
-    z-index: 20;
+  .portal-bar {
     padding-top: env(safe-area-inset-top, 0px);
     background: var(--md-sys-color-surface-container-low);
     border-bottom: 1px solid var(--md-sys-color-outline-variant);
   }
-  .md-top-app-bar-inner {
-    max-width: 1240px;
+  .portal-bar-inner {
+    max-width: 720px;
     margin: 0 auto;
     min-height: 64px;
-    padding: 8px 12px 8px 16px;
+    padding: 8px 16px;
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 12px;
   }
-  .md-app-title {
+  .portal-title {
     margin: 0;
     font-size: 1.25rem;
     font-weight: 600;
     letter-spacing: 0.01em;
     line-height: 1.3;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .md-app-actions {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex: none;
-    position: relative;
   }
 
-  /* ステータスチップ (MD3 Assist / Status Chip) */
-  .md-status-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    min-height: 32px;
-    padding: 0 12px;
-    border-radius: var(--md-shape-sm);
-    border: 1px solid var(--md-sys-color-outline-variant);
-    background: var(--md-sys-color-surface-container);
-    color: var(--md-sys-color-on-surface-variant);
-    font-size: 0.8125rem;
-    font-weight: 500;
-    white-space: nowrap;
-  }
-  .md-status-chip .dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--md-sys-color-outline);
-    flex: none;
-  }
-  .md-status-chip.on {
-    background: var(--md-sys-color-primary-container);
-    border-color: transparent;
-    color: var(--md-sys-color-on-primary-container);
-  }
-  .md-status-chip.on .dot {
-    background: var(--md-sys-color-primary);
-  }
-  .md-status-chip.alert {
-    color: var(--md-sys-color-error);
-    border-color: var(--md-sys-color-error);
-  }
-
-  /* MD3 Icon Button (48x48dp) */
-  .md-icon-btn {
-    width: 48px;
-    height: 48px;
-    border: 0;
-    border-radius: var(--md-shape-full);
-    background: transparent;
-    color: var(--md-sys-color-on-surface);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    padding: 0;
-  }
-
-  /* MD3 Menu Popover */
-  .md-menu {
-    position: absolute;
-    top: calc(100% + 4px);
-    right: 0;
-    min-width: 216px;
-    padding: 8px 0;
-    border-radius: var(--md-shape-md);
-    background: var(--md-sys-color-surface-container-high);
-    border: 1px solid var(--md-sys-color-outline-variant);
-    z-index: 40;
-    display: none;
-  }
-  .md-menu.open { display: block; }
-  .md-menu-item {
+  .portal-main {
+    flex: 1;
     width: 100%;
-    min-height: 48px;
-    padding: 0 16px;
-    border: 0;
-    background: transparent;
-    color: var(--md-sys-color-on-surface);
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 24px 16px max(24px, env(safe-area-inset-bottom, 0px));
     display: flex;
-    align-items: center;
-    gap: 12px;
-    font-size: 0.9375rem;
-    font-weight: 500;
-    text-align: left;
-    text-decoration: none;
-    cursor: pointer;
-  }
-  .md-menu-item[hidden] { display: none; }
-  .md-menu-item .icon { color: var(--md-sys-color-on-surface-variant); }
-  .md-menu-divider {
-    height: 1px;
-    margin: 6px 0;
-    background: var(--md-sys-color-outline-variant);
+    flex-direction: column;
+    justify-content: center;
   }
 
-  /* メインコンテナ */
-  .md-main {
-    max-width: 1240px;
-    margin: 0 auto;
-    padding: 16px 16px 36px;
+  .portal-grid {
     display: grid;
-    grid-template-columns: 380px 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 16px;
-    align-items: start;
   }
-  @media (max-width: 920px) {
-    .md-main {
+  @media (max-width: 600px) {
+    .portal-main {
+      justify-content: flex-start;
+      padding-top: 20px;
+    }
+    .portal-grid {
       grid-template-columns: 1fr;
-      padding: 12px 12px 28px;
-      gap: 12px;
     }
   }
-  .md-col {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    min-width: 0;
-  }
 
-  /* MD3 Outlined Card */
-  .md-card {
-    background: var(--md-sys-color-surface-container-low);
-    border: 1px solid var(--md-sys-color-outline-variant);
+  .portal-card {
+    min-height: 88px;
+    padding: 20px;
     border-radius: var(--md-shape-lg);
-    min-width: 0;
-    overflow: hidden;
-  }
-  .md-card-body {
-    padding: 16px;
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-  }
-
-  /* MD3 Primary Tabs */
-  .md-tabs {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
     background: var(--md-sys-color-surface-container-low);
-    border-bottom: 1px solid var(--md-sys-color-outline-variant);
-  }
-  .md-tab {
-    position: relative;
-    min-height: 48px;
-    border: 0;
-    background: transparent;
-    color: var(--md-sys-color-on-surface-variant);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    font-size: 0.875rem;
-    font-weight: 600;
-    cursor: pointer;
-    padding: 0 12px;
-  }
-  .md-tab[aria-selected="true"] {
-    color: var(--md-sys-color-primary);
-  }
-  .md-tab[aria-selected="true"]::before {
-    content: "";
-    position: absolute;
-    left: 20%;
-    right: 20%;
-    bottom: 0;
-    height: 3px;
-    border-radius: 3px 3px 0 0;
-    background: var(--md-sys-color-primary);
-  }
-  .tab-panel[hidden] { display: none; }
-  .tab-panel {
-    position: relative;
-    padding: 16px;
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-  }
-  .panel-corner-btn {
-    position: absolute;
-    top: 8px;
-    right: 8px;
-    z-index: 2;
-    color: var(--md-sys-color-on-surface-variant);
-  }
-  .md-dialog-sm {
-    width: min(360px, 100%);
-  }
-  .md-dialog .md-field-label {
-    background: var(--md-sys-color-surface-container-high);
-  }
-
-  /* MD3 Buttons */
-  .md-btn {
-    min-height: 48px;
-    padding: 0 24px;
-    border-radius: var(--md-shape-full);
-    border: 1px solid transparent;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    font-size: 0.9375rem;
-    font-weight: 600;
-    cursor: pointer;
-    white-space: nowrap;
-  }
-  .md-btn-filled {
-    background: var(--md-sys-color-primary);
-    color: var(--md-sys-color-on-primary);
-  }
-  .md-btn-tonal {
-    background: var(--md-sys-color-secondary-container);
-    color: var(--md-sys-color-on-secondary-container);
-    border-color: var(--md-sys-color-outline-variant);
-  }
-  .md-btn-outlined {
-    background: transparent;
-    color: var(--md-sys-color-primary);
-    border-color: var(--md-sys-color-outline);
-  }
-  .md-btn-text {
-    background: transparent;
-    color: var(--md-sys-color-primary);
-    padding: 0 16px;
-  }
-  .md-btn-block { width: 100%; }
-
-  /* MD3 Segmented Button */
-  .md-seg {
-    display: flex;
-    border: 1px solid var(--md-sys-color-outline);
-    border-radius: var(--md-shape-full);
-    overflow: hidden;
-    background: transparent;
-  }
-  .md-seg button {
-    flex: 1;
-    min-height: 48px;
-    border: 0;
-    border-right: 1px solid var(--md-sys-color-outline);
-    background: transparent;
-    color: var(--md-sys-color-on-surface);
-    font-size: 0.875rem;
-    font-weight: 500;
-    padding: 0 10px;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-  }
-  .md-seg button:last-child { border-right: 0; }
-  .md-seg button[aria-pressed="true"] {
-    background: var(--md-sys-color-secondary-container);
-    color: var(--md-sys-color-on-secondary-container);
-    font-weight: 700;
-  }
-
-  /* MD3 Filter Chip */
-  .md-chip-group {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-  .md-chip {
-    min-height: 48px;
-    padding: 0 16px;
-    border-radius: var(--md-shape-sm);
-    border: 1px solid var(--md-sys-color-outline);
-    background: transparent;
-    color: var(--md-sys-color-on-surface-variant);
-    font-size: 0.875rem;
-    font-weight: 500;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    cursor: pointer;
-  }
-  .md-chip[aria-pressed="true"] {
-    background: var(--md-sys-color-secondary-container);
-    color: var(--md-sys-color-on-secondary-container);
-    border-color: transparent;
-    font-weight: 600;
-  }
-  .md-chip .chip-check {
-    display: none;
-    width: 18px;
-    height: 18px;
-    fill: currentColor;
-  }
-  .md-chip[aria-pressed="true"] .chip-check { display: block; }
-
-  /* ゲージ・ロータリー共通 */
-  .gauge-wrap, .knob-wrap {
-    position: relative;
-    width: min(268px, 74vw);
-    aspect-ratio: 1;
-    margin: 4px auto 0;
-    user-select: none;
-    -webkit-user-select: none;
-  }
-  .knob-wrap {
-    touch-action: none;
-    border-radius: 50%;
-    cursor: grab;
-  }
-  .knob-wrap.dragging {
-    cursor: grabbing;
-  }
-  .gauge-wrap svg, .knob-wrap svg {
-    display: block;
-    width: 100%;
-    height: 100%;
-  }
-  .dial-center {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    pointer-events: none;
-    text-align: center;
-  }
-  .dial-big {
-    font-size: 2.35rem;
-    font-weight: 700;
-    line-height: 1.05;
-  }
-  .dial-unit {
-    font-size: 0.8125rem;
-    color: var(--md-sys-color-on-surface-variant);
-    margin-top: 2px;
-  }
-  .dial-sub {
-    font-size: 0.75rem;
-    color: var(--md-sys-color-on-surface-variant);
-    margin-top: 6px;
-    padding: 2px 10px;
-    border-radius: var(--md-shape-full);
-    background: var(--md-sys-color-surface-container-high);
-  }
-
-  /* GPS ステータスミニグリッド */
-  .gps-meta-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
-  }
-  .meta-tile {
-    background: var(--md-sys-color-surface-container);
     border: 1px solid var(--md-sys-color-outline-variant);
-    border-radius: var(--md-shape-md);
-    padding: 10px 10px;
-    min-width: 0;
-  }
-  .meta-k {
-    font-size: 0.72rem;
-    color: var(--md-sys-color-on-surface-variant);
-  }
-  .meta-v {
-    font-size: 0.875rem;
-    font-weight: 600;
-    margin-top: 2px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .meta-v.err { color: var(--md-sys-color-error); }
-
-  /* MD3 Outlined Text Field + 適用行 */
-  .speed-jump-row {
+    color: var(--md-sys-color-on-surface);
+    text-decoration: none;
     display: flex;
-    align-items: stretch;
-    gap: 10px;
+    align-items: center;
+    gap: 16px;
+    -webkit-tap-highlight-color: transparent;
   }
-  .md-field {
-    position: relative;
+  .portal-card-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: var(--md-shape-md);
+    background: var(--md-sys-color-primary-container);
+    color: var(--md-sys-color-on-primary-container);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+  }
+  .portal-card-label {
     flex: 1;
     min-width: 0;
-  }
-  .md-field-label {
-    position: absolute;
-    left: 12px;
-    top: -8px;
-    padding: 0 4px;
-    font-size: 0.75rem;
-    font-weight: 500;
-    color: var(--md-sys-color-on-surface-variant);
-    background: var(--md-sys-color-surface-container-low);
-    pointer-events: none;
-  }
-  .md-field-input {
-    width: 100%;
-    min-height: 48px;
-    padding: 10px 52px 10px 14px;
-    border-radius: var(--md-shape-xs);
-    border: 1px solid var(--md-sys-color-outline);
-    background: transparent;
-    color: var(--md-sys-color-on-surface);
     font-size: 1rem;
     font-weight: 600;
+    line-height: 1.4;
   }
-  .md-field-input:focus {
-    outline: none;
-    border-color: var(--md-sys-color-primary);
-    border-width: 2px;
-    padding: 9px 51px 9px 13px;
-  }
-  .md-field-suffix {
-    position: absolute;
-    right: 12px;
-    top: 50%;
-    transform: translateY(-50%);
-    font-size: 0.8125rem;
+  .portal-card-arrow {
     color: var(--md-sys-color-on-surface-variant);
-    pointer-events: none;
-  }
-
-  /* MD3 Slider */
-  .md-slider-row {
-    display: grid;
-    grid-template-columns: 104px 1fr 72px;
-    align-items: center;
-    gap: 10px;
-    min-height: 48px;
-  }
-  .md-slider-row label {
-    font-size: 0.875rem;
-    color: var(--md-sys-color-on-surface);
-  }
-  .md-slider-row output {
-    font-size: 0.8125rem;
-    text-align: right;
-    color: var(--md-sys-color-on-surface-variant);
-  }
-  .md-slider-compact {
-    grid-template-columns: 56px 1fr 56px;
-  }
-  input[type="range"] {
-    width: 100%;
-    height: 48px;
-    margin: 0;
-    accent-color: var(--md-sys-color-primary);
-    cursor: pointer;
-  }
-
-  /* テレメトリヘッダー */
-  .tel-top {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-  }
-  .tel-speed-group {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 8px 10px;
-  }
-  .tel-speed-big {
-    font-size: 3rem;
-    font-weight: 700;
-    line-height: 1;
-  }
-  .tel-speed-unit {
-    font-size: 0.875rem;
-    color: var(--md-sys-color-on-surface-variant);
-  }
-  .tel-level {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 0.75rem;
-    color: var(--md-sys-color-on-surface-variant);
-  }
-  .tel-level-bar {
-    width: 88px;
-    height: 8px;
-    border-radius: var(--md-shape-full);
-    background: var(--md-sys-color-surface-container-highest);
-    overflow: hidden;
-  }
-  .tel-level-fill {
-    height: 100%;
-    width: 0%;
-    background: var(--brand-accent);
-  }
-  .tel-grid {
-    display: grid;
-    grid-template-columns: repeat(7, 1fr);
-    gap: 8px;
-  }
-  @media (max-width: 1120px) {
-    .tel-grid { grid-template-columns: repeat(4, 1fr); }
-  }
-  @media (max-width: 560px) {
-    .tel-grid { grid-template-columns: repeat(2, 1fr); }
-  }
-
-  /* MD3 Accordion */
-  .md-accordion-trigger {
-    width: 100%;
-    min-height: 56px;
-    padding: 0 16px;
-    border: 0;
-    background: transparent;
-    color: var(--md-sys-color-on-surface);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    cursor: pointer;
-    text-align: left;
-  }
-  .md-accordion-title {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    font-size: 0.9375rem;
-    font-weight: 600;
-  }
-  .md-accordion-title .icon {
-    color: var(--md-sys-color-on-surface-variant);
-  }
-  .md-accordion-chevron {
-    transition: transform 0.2s ease;
-    color: var(--md-sys-color-on-surface-variant);
-  }
-  .md-accordion-trigger[aria-expanded="true"] .md-accordion-chevron {
-    transform: rotate(180deg);
-  }
-  .md-accordion-panel {
-    border-top: 1px solid var(--md-sys-color-outline-variant);
-    padding: 14px 16px 16px;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-  .md-accordion-panel[hidden] { display: none; }
-
-  .canvas-toolbar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-  }
-  .canvas-box {
-    background: var(--canvas-bg);
-    border: 1px solid var(--md-sys-color-outline-variant);
-    border-radius: var(--md-shape-md);
-    overflow: hidden;
-    position: relative;
-  }
-  .canvas-box canvas {
-    display: block;
-    width: 100%;
-  }
-  #specCanvas { height: 210px; }
-  #scopeCanvas { height: 132px; }
-  .spec-axis {
-    position: absolute;
-    left: 8px;
-    top: 0;
-    bottom: 0;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    padding: 6px 0;
-    font-size: 11px;
-    color: #d8ccf8;
-    pointer-events: none;
-  }
-  .spec-legend {
-    position: absolute;
-    right: 8px;
-    top: 6px;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    font-size: 11px;
-    color: #e2daf8;
-    pointer-events: none;
-  }
-  .wave-legend {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-    font-size: 0.75rem;
-  }
-
-  /* MD3 Dialog (モーダル) */
-  .md-dialog-backdrop {
-    position: fixed;
-    inset: 0;
-    z-index: 60;
-    background: var(--md-sys-color-scrim);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 16px;
-  }
-  .md-dialog-backdrop[hidden] { display: none; }
-  .md-dialog {
-    width: min(640px, 100%);
-    max-height: min(88vh, 840px);
-    background: var(--md-sys-color-surface-container-high);
-    border: 1px solid var(--md-sys-color-outline-variant);
-    border-radius: var(--md-shape-xl);
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-  }
-  .md-dialog-header {
-    min-height: 64px;
-    padding: 12px 12px 12px 24px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    border-bottom: 1px solid var(--md-sys-color-outline-variant);
     flex: none;
-  }
-  .md-dialog-title {
-    margin: 0;
-    font-size: 1.125rem;
-    font-weight: 600;
-  }
-  .md-dialog-content {
-    padding: 16px 24px 20px;
-    overflow-y: auto;
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-  }
-  .md-dialog-actions {
-    padding: 12px 24px 16px;
-    border-top: 1px solid var(--md-sys-color-outline-variant);
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    gap: 8px;
-    flex: none;
-  }
-  .md-section-label {
-    font-size: 0.75rem;
-    font-weight: 600;
-    color: var(--md-sys-color-on-surface-variant);
-    margin: 0 0 8px;
-  }
-  .md-seg-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
-  }
-  @media (max-width: 560px) {
-    .md-seg-grid { grid-template-columns: 1fr; }
-    .md-dialog-content { padding: 14px 16px 18px; }
-    .md-dialog-header { padding: 10px 8px 10px 16px; }
-    .md-dialog-actions { padding: 10px 16px 14px; }
-  }
-  .md-textarea {
-    width: 100%;
-    min-height: 300px;
-    padding: 12px 14px;
-    border-radius: var(--md-shape-md);
-    border: 1px solid var(--md-sys-color-outline);
-    background: var(--md-sys-color-surface-container-low);
-    color: var(--md-sys-color-on-surface);
-    font-size: 0.8125rem;
-    line-height: 1.5;
-    resize: vertical;
-  }
-  .md-msg {
-    margin: 0;
-    min-height: 1.3em;
-    font-size: 0.8125rem;
-    color: var(--md-sys-color-on-surface-variant);
-  }
-  .md-msg.err {
-    color: var(--md-sys-color-error);
-    font-weight: 600;
   }
 </style>
 </head>
 <body>
+  <header class="portal-bar">
+    <div class="portal-bar-inner">
+      <h1 class="portal-title">E231系1000番台 音再現</h1>
+    </div>
+  </header>
 
-<!-- MD3 Top App Bar -->
-<header class="md-top-app-bar">
-  <div class="md-top-app-bar-inner">
-    <h1 class="md-app-title" id="vehicleTitle">E231系1000番台</h1>
-    <div class="md-app-actions">
-      <span class="md-status-chip" id="audioChip">
-        <span class="dot"></span>
-        <span id="audioState">停止</span>
-      </span>
-      <button type="button" class="md-icon-btn md-state" id="menuBtn"
-              aria-label="メニュー" aria-haspopup="menu" aria-expanded="false" aria-controls="appMenu">
-        <svg class="icon-lg" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/>
-        </svg>
-      </button>
-
-      <!-- 3点リーダーメニュー (MD3 Menu) -->
-      <div class="md-menu" id="appMenu" role="menu" aria-labelledby="menuBtn">
-        <button type="button" class="md-menu-item md-state" id="menuAudioToggle" role="menuitem">
-          <svg class="icon" id="menuAudioIcon" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
-          </svg>
-          <span id="menuAudioLabel">音声開始</span>
-        </button>
-        <a class="md-menu-item md-state" id="menuOpenRide" href="./ride/" role="menuitem">
-          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+  <main class="portal-main">
+    <nav class="portal-grid" aria-label="ページ一覧">
+      <a class="portal-card md-state" href="./ride/">
+        <span class="portal-card-icon" aria-hidden="true">
+          <svg class="icon-lg" viewBox="0 0 24 24">
             <path d="M12 2c-4 0-8 .5-8 4v9.5C4 17.43 5.57 19 7.5 19L6 20.5v.5h2.23l2-2H14l2 2h2v-.5L16.5 19c1.93 0 3.5-1.57 3.5-3.5V6c0-3.5-3.58-4-8-4zM7.5 17c-.83 0-1.5-.67-1.5-1.5S6.67 14 7.5 14s1.5.67 1.5 1.5S8.33 17 7.5 17zm3.5-6H6V6h5v5zm2 0V6h5v5h-5zm3.5 6c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/>
           </svg>
-          <span>乗車シミュレーション</span>
-        </a>
-        <div class="md-menu-divider" role="separator"></div>
-        <button type="button" class="md-menu-item md-state" id="menuOpenSettings" role="menuitem">
-          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z"/>
-          </svg>
-          <span>設定</span>
-        </button>
-        <button type="button" class="md-menu-item md-state" id="menuOpenJson" role="menuitem">
-          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M4 7.25V10c0 .55-.45 1-1 1H2v2h1c.55 0 1 .45 1 1v2.75c0 1.24 1.01 2.25 2.25 2.25H8v-2H6.25c-.14 0-.25-.11-.25-.25V14c0-1.1-.9-2-2-2 1.1 0 2-.9 2-2V7.25C6 7.11 6.11 7 6.25 7H8V5H6.25C5.01 5 4 6.01 4 7.25zM21 11c-.55 0-1-.45-1-1V7.25C20 6.01 18.99 5 17.75 5H16v2h1.75c.14 0 .25.11.25.25V10c0 1.1.9 2 2 2-1.1 0-2 .9-2 2v2.75c0 .14-.11.25-.25.25H16v2h1.75c1.24 0 2.25-1.01 2.25-2.25V14c0-.55.45-1 1-1h1v-2h-1z"/>
-          </svg>
-          <span>JSON</span>
-        </button>
-        <button type="button" class="md-menu-item md-state" id="menuInstallApp" role="menuitem" hidden>
-          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/>
-          </svg>
-          <span>アプリをインストール</span>
-        </button>
-      </div>
-    </div>
-  </div>
-</header>
-
-<main class="md-main">
-
-  <!-- 左ペイン: モード切替タブ (現在の速度 / ノッチ) -->
-  <section class="md-card" aria-label="運転操作">
-    <div class="md-tabs" role="tablist" aria-label="動作モード">
-      <button type="button" class="md-tab md-state" id="tabGps" role="tab"
-              aria-selected="true" aria-controls="panelGps">
-        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M20.38 8.57l-1.23 1.85a8 8 0 0 1-.22 7.58H5.07A8 8 0 0 1 15.58 6.85l1.85-1.23A10 10 0 0 0 3.35 19a2 2 0 0 0 1.72 1h13.85a2 2 0 0 0 1.74-1 10 10 0 0 0-.27-10.44zm-9.79 6.84a2 2 0 0 0 2.83 0l5.66-8.49-8.49 5.66a2 2 0 0 0 0 2.83z"/>
-        </svg>
-        <span>現在の速度</span>
-      </button>
-      <button type="button" class="md-tab md-state" id="tabNotch" role="tab"
-              aria-selected="false" aria-controls="panelNotch">
-        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M19.5 9.5c-1.03 0-1.9.62-2.29 1.5h-2.92c-.39-.88-1.26-1.5-2.29-1.5s-1.9.62-2.29 1.5H6.79c-.39-.88-1.26-1.5-2.29-1.5C3.12 9.5 2 10.62 2 12s1.12 2.5 2.5 2.5c1.03 0 1.9-.62 2.29-1.5h2.92c.39.88 1.26 1.5 2.29 1.5s1.9-.62 2.29-1.5h2.92c.39.88 1.26 1.5 2.29 1.5 1.38 0 2.5-1.12 2.5-2.5s-1.12-2.5-2.5-2.5z"/>
-        </svg>
-        <span>ノッチ</span>
-      </button>
-    </div>
-
-    <!-- タブ1: 現在の速度 (GPSスピードメーター連動・デフォルト) -->
-    <div id="panelGps" class="tab-panel" role="tabpanel" aria-labelledby="tabGps">
-      <button type="button" class="md-icon-btn md-state panel-corner-btn" id="gpsScaleBtn"
-              aria-label="速度倍率設定" title="速度倍率">
-        <svg class="icon-lg" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M19.14 12.94c.04-.31.06-.63.06-.94 0-.31-.02-.63-.06-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96a7.03 7.03 0 0 0-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.49.49 0 0 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/>
-        </svg>
-      </button>
-      <div class="gauge-wrap" aria-label="スピードメーター">
-        <svg viewBox="0 0 280 280" aria-hidden="true">
-          <g id="gpsTicks"></g>
-          <path id="gpsArcTrack" fill="none" stroke-width="8" stroke-linecap="round"></path>
-          <path id="gpsArcValue" fill="none" stroke-width="8" stroke-linecap="round"></path>
-          <circle cx="140" cy="140" r="84" id="gpsFace" stroke-width="1"></circle>
-          <g id="gpsTargetMark" visibility="hidden">
-            <circle cx="140" cy="42" r="5.5" id="gpsTargetDot"></circle>
-          </g>
-          <g id="gpsNeedle">
-            <line x1="140" y1="68" x2="140" y2="50" stroke-width="5" stroke-linecap="round" id="gpsNeedleLine"></line>
-            <circle cx="140" cy="56" r="4.5" id="gpsNeedleTip"></circle>
-          </g>
-        </svg>
-        <div class="dial-center">
-          <div class="dial-big num" id="gpsGaugeSpeed">0.0</div>
-          <div class="dial-unit">km/h</div>
-          <div class="dial-sub num" id="gpsTargetReadout">GPS -- km/h</div>
-        </div>
-      </div>
-
-      <button type="button" class="md-btn md-btn-filled md-btn-block md-state" id="gpsToggleBtn">
-        <svg class="icon" id="gpsToggleIcon" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M12 8c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4zm8.94 3A8.994 8.994 0 0 0 13 3.06V1h-2v2.06A8.994 8.994 0 0 0 3.06 11H1v2h2.06A8.994 8.994 0 0 0 11 20.94V23h2v-2.06A8.994 8.994 0 0 0 20.94 13H23v-2h-2.06zM12 19c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7z"/>
-        </svg>
-        <span id="gpsToggleLabel">計測開始</span>
-      </button>
-
-      <div class="gps-meta-grid">
-        <div class="meta-tile">
-          <div class="meta-k">GPS</div>
-          <div class="meta-v" id="gpsStatusVal">待機</div>
-        </div>
-        <div class="meta-tile">
-          <div class="meta-k">精度</div>
-          <div class="meta-v num" id="gpsAccVal">--</div>
-        </div>
-        <div class="meta-tile">
-          <div class="meta-k">画面維持</div>
-          <div class="meta-v" id="gpsWakeVal">OFF</div>
-        </div>
-      </div>
-    </div>
-
-    <!-- タブ2: ノッチ (14段マスコン + 瞬間速度直接指定) -->
-    <div id="panelNotch" class="tab-panel" role="tabpanel" aria-labelledby="tabNotch" hidden>
-      <div class="knob-wrap" id="knob" tabindex="0" role="slider"
-           aria-label="マスコンロータリー" aria-valuemin="0" aria-valuemax="13" aria-valuenow="8">
-        <svg viewBox="0 0 280 280" aria-hidden="true">
-          <g id="ticks"></g>
-          <path id="arcTrack" fill="none" stroke-width="7" stroke-linecap="round"></path>
-          <path id="arcValue" fill="none" stroke-width="7" stroke-linecap="round"></path>
-          <circle cx="140" cy="140" r="88" id="knobFace" stroke-width="1"></circle>
-          <g id="pointer">
-            <line x1="140" y1="98" x2="140" y2="58" stroke-width="6" stroke-linecap="round" id="pointerLine"></line>
-            <circle cx="140" cy="66" r="7" id="pointerDot"></circle>
-          </g>
-        </svg>
-        <div class="dial-center">
-          <div class="dial-big num" id="knobBig">N</div>
-          <div class="dial-unit" id="knobUnit">切</div>
-        </div>
-      </div>
-
-      <div class="md-slider-row md-slider-compact">
-        <label for="targetSlider">ノッチ</label>
-        <input type="range" id="targetSlider" min="0" max="13" step="1" value="8">
-        <output class="num" id="targetOut">N</output>
-      </div>
-
-      <!-- 速度直接指定テキストボックス (瞬間ジャンプ) -->
-      <div class="speed-jump-row">
-        <div class="md-field">
-          <label class="md-field-label" for="directSpeedInput">速度指定</label>
-          <input type="number" class="md-field-input num" id="directSpeedInput"
-                 min="0" max="120" step="1" value="0" inputmode="decimal">
-          <span class="md-field-suffix">km/h</span>
-        </div>
-        <button type="button" class="md-btn md-btn-tonal md-state" id="directSpeedApply">適用</button>
-      </div>
-
-      <div class="md-seg" role="group" aria-label="時間倍率">
-        <button type="button" class="md-state" data-scale="1" aria-pressed="true">×1</button>
-        <button type="button" class="md-state" data-scale="2" aria-pressed="false">×2</button>
-        <button type="button" class="md-state" data-scale="4" aria-pressed="false">×4</button>
-      </div>
-    </div>
-  </section>
-
-  <!-- 右ペイン: テレメトリ + 折りたたみアコーディオン(スペクトログラム・波形) -->
-  <div class="md-col">
-
-    <!-- 物理テレメトリ -->
-    <section class="md-card" aria-label="テレメトリ">
-      <div class="md-card-body">
-        <div class="tel-top">
-          <div class="tel-speed-group">
-            <span class="tel-speed-big num" id="speedBig">0.0</span>
-            <span class="tel-speed-unit">km/h</span>
-            <span class="md-status-chip" id="statePill">停止</span>
-            <span class="md-status-chip" id="regimePill">停止</span>
-            <span class="md-status-chip" id="modePill">停止</span>
-          </div>
-          <div class="tel-level num">
-            <div class="tel-level-bar">
-              <div id="levelFill" class="tel-level-fill"></div>
-            </div>
-            <span id="levelVal">-∞ dBFS</span>
-          </div>
-        </div>
-
-        <div class="tel-grid">
-          <div class="meta-tile">
-            <div class="meta-k">加速度 km/h/s</div>
-            <div class="meta-v num" id="roAcc">+0.00</div>
-          </div>
-          <div class="meta-tile">
-            <div class="meta-k">基本波 f1</div>
-            <div class="meta-v num" id="roF1">0.0 Hz</div>
-          </div>
-          <div class="meta-tile">
-            <div class="meta-k">キャリア fc</div>
-            <div class="meta-v num" id="roFc">1050 Hz</div>
-          </div>
-          <div class="meta-tile">
-            <div class="meta-k">変調率 M</div>
-            <div class="meta-v num" id="roMod">0.05</div>
-          </div>
-          <div class="meta-tile">
-            <div class="meta-k">回転 fr</div>
-            <div class="meta-v num" id="roFr">0.0 Hz</div>
-          </div>
-          <div class="meta-tile">
-            <div class="meta-k">歯車 fg</div>
-            <div class="meta-v num" id="roFg">0 Hz</div>
-          </div>
-          <div class="meta-tile">
-            <div class="meta-k">トルク</div>
-            <div class="meta-v num" id="roTq">0.00</div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- アコーディオン1: スペクトログラム (初期折りたたみ) -->
-    <section class="md-card" aria-label="スペクトログラム">
-      <button type="button" class="md-accordion-trigger md-state" id="accSpecBtn"
-              aria-expanded="false" aria-controls="accSpecPanel">
-        <span class="md-accordion-title">
-          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M3 17h2v-7H3v7zm4 0h2V7H7v10zm4 0h2v-4h-2v4zm4 0h2V4h-2v13zm4 0h2v-9h-2v9z"/>
-          </svg>
-          <span>スペクトログラム</span>
         </span>
-        <svg class="icon-lg md-accordion-chevron" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M16.59 8.59L12 13.17 7.41 8.59 6 10l6 6 6-6z"/>
+        <span class="portal-card-label">乗車シミュレーション</span>
+        <svg class="icon portal-card-arrow" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z"/>
         </svg>
-      </button>
-      <div class="md-accordion-panel" id="accSpecPanel" hidden>
-        <div class="canvas-toolbar">
-          <button type="button" class="md-chip md-state" id="toggleMarkers" aria-pressed="true">
-            <svg class="chip-check" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
-            </svg>
-            <span>理論線</span>
-          </button>
-        </div>
-        <div class="canvas-box">
-          <canvas id="specCanvas" width="840" height="220"></canvas>
-          <div class="spec-axis num" aria-hidden="true">
-            <span>8k</span><span>4k</span><span>2k</span><span>1k</span><span>500</span><span>200</span><span>50</span>
-          </div>
-          <div id="specLegend" class="spec-legend num"></div>
-        </div>
-      </div>
-    </section>
+      </a>
 
-    <!-- アコーディオン2: リアルタイム物理波形 (初期折りたたみ) -->
-    <section class="md-card" aria-label="物理波形">
-      <button type="button" class="md-accordion-trigger md-state" id="accScopeBtn"
-              aria-expanded="false" aria-controls="accScopePanel">
-        <span class="md-accordion-title">
-          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+      <a class="portal-card md-state" href="./motor/">
+        <span class="portal-card-icon" aria-hidden="true">
+          <svg class="icon-lg" viewBox="0 0 24 24">
             <path d="M3.5 18.49l6-6.01 4 4L22 6.92l-1.41-1.41-7.09 7.97-4-4L2 16.99z"/>
           </svg>
-          <span>物理波形</span>
         </span>
-        <svg class="icon-lg md-accordion-chevron" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M16.59 8.59L12 13.17 7.41 8.59 6 10l6 6 6-6z"/>
+        <span class="portal-card-label">モーター音</span>
+        <svg class="icon portal-card-arrow" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z"/>
         </svg>
-      </button>
-      <div class="md-accordion-panel" id="accScopePanel" hidden>
-        <div class="wave-legend num">
-          <span style="color:var(--wave-v)">vα</span>
-          <span style="color:var(--wave-b)">Bα</span>
-          <span style="color:var(--wave-f)">F0</span>
-        </div>
-        <div class="canvas-box">
-          <canvas id="scopeCanvas" width="840" height="140"></canvas>
-        </div>
-      </div>
-    </section>
-
-  </div>
-</main>
-
-<!-- 設定モーダル: 物理レイヤー制御 (MD3 Dialog) -->
-<div class="md-dialog-backdrop" id="settingsModal" hidden role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
-  <div class="md-dialog">
-    <div class="md-dialog-header">
-      <h2 class="md-dialog-title" id="settingsModalTitle">物理レイヤー制御</h2>
-      <button type="button" class="md-icon-btn md-state" data-close-modal="settingsModal" aria-label="閉じる">
-        <svg class="icon-lg" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
-        </svg>
-      </button>
-    </div>
-    <div class="md-dialog-content">
-      <div>
-        <p class="md-section-label">レイヤー出力</p>
-        <div class="md-chip-group">
-          <button type="button" class="md-chip md-state" id="soloR0" aria-pressed="true">
-            <svg class="chip-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
-            <span>呼吸 r=0</span>
-          </button>
-          <button type="button" class="md-chip md-state" id="soloR4" aria-pressed="true">
-            <svg class="chip-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
-            <span>楕円 r=4</span>
-          </button>
-          <button type="button" class="md-chip md-state" id="soloSlot" aria-pressed="true">
-            <svg class="chip-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
-            <span>スロット</span>
-          </button>
-          <button type="button" class="md-chip md-state" id="soloGear" aria-pressed="true">
-            <svg class="chip-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
-            <span>歯車</span>
-          </button>
-          <button type="button" class="md-chip md-state" id="soloFan" aria-pressed="true">
-            <svg class="chip-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
-            <span>ファン</span>
-          </button>
-          <button type="button" class="md-chip md-state" id="soloSiv" aria-pressed="true">
-            <svg class="chip-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
-            <span>SIV</span>
-          </button>
-        </div>
-      </div>
-
-      <div class="md-seg-grid">
-        <div>
-          <p class="md-section-label">PWM変調</p>
-          <div class="md-seg" role="group" aria-label="PWM変調方式">
-            <button type="button" class="md-state" data-mod="svpwm" aria-pressed="true">SVPWM</button>
-            <button type="button" class="md-state" data-mod="spwm" aria-pressed="false">純SPWM</button>
-          </div>
-        </div>
-        <div>
-          <p class="md-section-label">聴取位置</p>
-          <div class="md-seg" role="group" aria-label="聴取位置">
-            <button type="button" class="md-state" data-listen="raw" aria-pressed="true">生加振力</button>
-            <button type="button" class="md-state" data-listen="underfloor" aria-pressed="false">床下近接</button>
-            <button type="button" class="md-state" data-listen="cabin" aria-pressed="false">車内</button>
-          </div>
-        </div>
-      </div>
-
-      <div>
-        <p class="md-section-label">パラメータ</p>
-        <div class="md-slider-row">
-          <label for="slVol">音量</label>
-          <input type="range" id="slVol" min="0" max="1.2" step="0.02" value="0.72">
-          <output class="num" id="outVol">0.72</output>
-        </div>
-        <div class="md-slider-row">
-          <label for="slFc">基準 fc</label>
-          <input type="range" id="slFc" min="500" max="1800" step="10" value="1050">
-          <output class="num" id="outFc">1050 Hz</output>
-        </div>
-        <div class="md-slider-row">
-          <label for="slBottom">墜落底 fc</label>
-          <input type="range" id="slBottom" min="550" max="1050" step="5" value="730">
-          <output class="num" id="outBottom">730 Hz</output>
-        </div>
-        <div class="md-slider-row">
-          <label for="slR0">呼吸 r=0</label>
-          <input type="range" id="slR0" min="0" max="2.5" step="0.02" value="1.70">
-          <output class="num" id="outR0">1.70</output>
-        </div>
-        <div class="md-slider-row">
-          <label for="slR4">楕円 r=4</label>
-          <input type="range" id="slR4" min="0" max="2.0" step="0.02" value="1.22">
-          <output class="num" id="outR4">1.22</output>
-        </div>
-        <div class="md-slider-row">
-          <label for="slSat">磁気飽和 κ</label>
-          <input type="range" id="slSat" min="0.05" max="2.5" step="0.05" value="1.05">
-          <output class="num" id="outSat">1.05</output>
-        </div>
-        <div class="md-slider-row">
-          <label for="slSlot">スロット深度</label>
-          <input type="range" id="slSlot" min="0" max="0.10" step="0.002" value="0.042">
-          <output class="num" id="outSlot">0.042</output>
-        </div>
-        <div class="md-slider-row">
-          <label for="slGear">歯車ゲイン</label>
-          <input type="range" id="slGear" min="0" max="1.2" step="0.02" value="0.52">
-          <output class="num" id="outGear">0.52</output>
-        </div>
-        <div class="md-slider-row">
-          <label for="slFan">ファンゲイン</label>
-          <input type="range" id="slFan" min="0" max="1.5" step="0.02" value="0.78">
-          <output class="num" id="outFan">0.78</output>
-        </div>
-        <div class="md-slider-row">
-          <label for="slSiv">SIVゲイン</label>
-          <input type="range" id="slSiv" min="0" max="0.80" step="0.01" value="0.05">
-          <output class="num" id="outSiv">0.05</output>
-        </div>
-        <div class="md-slider-row">
-          <label for="slRand">キャリア揺らぎ</label>
-          <input type="range" id="slRand" min="0" max="300" step="5" value="5">
-          <output class="num" id="outRand">5 Hz</output>
-        </div>
-      </div>
-    </div>
-    <div class="md-dialog-actions">
-      <button type="button" class="md-btn md-btn-text md-state" data-close-modal="settingsModal">閉じる</button>
-    </div>
-  </div>
-</div>
-
-<!-- 速度倍率モーダル (MD3 Dialog) -->
-<div class="md-dialog-backdrop" id="speedScaleModal" hidden role="dialog" aria-modal="true" aria-labelledby="speedScaleModalTitle">
-  <div class="md-dialog md-dialog-sm">
-    <div class="md-dialog-header">
-      <h2 class="md-dialog-title" id="speedScaleModalTitle">速度倍率</h2>
-      <button type="button" class="md-icon-btn md-state" data-close-modal="speedScaleModal" aria-label="閉じる">
-        <svg class="icon-lg" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
-        </svg>
-      </button>
-    </div>
-    <div class="md-dialog-content">
-      <div class="md-field">
-        <label class="md-field-label" for="speedScaleInput">速度倍率</label>
-        <input type="number" class="md-field-input num" id="speedScaleInput"
-               min="0.1" max="100" step="any" value="1" inputmode="decimal">
-        <span class="md-field-suffix">倍</span>
-      </div>
-    </div>
-    <div class="md-dialog-actions">
-      <button type="button" class="md-btn md-btn-text md-state" data-close-modal="speedScaleModal">閉じる</button>
-      <button type="button" class="md-btn md-btn-filled md-state" id="speedScaleApply">適用</button>
-    </div>
-  </div>
-</div>
-
-<!-- JSONモーダル: プロファイルJSON (MD3 Dialog) -->
-<div class="md-dialog-backdrop" id="jsonModal" hidden role="dialog" aria-modal="true" aria-labelledby="jsonModalTitle">
-  <div class="md-dialog">
-    <div class="md-dialog-header">
-      <h2 class="md-dialog-title" id="jsonModalTitle">プロファイル JSON</h2>
-      <button type="button" class="md-icon-btn md-state" data-close-modal="jsonModal" aria-label="閉じる">
-        <svg class="icon-lg" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
-        </svg>
-      </button>
-    </div>
-    <div class="md-dialog-content">
-      <textarea id="jsonArea" class="md-textarea num" spellcheck="false" aria-label="プロファイルJSON"></textarea>
-      <p class="md-msg" id="jsonMsg" role="alert"></p>
-    </div>
-    <div class="md-dialog-actions">
-      <button type="button" class="md-btn md-btn-text md-state" id="jsonReset">初期値に戻す</button>
-      <button type="button" class="md-btn md-btn-filled md-state" id="jsonApply">適用</button>
-    </div>
-  </div>
-</div>
-
-<script src="src/dsp/physics-kernel.js?v=4"></script>
-<script src="src/profiles.js?v=4"></script>
-<script src="src/ui/gps-speedometer.js?v=4"></script>
-<script src="src/ui/workbench.js?v=5"></script>
-<script>
-  if ("serviceWorker" in navigator) {
-    window.addEventListener("load", function () {
-      navigator.serviceWorker.register("./sw.js").catch(function () {});
-    });
-  }
-</script>
+      </a>
+    </nav>
+  </main>
 </body>
 </html>

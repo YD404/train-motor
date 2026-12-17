@@ -619,6 +619,65 @@ function runsText(runs) { return (runs || []).map(r => r.text).join(""); }
   const mask = LedFonts.binarizeMincho16(rgba, w, h);
   assertEq(mask[2 * w + 2], 1, "binarizeMincho16 細い横画保持");
   assertEq(mask[1 * w + 2], 0, "binarizeMincho16 低アルファ除去");
+
+  // 縦画の1ドットズレ防止（上下の強い核に引かれ、中間タイ行でも同じ列に揃う）
+  {
+    const vw = 5, vh = 6;
+    const vRgba = new Uint8Array(vw * vh * 4);
+    const setA = (x, y, a) => { vRgba[(y * vw + x) * 4 + 3] = a; };
+    for (let y = 0; y < vh; y++) {
+      if (y === 2 || y === 3) {
+        setA(1, y, 128);
+        setA(2, y, 128);
+      } else {
+        setA(1, y, 220);
+        setA(2, y, 60);
+      }
+    }
+    const dotMask = LedFonts.binarizeDot16(vRgba, vw, vh);
+    const minchoMask = LedFonts.binarizeMincho16(vRgba, vw, vh);
+    for (let y = 0; y < vh; y++) {
+      assertEq(dotMask[y * vw + 1], 1, `binarizeDot16 縦画列揃い y=${y}`);
+      assertEq(dotMask[y * vw + 2], 0, `binarizeDot16 縦画2ドット化防止 y=${y}`);
+      assertEq(minchoMask[y * vw + 1], 1, `binarizeMincho16 縦画列揃い y=${y}`);
+      assertEq(minchoMask[y * vw + 2], 0, `binarizeMincho16 縦画2ドット化防止 y=${y}`);
+    }
+  }
+
+  // 2ピクセル同値プラトーで1ドットのみ点灯することを確認
+  {
+    const pw = 5, ph = 5;
+    const pRgba = new Uint8Array(pw * ph * 4);
+    for (let y = 1; y <= 3; y++) {
+      pRgba[(y * pw + 1) * 4 + 3] = 130;
+      pRgba[(y * pw + 2) * 4 + 3] = 130;
+    }
+    const pMask = LedFonts.binarizeDot16(pRgba, pw, ph);
+    assertEq(pMask[2 * pw + 1] + pMask[2 * pw + 2], 1, "binarizeDot16 同値プラトー単線化");
+  }
+
+  // 横圧縮時の左右隙間バランス保持と孤立縦画保持の確認（「川」相当の3本線）
+  {
+    const kw = 13;
+    const kBuf = new Uint8Array(kw * 16);
+    for (let y = 0; y < 15; y++) {
+      kBuf[y * kw + 1] = 1;
+      kBuf[y * kw + 6] = 1;
+      kBuf[y * kw + 11] = 1;
+    }
+    const shrunk = LedFonts.shrinkHorizontalPreservingStrokes(kBuf, kw, 9);
+    assertEq(shrunk.width, 9, "shrinkHorizontalPreservingStrokes 指定幅縮小");
+    const row5 = [];
+    for (let x = 0; x < shrunk.width; x++) {
+      if (shrunk.data[5 * shrunk.width + x]) row5.push(x);
+    }
+    assertEq(row5.length, 3, "shrinkHorizontalPreservingStrokes 3本縦線保持");
+    if (row5.length === 3) {
+      const gap1 = row5[1] - row5[0] - 1;
+      const gap2 = row5[2] - row5[1] - 1;
+      assert(Math.abs(gap1 - gap2) <= 1, `shrinkHorizontalPreservingStrokes 隙間均等 (${gap1} vs ${gap2})`);
+    }
+  }
 }
 
 console.log("=== E231系1000番台 車内LED 自動検証 ===");

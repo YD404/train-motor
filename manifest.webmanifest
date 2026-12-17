@@ -43,6 +43,19 @@
           "type": "image/png"
         }
       ]
+    },
+    {
+      "name": "モーター音",
+      "short_name": "モーター",
+      "description": "E231系1000番台のモーター音物理シミュレーション",
+      "url": "./motor/",
+      "icons": [
+        {
+          "src": "./icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
     }
   ]
 }

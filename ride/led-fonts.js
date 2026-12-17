@@ -3429,111 +3429,291 @@
   }
 
   /**
-   * 16ドット明朝（BIZ UDMincho等）向けの細線保持二値化。
-   * 明朝の細い横画（低アルファ）を局所ピークとして拾いつつ、画数の多い漢字の縦画の太り・潰れを抑える。
+   * 16ドット漢字向け二値化共通処理。
+   * 高アルファ核を確定した上で、細線の局所ピークを対称に検出し、ストローク連結に沿って1ドット単位で揃える。
    */
-  function binarizeMincho16(rgbaData, w, h) {
-    var out = new Uint8Array(w * h);
-    function aAt(x, y) {
-      if (x < 0 || x >= w || y < 0 || y >= h) return 0;
-      return rgbaData[(y * w + x) * 4 + 3];
-    }
-    for (var y = 0; y < h; y++) {
-      for (var x = 0; x < w; x++) {
-        var a = aAt(x, y);
-        if (a < 72) continue;
-        if (a >= 175) {
-          out[y * w + x] = 1;
-          continue;
-        }
-        // 72..174 の中間アルファは、縦方向または横方向の局所ピーク（細い横画・うろこ）のみ採用
-        var up = aAt(x, y - 1);
-        var dn = aAt(x, y + 1);
-        var lf = aAt(x - 1, y);
-        var rt = aAt(x + 1, y);
-        var vRidge = (a >= up && a > dn && up < 175 && dn < 175);
-        var hRidge = (a >= lf && a > rt && lf < 175 && rt < 175);
-        if (vRidge || hRidge) {
-          out[y * w + x] = 1;
-        }
-      }
-    }
-    return out;
-  }
+  function binarizeStroke16(rgbaData, w, h, high, low) {
+    var n = w * h;
+    var alpha = new Uint8Array(n);
+    for (var i = 0; i < n; i++) alpha[i] = rgbaData[i * 4 + 3];
+    var out = new Uint8Array(n);
 
-  /**
-   * 16ドットゴシック（DotGothic16等）向けの1ドット線幅保持二値化。
-   * サブピクセル滲みによる2ドット太り・潰れを抑え、細部の1ドット線を維持する。
-   */
-  function binarizeDot16(rgbaData, w, h) {
-    var out = new Uint8Array(w * h);
     function aAt(x, y) {
       if (x < 0 || x >= w || y < 0 || y >= h) return 0;
-      return rgbaData[(y * w + x) * 4 + 3];
+      return alpha[y * w + x];
     }
-    var high = 165;
-    var low = 105;
+
+    function isLit(x, y) {
+      if (x < 0 || x >= w || y < 0 || y >= h) return 0;
+      return out[y * w + x];
+    }
+
+    function isVCand(x, y) {
+      var a = aAt(x, y);
+      if (a < low || a >= high) return false;
+      var up = aAt(x, y - 1);
+      var dn = aAt(x, y + 1);
+      if (up >= high || dn >= high) return false;
+      var lf = aAt(x - 1, y);
+      var rt = aAt(x + 1, y);
+      // 強い縦画の片側だけに付く孤立滲みを除外し、横画が反対側へ続く場合だけ残す
+      if (lf >= high && aAt(x + 1, y - 1) < low && rt < low && aAt(x + 1, y + 1) < low) return false;
+      if (rt >= high && aAt(x - 1, y - 1) < low && lf < low && aAt(x - 1, y + 1) < low) return false;
+      return true;
+    }
+
+    function isHCand(x, y) {
+      var a = aAt(x, y);
+      if (a < low || a >= high) return false;
+      var lf = aAt(x - 1, y);
+      var rt = aAt(x + 1, y);
+      if (lf >= high || rt >= high) return false;
+      var up = aAt(x, y - 1);
+      var dn = aAt(x, y + 1);
+      // 強い画の上下端だけに付く孤立滲みを除外し、斜画や縦画が続く場合だけ残す
+      if (up >= high && aAt(x - 1, y + 1) < low && dn < low && aAt(x + 1, y + 1) < low) return false;
+      if (dn >= high && aAt(x - 1, y - 1) < low && up < low && aAt(x + 1, y - 1) < low) return false;
+      // 横画内部の交点によるわずかな盛り上がりで縦画を誤検出しない
+      if (lf >= low && rt >= low && a - Math.min(lf, rt) < 35 && a < 130) return false;
+      return true;
+    }
+
+    // パス1: 高アルファ核と両側より明確に高い細線ピークを確定
     for (var y = 0; y < h; y++) {
       for (var x = 0; x < w; x++) {
         var a = aAt(x, y);
         if (a >= high) {
           out[y * w + x] = 1;
-        } else if (a >= low) {
-          var up = aAt(x, y - 1);
-          var dn = aAt(x, y + 1);
-          var lf = aAt(x - 1, y);
-          var rt = aAt(x + 1, y);
-          var vPeak = (a >= up && a > dn && up < high && dn < high);
-          var hPeak = (a >= lf && a > rt && lf < high && rt < high);
-          if (vPeak || hPeak) {
-            out[y * w + x] = 1;
+          continue;
+        }
+        if (a < low) continue;
+        if (isVCand(x, y) && a > aAt(x, y - 1) && a > aAt(x, y + 1)) {
+          out[y * w + x] = 1;
+          continue;
+        }
+        if (isHCand(x, y) && a > aAt(x - 1, y) && a > aAt(x + 1, y)) {
+          out[y * w + x] = 1;
+        }
+      }
+    }
+
+    // パス2a: 確定済みドットから同一直線上の同値・2ピクセル跨ぎ区間へ連結を伸ばす
+    for (var iter = 0; iter < 6; iter++) {
+      var changed = false;
+      for (var y2 = 0; y2 < h; y2++) {
+        for (var x2 = 0; x2 < w; x2++) {
+          if (out[y2 * w + x2]) continue;
+          var a2 = aAt(x2, y2);
+          if (a2 < low) continue;
+          if (isVCand(x2, y2) && !isLit(x2, y2 - 1) && !isLit(x2, y2 + 1) && (isLit(x2 - 1, y2) || isLit(x2 + 1, y2))) {
+            var vLf = aAt(x2 - 1, y2);
+            var vRt = aAt(x2 + 1, y2);
+            // 縦画の横に付く1ドット幅の滲みを横画と誤認しないため、左右両側に続く横画のみ伸ばす
+            if (vLf >= low && vRt >= low) {
+              var up2 = aAt(x2, y2 - 1);
+              var dn2 = aAt(x2, y2 + 1);
+              var okU = a2 >= up2 || (up2 < high && aAt(x2, y2 - 2) >= high);
+              var okD = a2 >= dn2 || (dn2 < high && aAt(x2, y2 + 2) >= high && aAt(x2 - 1, y2 + 1) < high && aAt(x2 + 1, y2 + 1) < high);
+              if (okU && okD) {
+                out[y2 * w + x2] = 1;
+                changed = true;
+                continue;
+              }
+            }
+          }
+          if (isHCand(x2, y2) && !isLit(x2 - 1, y2) && !isLit(x2 + 1, y2) && (isLit(x2, y2 - 1) || isLit(x2, y2 + 1))) {
+            var aboveIsHBar = isLit(x2, y2 - 1) && (isLit(x2 - 1, y2 - 1) || isLit(x2 + 1, y2 - 1));
+            var belowIsHBar = isLit(x2, y2 + 1) && (isLit(x2 - 1, y2 + 1) || isLit(x2 + 1, y2 + 1));
+            var lf2 = aAt(x2 - 1, y2);
+            var rt2 = aAt(x2 + 1, y2);
+            if ((aboveIsHBar || belowIsHBar) && a2 < 105 && a2 - Math.min(lf2, rt2) < 35) continue;
+            var okL = a2 >= lf2 || (lf2 < high && aAt(x2 - 2, y2) >= high);
+            var okR = a2 >= rt2 || (rt2 < high && aAt(x2 + 2, y2) >= high);
+            if (okL && okR) {
+              out[y2 * w + x2] = 1;
+              changed = true;
+            }
+          }
+        }
+      }
+      if (!changed) break;
+    }
+
+    // パス2b: 孤立した2〜3ピクセル同値プラトーで、2ドット化させず1ドットだけ点灯する
+    for (var y3 = 0; y3 < h; y3++) {
+      for (var x3 = 0; x3 < w; x3++) {
+        if (out[y3 * w + x3]) continue;
+        var a3 = aAt(x3, y3);
+        if (a3 < low) continue;
+        if (isVCand(x3, y3) && !isLit(x3, y3 - 1) && !isLit(x3, y3 + 1)) {
+          var up3 = aAt(x3, y3 - 1);
+          var dn3 = aAt(x3, y3 + 1);
+          if ((a3 > up3 && a3 >= dn3 && aAt(x3, y3 + 2) < dn3 && aAt(x3 - 1, y3) >= low && aAt(x3 + 1, y3) >= low) ||
+              (a3 === up3 && a3 === dn3 && aAt(x3, y3 - 2) < a3 && aAt(x3, y3 + 2) < a3 &&
+               aAt(x3 - 1, y3) >= low && aAt(x3 + 1, y3) >= low && !isLit(x3 - 1, y3) && !isLit(x3 + 1, y3))) {
+            out[y3 * w + x3] = 1;
+            continue;
+          }
+        }
+        if (isHCand(x3, y3) && !isLit(x3 - 1, y3) && !isLit(x3 + 1, y3)) {
+          var lf3 = aAt(x3 - 1, y3);
+          var rt3 = aAt(x3 + 1, y3);
+          if ((a3 > lf3 && a3 >= rt3 && aAt(x3 + 2, y3) < rt3) ||
+              (a3 === lf3 && a3 === rt3 && aAt(x3 - 2, y3) < a3 && aAt(x3 + 2, y3) < a3 &&
+               aAt(x3, y3 - 1) >= low && aAt(x3, y3 + 1) >= low && !isLit(x3, y3 - 1) && !isLit(x3, y3 + 1))) {
+            out[y3 * w + x3] = 1;
           }
         }
       }
     }
+
     return out;
   }
 
   /**
-   * 高さ16ドットの1文字ビットマップを、1ドット縦線の欠けと隣接線の潰れを防ぎながら水平縮小する。
+   * 16ドット明朝（BIZ UDMincho等）向けの細線保持二値化。
+   */
+  function binarizeMincho16(rgbaData, w, h) {
+    return binarizeStroke16(rgbaData, w, h, 175, 72);
+  }
+
+  /**
+   * 16ドットゴシック（DotGothic16等）向けの1ドット線幅保持二値化。
+   */
+  function binarizeDot16(rgbaData, w, h) {
+    return binarizeStroke16(rgbaData, w, h, 165, 105);
+  }
+
+  /**
+   * 高さ16ドットの1文字ビットマップを、1ドット縦線と斜画の連結を保ちながら左右対称に水平縮小する。
    */
   function shrinkHorizontalPreservingStrokes(buf, w, targetW) {
     if (targetW >= w || w <= 1) return { width: w, data: buf };
     var curW = w;
     var cur = buf.slice();
     var goalW = Math.max(1, targetW);
+    var step = 0;
+
+    function px(arr, width, x, y) {
+      if (x < 0 || x >= width || y < 0 || y >= 16) return 0;
+      return arr[y * width + x] ? 1 : 0;
+    }
+
     while (curW > goalW && curW > 1) {
-      var bestX = 0;
-      var bestCost = 1e9;
+      // 同一パターンが続く列幅と各行の連続区間幅を測り、広い隙間・長い横画から優先して詰める
+      var colSpan = new Int32Array(curW);
+      var spanBonus = new Float64Array(curW);
       for (var x = 0; x < curW; x++) {
+        var cLen = 1;
+        for (var d = -1; d <= 1; d += 2) {
+          var k = x + d;
+          while (k >= 0 && k < curW) {
+            var same = true;
+            for (var sy = 0; sy < 16; sy++) {
+              if ((cur[sy * curW + k] ? 1 : 0) !== (cur[sy * curW + x] ? 1 : 0)) {
+                same = false;
+                break;
+              }
+            }
+            if (!same) break;
+            cLen++;
+            k += d;
+          }
+        }
+        colSpan[x] = cLen;
+
+        var totalRun = 0;
+        for (var ry = 0; ry < 16; ry++) {
+          var rv = cur[ry * curW + x] ? 1 : 0;
+          var run = 1;
+          for (var rk = x - 1; rk >= 0 && (cur[ry * curW + rk] ? 1 : 0) === rv; rk--) run++;
+          for (var rk2 = x + 1; rk2 < curW && (cur[ry * curW + rk2] ? 1 : 0) === rv; rk2++) run++;
+          totalRun += Math.min(run, 8);
+        }
+        spanBonus[x] = totalRun / 16;
+      }
+
+      var costs = new Float64Array(curW);
+      var minCost = 1e9;
+      for (var cx = 0; cx < curW; cx++) {
         var cost = 0;
         var ink = 0;
         for (var y = 0; y < 16; y++) {
-          var v = cur[y * curW + x] ? 1 : 0;
-          var l = x > 0 ? (cur[y * curW + x - 1] ? 1 : 0) : 0;
-          var r = x + 1 < curW ? (cur[y * curW + x + 1] ? 1 : 0) : 0;
+          var v = px(cur, curW, cx, y);
+          var l = px(cur, curW, cx - 1, y);
+          var r = px(cur, curW, cx + 1, y);
           if (v) ink++;
           if (v === 1 && l === 0 && r === 0) {
-            // 孤立した1ドット幅の縦線は極力残す
-            cost += 24;
+            var hasUp = px(cur, curW, cx - 1, y - 1) || px(cur, curW, cx, y - 1) || px(cur, curW, cx + 1, y - 1);
+            var hasDn = px(cur, curW, cx - 1, y + 1) || px(cur, curW, cx, y + 1) || px(cur, curW, cx + 1, y + 1);
+            cost += (hasUp && hasDn) ? 120 : 80;
           } else if (v === 0 && l === 1 && r === 1) {
-            // 縦線同士の間の1ドット隙間を潰さない
-            cost += 18;
-          } else if (v !== l && v !== r) {
-            cost += 8;
-          } else if (v !== l || v !== r) {
-            cost += 3;
+            cost += 36;
+          } else if (v === 1 && (l === 0 || r === 0)) {
+            var sideX = (l === 1) ? (cx - 1) : (cx + 1);
+            var uSame = px(cur, curW, sideX, y - 1);
+            var dSame = px(cur, curW, sideX, y + 1);
+            var uMe = px(cur, curW, cx, y - 1);
+            var dMe = px(cur, curW, cx, y + 1);
+            cost += (uSame || dSame || (!uMe && !dMe)) ? 4 : 18;
+          } else if (v === 0 && (l === 1 || r === 1)) {
+            cost += 4.5;
           } else {
-            cost += v ? 1 : 0.4;
+            cost += v ? 1.0 : 0.35;
           }
         }
-        if (x === 0 || x === curW - 1) cost += 2;
-        cost += ink * 0.05;
-        if (cost < bestCost) {
-          bestCost = cost;
-          bestX = x;
+        if (cx === 0 || cx === curW - 1) cost += 6;
+        cost -= colSpan[cx] * 0.8;
+        cost -= spanBonus[cx] * 0.25;
+        cost += ink * 0.04;
+        costs[cx] = cost;
+        if (cost < minCost) minCost = cost;
+      }
+
+      // 同コスト候補が並ぶときは左右を交互に選び、区間の中央を削って偏りを防ぐ
+      var cands = [];
+      for (var ix = 0; ix < curW; ix++) {
+        if (costs[ix] <= minCost + 1e-6) cands.push(ix);
+      }
+      var bestX = cands[0];
+      if (cands.length > 1) {
+        var mid = (curW - 1) / 2;
+        var preferRight = (step % 2 === 1);
+        var pool = [];
+        for (var pi = 0; pi < cands.length; pi++) {
+          if (preferRight ? cands[pi] >= mid : cands[pi] <= mid) pool.push(cands[pi]);
+        }
+        if (!pool.length) pool = cands;
+        bestX = pool[Math.floor(pool.length / 2)];
+      }
+
+      // 削除列に上下と繋がる孤立斜画ドットがあれば、別の線と繋がらない隣接空列へ退避して途切れを防ぐ
+      for (var by = 0; by < 16; by++) {
+        if (px(cur, curW, bestX, by) === 1 && px(cur, curW, bestX - 1, by) === 0 && px(cur, curW, bestX + 1, by) === 0) {
+          var upL = px(cur, curW, bestX - 1, by - 1);
+          var upM = px(cur, curW, bestX, by - 1);
+          var upR = px(cur, curW, bestX + 1, by - 1);
+          var dnL = px(cur, curW, bestX - 1, by + 1);
+          var dnM = px(cur, curW, bestX, by + 1);
+          var dnR = px(cur, curW, bestX + 1, by + 1);
+          if ((upL || upM || upR) && (dnL || dnM || dnR)) {
+            var canL = bestX > 0 && px(cur, curW, bestX - 2, by) === 0;
+            var canR = bestX + 1 < curW && px(cur, curW, bestX + 2, by) === 0;
+            var scoreL = canL ? ((upL || upM ? 1 : 0) + (dnL || dnM ? 1 : 0)) : -1;
+            var scoreR = canR ? ((upR || upM ? 1 : 0) + (dnR || dnM ? 1 : 0)) : -1;
+            if (scoreL >= 2 && scoreL >= scoreR) {
+              cur[by * curW + (bestX - 1)] = 1;
+            } else if (scoreR >= 2) {
+              cur[by * curW + (bestX + 1)] = 1;
+            } else if (canL && (!canR || dnL)) {
+              cur[by * curW + (bestX - 1)] = 1;
+            } else if (canR) {
+              cur[by * curW + (bestX + 1)] = 1;
+            }
+          }
         }
       }
+
       var nextW = curW - 1;
       var next = new Uint8Array(nextW * 16);
       for (var y2 = 0; y2 < 16; y2++) {
@@ -3546,6 +3726,7 @@
       }
       cur = next;
       curW = nextW;
+      step++;
     }
     return { width: curW, data: cur };
   }

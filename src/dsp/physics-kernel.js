@@ -81,6 +81,22 @@
       this.a1 = (-2 * c) / a0;
       this.a2 = (1 - alpha) / a0;
     };
+    Biquad.prototype.setLowShelf = function (sr, freq, gainDb, slope) {
+      var f = clamp(freq, 20, sr * 0.45);
+      var A = Math.pow(10, gainDb / 40);
+      var w0 = TWO_PI * f / sr;
+      var c = Math.cos(w0);
+      var s = Math.sin(w0);
+      var S = slope || 0.7;
+      var alpha = (s * 0.5) * Math.sqrt((A + 1 / A) * (1 / S - 1) + 2);
+      var twoSqrtAAlpha = 2 * Math.sqrt(A) * alpha;
+      var a0 = (A + 1) + (A - 1) * c + twoSqrtAAlpha;
+      this.b0 = (A * ((A + 1) - (A - 1) * c + twoSqrtAAlpha)) / a0;
+      this.b1 = (2 * A * ((A - 1) - (A + 1) * c)) / a0;
+      this.b2 = (A * ((A + 1) - (A - 1) * c - twoSqrtAAlpha)) / a0;
+      this.a1 = (-2 * ((A - 1) + (A + 1) * c)) / a0;
+      this.a2 = ((A + 1) + (A - 1) * c - twoSqrtAAlpha) / a0;
+    };
     Biquad.prototype.setHighShelf = function (sr, freq, gainDb, slope) {
       var f = clamp(freq, 20, sr * 0.45);
       var A = Math.pow(10, gainDb / 40);
@@ -375,10 +391,10 @@
       this.radF0Hp = new Biquad();
       this.radF4 = new Biquad();
       this.radF4Hp = new Biquad();
-      this.radF0.setHighShelf(this.sr, 1250, 16.0, 0.55);
-      this.radF0Hp.setHighpass(this.sr, 260, 0.65);
-      this.radF4.setHighShelf(this.sr, 950, 12.0, 0.55);
-      this.radF4Hp.setHighpass(this.sr, 150, 0.65);
+      this.radF0.setHighShelf(this.sr, 1250, 14.5, 0.55);
+      this.radF0Hp.setHighpass(this.sr, 165, 0.65);
+      this.radF4.setHighShelf(this.sr, 950, 10.5, 0.55);
+      this.radF4Hp.setHighpass(this.sr, 85, 0.65);
 
       /* 空間モード別・並列モーダル共振バンク */
       this.r0Modes = [];
@@ -394,7 +410,7 @@
       this.fanLP = new Biquad();
       this.fanLP.setLowpass(this.sr, 2600, 0.7);
       this.railRumbleLP = new Biquad();
-      this.railRumbleLP.setLowpass(this.sr, 140, 0.8);
+      this.railRumbleLP.setLowpass(this.sr, 130, 0.85);
       this.railLowBP = new Biquad();
       this.railMidBP = new Biquad();
       this.railAirLP = new Biquad();
@@ -405,10 +421,11 @@
 
       /* 聴取位置伝搬フィルタ(車内床下遮音 / 床下近接 / 生加振力) */
       this.listenLP = new Biquad();
+      this.listenLowShelf = new Biquad();
       this.listenBody = new Biquad();
       this.listenPresence = new Biquad();
       this.outHP = new Biquad();
-      this.outHP.setHighpass(this.sr, 32, 0.707);
+      this.outHP.setHighpass(this.sr, 26, 0.707);
 
       /* 制御補間用平滑状態 */
       this.smFc = 1050;
@@ -468,18 +485,21 @@
     MotorPhysicsEngine.prototype.configureListeningPath = function () {
       var mode = this.overrides.listeningMode;
       if (mode === "cabin") {
-        /* 車内床下透過: 床板の高域減衰と座席下キャビティ共鳴 */
-        this.listenLP.setLowpass(this.sr, 4600, 0.65);
-        this.listenBody.setPeaking(this.sr, 260, 1.3, 1.5);
-        this.listenPresence.setPeaking(this.sr, 2050, 1.0, 2.0);
+        /* 車内床下透過: 床板の高域減衰、低域シェルフ補強、座席下キャビティ共鳴 */
+        this.listenLP.setLowpass(this.sr, 4700, 0.65);
+        this.listenLowShelf.setLowShelf(this.sr, 145, 5.5, 0.75);
+        this.listenBody.setPeaking(this.sr, 230, 1.15, 2.0);
+        this.listenPresence.setPeaking(this.sr, 2050, 1.0, 1.8);
       } else if (mode === "underfloor") {
-        /* 床下近接: 広帯域・直接放射の金属感 */
+        /* 床下近接: 広帯域・直接放射の金属感に台車低域の量感を付加 */
         this.listenLP.setLowpass(this.sr, 11500, 0.707);
-        this.listenBody.setPeaking(this.sr, 320, 1.0, 0.5);
+        this.listenLowShelf.setLowShelf(this.sr, 125, 3.0, 0.75);
+        this.listenBody.setPeaking(this.sr, 300, 1.0, 0.8);
         this.listenPresence.setPeaking(this.sr, 2200, 1.0, 1.5);
       } else {
         /* 生加振力(デバッグ): フィルタバイパス相当 */
         this.listenLP.setLowpass(this.sr, 18000, 0.707);
+        this.listenLowShelf.setLowShelf(this.sr, 120, 0, 0.75);
         this.listenBody.setPeaking(this.sr, 500, 1.0, 0);
         this.listenPresence.setPeaking(this.sr, 2000, 1.0, 0);
       }
@@ -570,7 +590,7 @@
       var fanBlades = mech.fan_blades || 12;
       this.fanBpfBP.setBandpassPeak(this.sr, clamp(frTarget * fanBlades, 60, 4000), 6.0);
       var vRatio = clamp(this.speedKmh / (mech.max_speed_kmh || 120), 0, 1.2);
-      this.railLowBP.setBandpassPeak(this.sr, clamp(85 + vRatio * 120, 70, 240), 0.95);
+      this.railLowBP.setBandpassPeak(this.sr, clamp(75 + vRatio * 115, 65, 220), 0.90);
       this.railMidBP.setBandpassPeak(this.sr, clamp(300 + vRatio * 520, 260, 950), 0.85);
       this.railModTimer -= blockDt;
       if (this.railModTimer <= 0) {
@@ -861,9 +881,9 @@
           var rFade = smoothstep(0.3, 8.0, this.smSpeed);
           var rEnv = rFade * (0.18 + 0.82 * Math.pow(rSpeed, 1.25));
           var rNoise = this.rng();
-          var rRumble = this.railRumbleLP.process(rNoise) * 3.0;
-          var rLow = this.railLowBP.process(rNoise) * 2.4;
-          var rMid = this.railMidBP.process(rNoise) * 1.3;
+          var rRumble = this.railRumbleLP.process(rNoise) * 3.8;
+          var rLow = this.railLowBP.process(rNoise) * 2.75;
+          var rMid = this.railMidBP.process(rNoise) * 1.25;
           railAudio = this.railAirLP.process(rRumble + rLow + rMid) * rEnv * railModGain * railGain * 1.65;
         }
 
@@ -888,7 +908,13 @@
         /* === 合算・聴取位置伝搬・ソフトリミッタ === */
         var sum = motorAudio + gearAudio + fanAudio + railAudio + sivAudio;
         if (!rawDebug) {
-          sum = this.listenPresence.process(this.listenBody.process(this.listenLP.process(sum)));
+          sum = this.listenPresence.process(
+            this.listenBody.process(
+              this.listenLowShelf.process(
+                this.listenLP.process(sum)
+              )
+            )
+          );
         }
         sum = this.outHP.process(sum) * ov.masterGain;
 

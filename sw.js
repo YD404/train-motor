@@ -1,15 +1,19 @@
-const CACHE_NAME = "train-motor-v2";
+const CACHE_NAME = "train-motor-v5";
 
 const CORE_ASSETS = [
   "./",
   "./index.html",
-  "./physical.html",
+  "./common/theme.css",
+  "./common/ui.js",
+  "./motor/",
+  "./motor/index.html",
   "./manifest.webmanifest",
   "./icons/icon.svg",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
   "./icons/apple-touch-icon.png",
   "./src/dsp/physics-kernel.js",
+  "./src/dsp/door-synth.js",
   "./src/profiles.js",
   "./src/ui/gps-speedometer.js",
   "./src/ui/workbench.js",
@@ -71,6 +75,9 @@ self.addEventListener("fetch", (event) => {
           if (req.mode === "navigate") {
             if (url.pathname.indexOf("/ride") !== -1) {
               return caches.match("./ride/index.html");
+            }
+            if (url.pathname.indexOf("/motor") !== -1) {
+              return caches.match("./motor/index.html");
             }
             return caches.match("./index.html");
           }
