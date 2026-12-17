@@ -295,8 +295,8 @@
       major: true,
       downExit: "left",
       upExit: "right",
-      transfersJp: ["新幹線", "伊東線", "東海道線沼津方面"],
-      transfersEn: ["the Shinkansen", "the Itō line", "the Tōkaidō line for Numazu"]
+      transfersJp: ["新幹線", "伊東線", "東海道線 三島・沼津方面"],
+      transfersEn: ["the Shinkansen", "the Itō line", "the Tōkaidō line for Mishima and Numazu"]
     }
   ];
 
@@ -307,7 +307,7 @@
     "赤羽": { code: "JU-04", name: "赤羽", stopJp: "赤 羽", kana: "アカバネ", en: "Akabane", major: true, downExit: "right", upExit: "left", transfersJp: ["京浜東北線", "埼京線", "湘南新宿ライン"], transfersEn: ["the Keihin-Tōhoku line", "the Saikyō line", "the Shōnan-Shinjuku line"] },
     "浦和": { code: "JU-05", name: "浦和", stopJp: "浦 和", kana: "ウラワ", en: "Urawa", major: true, downExit: "right", upExit: "left", transfersJp: ["京浜東北線"], transfersEn: ["the Keihin-Tōhoku line"] },
     "さいたま新都心": { code: "JU-06", name: "さいたま新都心", stopJp: "さいたま新都心", kana: "サイタマシントシン", en: "Saitama-Shintoshin", enRunLines: ["Saitama-Shin", "toshin"], enSoonLines: ["Saitama-Shinto", "shin"], major: false, downExit: "right", upExit: "left", transfersJp: ["京浜東北線"], transfersEn: ["the Keihin-Tōhoku line"] },
-    "大宮": { code: "JU-07", name: "大宮", stopJp: "大 宮", kana: "オオミヤ", en: "Ōmiya", major: true, downExit: "right", upExit: "left", transfersJp: ["新幹線", "京浜東北線", "埼京線", "川越線", "東武アーバンパークライン", "ニューシャトル"], transfersEn: ["the Shinkansen", "the Keihin-Tōhoku line", "the Saikyō line", "the Kawagoe line", "the Tōbu Urban Park line", "the New Shuttle"] },
+    "大宮": { code: "JU-07", name: "大宮", stopJp: "大 宮", kana: "オオミヤ", en: "Ōmiya", major: true, downExit: "right", upExit: "left", transfersJp: ["新幹線", "京浜東北線", "高崎線", "宇都宮線", "埼京線", "川越線", "東武アーバンパークライン", "ニューシャトル"], transfersEn: ["the Shinkansen", "the Keihin-Tōhoku line", "the Takasaki line", "the Utsunomiya line", "the Saikyō line", "the Kawagoe line", "the Tōbu Urban Park line", "the New Shuttle"] },
     "宮原": { code: "", name: "宮原", stopJp: "宮 原", kana: "ミヤハラ", en: "Miyahara", major: false, downExit: "right", upExit: "left", transfersJp: [], transfersEn: [] },
     "上尾": { code: "", name: "上尾", stopJp: "上 尾", kana: "アゲオ", en: "Ageo", major: true, downExit: "left", upExit: "left", transfersJp: [], transfersEn: [] },
     "北上尾": { code: "", name: "北上尾", stopJp: "北上尾", kana: "キタアゲオ", en: "Kita-Ageo", major: false, downExit: "left", upExit: "left", transfersJp: [], transfersEn: [] },
@@ -346,7 +346,7 @@
     "白岡": { code: "", name: "白岡", stopJp: "白 岡", kana: "シラオカ", en: "Shiraoka", major: false, downExit: "left", upExit: "left", transfersJp: [], transfersEn: [] },
     "新白岡": { code: "", name: "新白岡", stopJp: "新白岡", kana: "シンシラオカ", en: "Shin-Shiraoka", major: false, downExit: "left", upExit: "left", transfersJp: [], transfersEn: [] },
     "久喜": { code: "", name: "久喜", stopJp: "久 喜", kana: "クキ", en: "Kuki", major: true, downExit: "left", upExit: "left", transfersJp: ["東武伊勢崎線"], transfersEn: ["the Tōbu Isesaki line"] },
-    "東鷲宮": { code: "", name: "東鷲宮", stopJp: "東鷲宮", kana: "ヒガシワシノミヤ", en: "Higashi-Washinomiya", major: false, downExit: "left", upExit: "left", transfersJp: [], transfersEn: [] },
+    "東鷲宮": { code: "", name: "東鷲宮", stopJp: "東鷲宮", kana: "ヒガシワシノミヤ", en: "Higashi-Washinomiya", enLines: ["Higashi-", "Washinomiya"], major: false, downExit: "left", upExit: "left", transfersJp: [], transfersEn: [] },
     "栗橋": { code: "", name: "栗橋", stopJp: "栗 橋", kana: "クリハシ", en: "Kurihashi", major: false, downExit: "left", upExit: "left", transfersJp: ["東武日光線"], transfersEn: ["the Tōbu Nikkō line"] },
     "古河": { code: "", name: "古河", stopJp: "古 河", kana: "コガ", en: "Koga", major: true, downExit: "right", upExit: "left", transfersJp: [], transfersEn: [] },
     "野木": { code: "", name: "野木", stopJp: "野 木", kana: "ノギ", en: "Nogi", major: false, downExit: "right", upExit: "left", transfersJp: [], transfersEn: [] },
@@ -387,19 +387,19 @@
     "稲梓": { code: "IZ-14", name: "稲梓", stopJp: "稲 梓", kana: "イナズサ", en: "Inazusa", major: false, downExit: "right", upExit: "left", transfersJp: [], transfersEn: [] },
     "蓮台寺": { code: "IZ-15", name: "蓮台寺", stopJp: "蓮台寺", kana: "レンダイジ", en: "Rendaiji", major: false, downExit: "right", upExit: "left", transfersJp: [], transfersEn: [] },
     "伊豆急下田": { code: "IZ-16", name: "伊豆急下田", stopJp: "伊豆急下田", kana: "イズキュウシモダ", en: "Izukyū-Shimoda", major: true, downExit: "left", upExit: "right", transfersJp: [], transfersEn: [] },
-    // 函南〜沼津（JR東海区間：CA-01〜CA-03）は実車E231系LED映像での表示有無が未確認のため現行コードを暫定保持
+    // 函南〜沼津（JR東海区間：CA-01〜CA-03）は実車E231系LED映像で沼津(CA-03)確認済み
     "函南": { code: "CA-01", name: "函南", stopJp: "函 南", kana: "カンナミ", en: "Kannami", major: false, downExit: "right", upExit: "left", transfersJp: [], transfersEn: [] },
-    "三島": { code: "CA-02", name: "三島", stopJp: "三 島", kana: "ミシマ", en: "Mishima", major: true, downExit: "right", upExit: "left", transfersJp: ["新幹線", "伊豆箱根鉄道駿豆線"], transfersEn: ["the Shinkansen", "the Izuhakone Sunzu line"] },
-    "沼津": { code: "CA-03", name: "沼津", stopJp: "沼 津", kana: "ヌマヅ", en: "Numazu", major: true, downExit: "left", upExit: "right", transfersJp: ["御殿場線", "東海道線静岡方面"], transfersEn: ["the Gotemba line", "the Tōkaidō line for Shizuoka"] },
-    "池袋": { code: "JS-21", name: "池袋", stopJp: "池 袋", kana: "イケブクロ", en: "Ikebukuro", major: true, downExit: "right", upExit: "left", transfersJp: ["山手線", "埼京線", "東武東上線", "西武池袋線", "地下鉄丸ノ内線", "地下鉄有楽町線", "地下鉄副都心線"], transfersEn: ["the Yamanote line", "the Saikyō line", "the Tōbu Tōjō line", "the Seibu Ikebukuro line", "the Marunouchi line", "the Yūrakuchō line", "the Fukutoshin line"] },
-    "新宿": { code: "JS-20", name: "新宿", stopJp: "新 宿", kana: "シンジュク", en: "Shinjuku", major: true, downExit: "right", upExit: "left", transfersJp: ["山手線", "中央線", "総武線", "埼京線", "小田急線", "京王線", "地下鉄丸ノ内線"], transfersEn: ["the Yamanote line", "the Chūō line", "the Sōbu line", "the Saikyō line", "the Odakyū line", "the Keiō line", "the Marunouchi line"] },
-    "渋谷": { code: "JS-19", name: "渋谷", stopJp: "渋 谷", kana: "シブヤ", en: "Shibuya", major: true, downExit: "right", upExit: "left", transfersJp: ["山手線", "埼京線", "東急東横線", "東急田園都市線", "京王井の頭線", "地下鉄銀座線", "地下鉄半蔵門線", "地下鉄副都心線"], transfersEn: ["the Yamanote line", "the Saikyō line", "the Tōkyū Tōyoko line", "the Tōkyū Den-en-toshi line", "the Keiō Inokashira line", "the Ginza line", "the Hanzōmon line", "the Fukutoshin line"] },
-    "恵比寿": { code: "JS-18", name: "恵比寿", stopJp: "恵比寿", kana: "エビス", en: "Ebisu", major: false, downExit: "right", upExit: "left", transfersJp: ["山手線", "地下鉄日比谷線"], transfersEn: ["the Yamanote line", "the Hibiya line"] },
-    "大崎": { code: "JS-17", name: "大崎", stopJp: "大 崎", kana: "オオサキ", en: "Ōsaki", major: true, downExit: "right", upExit: "left", transfersJp: ["山手線", "りんかい線"], transfersEn: ["the Yamanote line", "the Rinkai line"] },
-    "武蔵小杉": { code: "JS-15", name: "武蔵小杉", stopJp: "武蔵小杉", kana: "ムサシコスギ", en: "Musashi-Kosugi", major: true, downExit: "right", upExit: "left", transfersJp: ["南武線", "東急東横線", "東急目黒線"], transfersEn: ["the Nambu line", "the Tōkyū Tōyoko line", "the Tōkyū Meguro line"] },
+    "三島": { code: "CA-02", name: "三島", stopJp: "三 島", kana: "ミシマ", en: "Mishima", major: true, downExit: "right", upExit: "left", transfersJp: ["新幹線", "伊豆箱根鉄道線"], transfersEn: ["the Shinkansen", "the Izuhakone-Tetsudō line"] },
+    "沼津": { code: "CA-03", name: "沼津", stopJp: "沼 津", kana: "ヌマヅ", en: "Numazu", major: true, downExit: "left", upExit: "right", transfersJp: ["東海道線 富士・静岡方面", "御殿場線"], transfersEn: ["the Tōkaidō line for Fuji and Shizuoka", "the Gotemba line"] },
+    "池袋": { code: "JS-21", name: "池袋", stopJp: "池 袋", kana: "イケブクロ", en: "Ikebukuro", major: true, downExit: "right", upExit: "left", transfersJp: ["山手線", "埼京線", "東武東上線", "西武池袋線", "地下鉄丸ノ内線", "地下鉄有楽町線", "地下鉄副都心線"], transfersEn: ["the Yamanote line", "the Saikyō line", "the Tōbu-Tōjō line", "the Seibu-Ikebukuro line", "the Marunouchi subway line", "the Yūrakuchō subway line", "the Fukutoshin subway line"] },
+    "新宿": { code: "JS-20", name: "新宿", stopJp: "新 宿", kana: "シンジュク", en: "Shinjuku", major: true, downExit: "right", upExit: "left", transfersJp: ["山手線", "中央線", "小田急線", "京王線", "地下鉄丸ノ内線", "都営地下鉄新宿線", "都営地下鉄大江戸線"], transfersEn: ["the Yamanote line", "the Chūō line", "the Odakyū line", "the Keiō line", "the Marunouchi subway line", "the Shinjuku subway line", "the Ōedo subway line"] },
+    "渋谷": { code: "JS-19", name: "渋谷", stopJp: "渋 谷", kana: "シブヤ", en: "Shibuya", major: true, downExit: "right", upExit: "left", transfersJp: ["山手線", "東急東横線", "東急田園都市線", "京王井の頭線", "地下鉄銀座線", "地下鉄半蔵門線", "地下鉄副都心線"], transfersEn: ["the Yamanote line", "the Tōkyū-Tōyoko line", "the Tōkyū-Den-En-Toshi line", "the Keiō-Inokashira line", "the Ginza subway line", "the Hanzōmon subway line", "the Fukutoshin subway line"] },
+    "恵比寿": { code: "JS-18", name: "恵比寿", stopJp: "恵比寿", kana: "エビス", en: "Ebisu", major: false, downExit: "right", upExit: "left", transfersJp: ["山手線", "地下鉄日比谷線"], transfersEn: ["the Yamanote line", "the Hibiya subway line"] },
+    "大崎": { code: "JS-17", name: "大崎", stopJp: "大 崎", kana: "オオサキ", en: "Ōsaki", major: true, downExit: "right", upExit: "left", transfersJp: ["山手線", "東京臨海高速鉄道りんかい線"], transfersEn: ["the Yamanote line", "the Tōkyō-Rinkai-Kōsoku-Tetsudō-Rinkai line"] },
+    "武蔵小杉": { code: "JS-15", name: "武蔵小杉", stopJp: "武蔵小杉", kana: "ムサシコスギ", en: "Musashi-Kosugi", major: true, downExit: "right", upExit: "left", transfersJp: ["南武線", "相鉄線 羽沢横浜国大方面", "東急東横線", "東急目黒線"], transfersEn: ["the Nambu line", "the Sōtetsu line for Hazawa Yokohama-kokudai", "the Tōkyū-Tōyoko line", "the Tōkyū-Meguro line"] },
     "北鎌倉": { code: "JO-08", name: "北鎌倉", stopJp: "北鎌倉", kana: "キタカマクラ", en: "Kita-Kamakura", major: false, downExit: "left", upExit: "left", transfersJp: [], transfersEn: [] },
-    "鎌倉": { code: "JO-07", name: "鎌倉", stopJp: "鎌 倉", kana: "カマクラ", en: "Kamakura", major: true, downExit: "right", upExit: "left", transfersJp: ["江ノ島電鉄線"], transfersEn: ["the Enoshima Electric Railway line"] },
-    "逗子": { code: "JO-06", name: "逗子", stopJp: "逗 子", kana: "ズシ", en: "Zushi", major: true, downExit: "left", upExit: "right", transfersJp: ["横須賀線久里浜方面"], transfersEn: ["the Yokosuka line for Kurihama"] },
+    "鎌倉": { code: "JO-07", name: "鎌倉", stopJp: "鎌 倉", kana: "カマクラ", en: "Kamakura", major: true, downExit: "right", upExit: "left", transfersJp: ["江ノ島電鉄線"], transfersEn: ["the Enoshima-Dentetsu line"] },
+    "逗子": { code: "JO-06", name: "逗子", stopJp: "逗 子", kana: "ズシ", en: "Zushi", major: true, downExit: "left", upExit: "right", transfersJp: ["横須賀線 横須賀・久里浜方面"], transfersEn: ["the Yokosuka line for Yokosuka and Kurihama"] },
     "東逗子": { code: "JO-05", name: "東逗子", stopJp: "東逗子", kana: "ヒガシズシ", en: "Higashi-Zushi", major: false, downExit: "left", upExit: "left", transfersJp: [], transfersEn: [] },
     "田浦": { code: "JO-04", name: "田浦", stopJp: "田 浦", kana: "タウラ", en: "Taura", major: false, downExit: "right", upExit: "left", transfersJp: [], transfersEn: [] },
     "横須賀": { code: "JO-03", name: "横須賀", stopJp: "横須賀", kana: "ヨコスカ", en: "Yokosuka", major: true, downExit: "left", upExit: "right", transfersJp: [], transfersEn: [] },
@@ -444,14 +444,15 @@
     "品川": "Shinagawa",
     "横浜": "Yokohama",
     "大船": "Ōfuna",
+    "二宮": "Ninomiya",
     "平塚": "Hiratsuka",
     "国府津": "Kōzu",
     "小田原": "Odawara",
     "熱海": "Atami",
     "沼津": "Numazu",
     "伊東": "Itō",
-    "伊豆急下田": "Izukyū-Shimoda",
     "伊豆高原": "Izu-Kōgen",
+    "伊豆急下田": "Izukyū-Shimoda",
     "修善寺": "Shuzenji",
     "出雲市": "Izumoshi",
     "高松": "Takamatsu",
@@ -459,6 +460,11 @@
     "赤羽": "Akabane",
     "浦和": "Urawa",
     "大宮": "Ōmiya",
+    "鴻巣": "Kōnosu",
+    "深谷": "Fukaya",
+    "本庄": "Honjō",
+    "渋川": "Shibukawa",
+    "水上": "Minakami",
     "小金井": "Koganei",
     "宇都宮": "Utsunomiya",
     "黒磯": "Kuroiso",
@@ -478,15 +484,38 @@
     "横須賀": "Yokosuka",
     "久里浜": "Kurihama",
     "高尾": "Takao",
-    "日立": "Hitachi"
+    "日立": "Hitachi",
+    "烏山": "Karasuyama",
+    "日光": "Nikkō",
+    "東武日光": "Tōbu-Nikkō",
+    "鬼怒川温泉": "Kinugawa-onsen",
+    "大前": "Ōmae",
+    "伊勢崎": "Isesaki",
+    "桐生": "Kiryū",
+    "長野原草津口": "Naganohara-Kusatsuguchi",
+    "万座・鹿沢口": "Manza-Kazawaguchi",
+    "吉川美南": "Yoshikawaminami",
+    "足利": "Ashikaga",
+    "成田": "Narita",
+    "西船橋": "Nishi-Funabashi",
+    "勝田": "Katsuta",
+    "十日町": "Tōkamachi"
+  };
+
+  var DEST_EN_LINES = {
+    "長野原草津口": ["Naganohara-", "Kusatsuguchi"],
+    "万座・鹿沢口": ["Manza-", "Kazawaguchi"]
   };
 
   function resolveDestination(destinationLabel, lastStopIdx, explicitViaUenoTokyo) {
-    var raw = String(destinationLabel || "");
+    var raw = String(destinationLabel || "").trim();
     var viaUenoTokyo = (typeof explicitViaUenoTokyo === "boolean")
       ? explicitViaUenoTokyo
       : /大宮|上野|宇都宮|高崎|籠原|小金井|古河|前橋|新前橋/.test(raw);
-    var clean = raw.replace(/・.*$/, "").replace(/方面$/, "").replace(/行き?$/, "").trim();
+    var stripped = raw.replace(/方面$/, "").replace(/行き?$/, "").trim();
+    var clean = (stripped && !DEST_EN_MAP[stripped] && !EXTRA_STATION_LED_META[stripped])
+      ? stripped.replace(/・.*$/, "").trim()
+      : stripped;
     if (!clean && lastStopIdx != null && STATION_LED_META[lastStopIdx]) {
       clean = STATION_LED_META[lastStopIdx].name;
     }
@@ -502,12 +531,9 @@
         }
       }
     }
-    if (!en && lastStopIdx != null && STATION_LED_META[lastStopIdx]) {
-      en = STATION_LED_META[lastStopIdx].en;
-    }
     return {
       jp: clean || "熱海",
-      en: en || "Atami",
+      en: en || clean || "Atami",
       viaUenoTokyo: viaUenoTokyo
     };
   }
@@ -526,142 +552,289 @@
     return "Please change here for " + list.slice(0, -1).join(", ") + " and " + list[list.length - 1] + ".";
   }
 
+  var LINE_DEFS = {
+    tokaido: { jp: "東海道線", en: "Tōkaidō line" },
+    utl: { jp: "上野東京ライン", en: "Ueno-Tōkyō line" },
+    ssl: { jp: "湘南新宿ライン", en: "Shōnan-Shinjuku line" },
+    takasaki: { jp: "高崎線", en: "Takasaki line" },
+    utsunomiya: { jp: "宇都宮線", en: "Utsunomiya line" },
+    yokosuka: { jp: "横須賀線", en: "Yokosuka line" },
+    ito: { jp: "伊東線", en: "Itō line" },
+    izukyu: { jp: "伊豆急行線", en: "Izukyū line" }
+  };
+
+  var UTL_NORTH_SWITCH_KM = -30.3;
+  var SSL_SOUTH_SWITCH_KM = 46.5;
+  var ITO_START_KM = 104.6;
+  var IZUKYU_START_KM = 121.5;
+
+  function resolveRapidKind(typeLabel) {
+    if (typeLabel === "特別快速") return { jp: "特別快速", en: "special rapid" };
+    if (typeLabel === "快速") return { jp: "快速", en: "rapid" };
+    return null;
+  }
+
+  function formatLineGuide(spec) {
+    var baseJp = spec.baseJp;
+    var baseEn = spec.baseEn;
+    var viaJp = spec.viaJp || "";
+    var viaEn = spec.viaEn || "";
+    var rapid = spec.rapid || null;
+    var extraJp = spec.extraJp || "";
+    var extraEn = spec.extraEn || "";
+
+    var jpHighlight = viaJp ? (baseJp + "、" + viaJp) : baseJp;
+    var jpParts = ["この電車は、", jpHighlight];
+    var jpRuns = [
+      { text: "この電車は、", color: LED_GREEN },
+      { text: jpHighlight, color: LED_AMBER }
+    ];
+    if (rapid) {
+      jpParts.push("、", rapid.jp);
+      jpRuns.push({ text: "、", color: LED_GREEN });
+      jpRuns.push({ text: rapid.jp, color: LED_RED });
+    }
+    jpParts.push("です。");
+    jpRuns.push({ text: "です。", color: LED_GREEN });
+    if (extraJp) {
+      jpParts.push(extraJp);
+      jpRuns.push({ text: extraJp, color: LED_GREEN });
+    }
+
+    var article = /^[AEIOU]/i.test(baseEn) ? "an " : "a ";
+    var enParts = ["This is ", article, baseEn];
+    var enRuns = [
+      { text: "This is " + article, color: LED_GREEN },
+      { text: baseEn, color: LED_AMBER }
+    ];
+    if (rapid) {
+      enParts.push(" ", rapid.en, " service");
+      enRuns.push({ text: " ", color: LED_GREEN });
+      enRuns.push({ text: rapid.en, color: LED_RED });
+      enRuns.push({ text: " service", color: LED_GREEN });
+    }
+    enParts.push(" train");
+    enRuns.push({ text: " train", color: LED_GREEN });
+    if (viaEn) {
+      enParts.push(" via the ", viaEn);
+      enRuns.push({ text: " via the ", color: LED_GREEN });
+      enRuns.push({ text: viaEn, color: LED_AMBER });
+    }
+    enParts.push(".");
+    enRuns.push({ text: ".", color: LED_GREEN });
+    if (extraEn) {
+      enParts.push(" ", extraEn);
+      enRuns.push({ text: " " + extraEn, color: LED_GREEN });
+    }
+
+    return {
+      jp: jpParts.join(""),
+      en: enParts.join(""),
+      jpRuns: jpRuns,
+      enRuns: enRuns
+    };
+  }
+
+  function resolveContextualLineGuideSpec(viaUenoTokyo, lineHint, opts) {
+    var isStop = opts.mode === "stop";
+    var refName = isStop ? opts.hereName : opts.fromName;
+    var refKm = isStop ? opts.hereKm : opts.fromKm;
+    var dir = opts.direction;
+    var core = opts.coreTag;
+    var north = opts.northTag;
+    var south = opts.southTag;
+    var typeLabel = opts.typeLabel || "普通";
+    var rawHint = opts.rawLineHint || lineHint || null;
+    var viaUTL = (typeof viaUenoTokyo === "boolean") ? viaUenoTokyo : !!opts.viaUenoTokyo;
+    var rapid = resolveRapidKind(typeLabel);
+
+    if (rawHint === "izukyu" || (refKm != null && refKm > IZUKYU_START_KM + 0.05) ||
+        (isStop && refName === "伊東" && dir === "down" && south === "izukyu")) {
+      return { baseJp: LINE_DEFS.izukyu.jp, baseEn: LINE_DEFS.izukyu.en };
+    }
+    if (rawHint === "ito" || (refKm != null && refKm > ITO_START_KM + 0.05 && (south === "ito" || south === "izukyu")) ||
+        (isStop && refName === "熱海" && dir === "down" && (south === "ito" || south === "izukyu"))) {
+      return { baseJp: LINE_DEFS.ito.jp, baseEn: LINE_DEFS.ito.en };
+    }
+
+    if (core === "ssl") {
+      if (dir === "down") {
+        if (refKm == null || refKm < SSL_SOUTH_SWITCH_KM - 0.05) {
+          var viaYoko = (south === "yokosuka");
+          var yokoRapidLocal = viaYoko && typeLabel === "快速";
+          return {
+            baseJp: LINE_DEFS.ssl.jp,
+            baseEn: LINE_DEFS.ssl.en,
+            viaJp: viaYoko ? "横須賀線直通" : "東海道線直通",
+            viaEn: viaYoko ? LINE_DEFS.yokosuka.en : LINE_DEFS.tokaido.en,
+            rapid: rapid,
+            extraJp: yokoRapidLocal ? "横須賀線内は各駅に止まります。" : "",
+            extraEn: yokoRapidLocal ? "This train will be stopping at all stations on the Yokosuka line." : ""
+          };
+        }
+        if (south === "yokosuka") {
+          return { baseJp: LINE_DEFS.yokosuka.jp, baseEn: LINE_DEFS.yokosuka.en };
+        }
+        return {
+          baseJp: LINE_DEFS.tokaido.jp,
+          baseEn: LINE_DEFS.tokaido.en,
+          rapid: typeLabel === "特別快速" ? rapid : null
+        };
+      }
+
+      if (refKm == null || refKm > UTL_NORTH_SWITCH_KM + 0.05) {
+        var northDef = north && LINE_DEFS[north] ? LINE_DEFS[north] : null;
+        if (northDef) {
+          var utsRapidNorth = north === "utsunomiya" && typeLabel === "快速";
+          return {
+            baseJp: LINE_DEFS.ssl.jp,
+            baseEn: LINE_DEFS.ssl.en,
+            viaJp: northDef.jp + "直通",
+            viaEn: northDef.en,
+            rapid: utsRapidNorth ? null : rapid,
+            extraJp: utsRapidNorth ? "宇都宮線は快速で運転します。" : "",
+            extraEn: utsRapidNorth ? "This train will run as a rapid service on the Utsunomiya line." : ""
+          };
+        }
+        return { baseJp: LINE_DEFS.ssl.jp, baseEn: LINE_DEFS.ssl.en, rapid: rapid };
+      }
+      if (north && LINE_DEFS[north]) {
+        var keepNorthRapid = (north === "utsunomiya" && typeLabel === "快速") ||
+          (north === "takasaki" && typeLabel === "特別快速");
+        return {
+          baseJp: LINE_DEFS[north].jp,
+          baseEn: LINE_DEFS[north].en,
+          rapid: keepNorthRapid ? rapid : null
+        };
+      }
+      return { baseJp: LINE_DEFS.ssl.jp, baseEn: LINE_DEFS.ssl.en };
+    }
+
+    if (viaUTL) {
+      if (dir === "down") {
+        if (refKm == null || refKm < -0.05) {
+          return {
+            baseJp: LINE_DEFS.utl.jp,
+            baseEn: LINE_DEFS.utl.en,
+            viaJp: "東海道線直通",
+            viaEn: LINE_DEFS.tokaido.en,
+            rapid: rapid
+          };
+        }
+        return { baseJp: LINE_DEFS.tokaido.jp, baseEn: LINE_DEFS.tokaido.en, rapid: rapid };
+      }
+      if (refKm == null || refKm > UTL_NORTH_SWITCH_KM + 0.05) {
+        var northUtlDef = north && LINE_DEFS[north] ? LINE_DEFS[north] : null;
+        return {
+          baseJp: LINE_DEFS.utl.jp,
+          baseEn: LINE_DEFS.utl.en,
+          viaJp: northUtlDef ? (northUtlDef.jp + "直通") : "",
+          viaEn: northUtlDef ? northUtlDef.en : "",
+          rapid: rapid
+        };
+      }
+      if (north && LINE_DEFS[north]) {
+        return { baseJp: LINE_DEFS[north].jp, baseEn: LINE_DEFS[north].en, rapid: rapid };
+      }
+      return { baseJp: LINE_DEFS.utl.jp, baseEn: LINE_DEFS.utl.en, rapid: rapid };
+    }
+
+    if (north && LINE_DEFS[north] && (refKm == null || refKm <= 0.05)) {
+      return { baseJp: LINE_DEFS[north].jp, baseEn: LINE_DEFS[north].en, rapid: rapid };
+    }
+    if (rawHint && LINE_DEFS[rawHint] && rawHint !== "utl") {
+      return { baseJp: LINE_DEFS[rawHint].jp, baseEn: LINE_DEFS[rawHint].en, rapid: rapid };
+    }
+    if (south === "yokosuka") {
+      return { baseJp: LINE_DEFS.yokosuka.jp, baseEn: LINE_DEFS.yokosuka.en };
+    }
+    return { baseJp: LINE_DEFS.tokaido.jp, baseEn: LINE_DEFS.tokaido.en, rapid: rapid };
+  }
+
   // 路線案内（停車中・発車後）
-  function buildLineGuide(viaUenoTokyo, lineHint) {
-    if (lineHint === "takasaki") {
-      return {
-        jp: "この電車は、高崎線です。",
-        en: "This is a Takasaki line train.",
-        jpRuns: [
-          { text: "この電車は、", color: LED_GREEN },
-          { text: "高崎線", color: LED_AMBER },
-          { text: "です。", color: LED_GREEN }
-        ],
-        enRuns: [
-          { text: "This is a ", color: LED_GREEN },
-          { text: "Takasaki line", color: LED_AMBER },
-          { text: " train.", color: LED_GREEN }
-        ]
-      };
+  function buildLineGuide(viaUenoTokyo, lineHint, guideOpts) {
+    if (guideOpts && typeof guideOpts === "object") {
+      return formatLineGuide(resolveContextualLineGuideSpec(viaUenoTokyo, lineHint, guideOpts));
     }
-    if (lineHint === "utsunomiya") {
-      return {
-        jp: "この電車は、宇都宮線です。",
-        en: "This is an Utsunomiya line train.",
-        jpRuns: [
-          { text: "この電車は、", color: LED_GREEN },
-          { text: "宇都宮線", color: LED_AMBER },
-          { text: "です。", color: LED_GREEN }
-        ],
-        enRuns: [
-          { text: "This is an ", color: LED_GREEN },
-          { text: "Utsunomiya line", color: LED_AMBER },
-          { text: " train.", color: LED_GREEN }
-        ]
-      };
-    }
-    if (lineHint === "ito") {
-      return {
-        jp: "この電車は、伊東線です。",
-        en: "This is an Itō line train.",
-        jpRuns: [
-          { text: "この電車は、", color: LED_GREEN },
-          { text: "伊東線", color: LED_AMBER },
-          { text: "です。", color: LED_GREEN }
-        ],
-        enRuns: [
-          { text: "This is an ", color: LED_GREEN },
-          { text: "Itō line", color: LED_AMBER },
-          { text: " train.", color: LED_GREEN }
-        ]
-      };
-    }
-    if (lineHint === "yokosuka") {
-      return {
-        jp: "この電車は、横須賀線です。",
-        en: "This is a Yokosuka line train.",
-        jpRuns: [
-          { text: "この電車は、", color: LED_GREEN },
-          { text: "横須賀線", color: LED_AMBER },
-          { text: "です。", color: LED_GREEN }
-        ],
-        enRuns: [
-          { text: "This is a ", color: LED_GREEN },
-          { text: "Yokosuka line", color: LED_AMBER },
-          { text: " train.", color: LED_GREEN }
-        ]
-      };
-    }
-    if (lineHint === "shonan") {
-      return {
-        jp: "この電車は、湘南新宿ラインです。",
-        en: "This is a Shōnan-Shinjuku line train.",
-        jpRuns: [
-          { text: "この電車は、", color: LED_GREEN },
-          { text: "湘南新宿ライン", color: LED_AMBER },
-          { text: "です。", color: LED_GREEN }
-        ],
-        enRuns: [
-          { text: "This is a ", color: LED_GREEN },
-          { text: "Shōnan-Shinjuku line", color: LED_AMBER },
-          { text: " train.", color: LED_GREEN }
-        ]
-      };
-    }
-    if (lineHint === "izukyu") {
-      return {
-        jp: "この電車は、伊豆急行線です。",
-        en: "This is an Izukyū line train.",
-        jpRuns: [
-          { text: "この電車は、", color: LED_GREEN },
-          { text: "伊豆急行線", color: LED_AMBER },
-          { text: "です。", color: LED_GREEN }
-        ],
-        enRuns: [
-          { text: "This is an ", color: LED_GREEN },
-          { text: "Izukyū line", color: LED_AMBER },
-          { text: " train.", color: LED_GREEN }
-        ]
-      };
+    if (lineHint && LINE_DEFS[lineHint] && lineHint !== "tokaido" && lineHint !== "utl") {
+      return formatLineGuide({ baseJp: LINE_DEFS[lineHint].jp, baseEn: LINE_DEFS[lineHint].en });
     }
     if (viaUenoTokyo) {
+      return formatLineGuide({
+        baseJp: LINE_DEFS.utl.jp,
+        baseEn: LINE_DEFS.utl.en,
+        viaJp: "東海道線直通",
+        viaEn: LINE_DEFS.tokaido.en
+      });
+    }
+    return formatLineGuide({ baseJp: LINE_DEFS.tokaido.jp, baseEn: LINE_DEFS.tokaido.en });
+  }
+
+  function resolveStationTransfers(meta, opts) {
+    var jp = meta.transfersJp || [];
+    var en = meta.transfersEn || [];
+    if (!opts || (!opts.coreTag && !opts.direction && !opts.northTag && !opts.southTag && !opts.destName && !opts.originName)) {
+      return { jp: jp, en: en };
+    }
+    if (meta.name === "赤羽") {
+      if (opts.direction === "up") {
+        return {
+          jp: ["京浜東北線", "埼京線"],
+          en: ["the Keihin-Tōhoku line", "the Saikyō line"]
+        };
+      }
+      if (opts.coreTag === "ssl") {
+        return {
+          jp: ["京浜東北線", "宇都宮線", "上野東京ライン", "埼京線"],
+          en: ["the Keihin-Tōhoku line", "the Utsunomiya line", "the Ueno-Tōkyō line", "the Saikyō line"]
+        };
+      }
       return {
-        jp: "この電車は、上野東京ライン、東海道線直通です。",
-        en: "This is an Ueno-Tōkyō line train via the Tōkaidō line.",
-        jpRuns: [
-          { text: "この電車は、", color: LED_GREEN },
-          { text: "上野東京ライン、東海道線直通", color: LED_AMBER },
-          { text: "です。", color: LED_GREEN }
-        ],
-        enRuns: [
-          { text: "This is an ", color: LED_GREEN },
-          { text: "Ueno-Tōkyō line", color: LED_AMBER },
-          { text: " train via the ", color: LED_GREEN },
-          { text: "Tōkaidō line", color: LED_AMBER },
-          { text: ".", color: LED_GREEN }
-        ]
+        jp: ["京浜東北線", "湘南新宿ライン", "埼京線"],
+        en: ["the Keihin-Tōhoku line", "the Shōnan-Shinjuku line", "the Saikyō line"]
       };
     }
-    return {
-      jp: "この電車は、東海道線です。",
-      en: "This is a Tōkaidō line train.",
-      jpRuns: [
-        { text: "この電車は、", color: LED_GREEN },
-        { text: "東海道線", color: LED_AMBER },
-        { text: "です。", color: LED_GREEN }
-      ],
-      enRuns: [
-        { text: "This is a ", color: LED_GREEN },
-        { text: "Tōkaidō line", color: LED_AMBER },
-        { text: " train.", color: LED_GREEN }
-      ]
-    };
+    if (meta.name === "大船") {
+      if (opts.coreTag === "ssl" && opts.southTag === "yokosuka") {
+        return {
+          jp: ["東海道線", "根岸線", "湘南モノレール"],
+          en: ["the Tōkaidō line", "the Negishi line", "the Shōnan Monorail line"]
+        };
+      }
+      return { jp: jp, en: en };
+    }
+    if (meta.name === "熱海") {
+      if (opts.southTag === "ito" || opts.southTag === "izukyu" || opts.destName === "伊東" || opts.destName === "伊豆急下田" || opts.destName === "伊豆高原") {
+        return {
+          jp: ["新幹線", "東海道線 三島・沼津方面"],
+          en: ["the Shinkansen", "the Tōkaidō line for Mishima and Numazu"]
+        };
+      }
+      if (opts.destName === "沼津" || opts.originName === "沼津") {
+        return {
+          jp: ["新幹線", "伊東線"],
+          en: ["the Shinkansen", "the Itō line"]
+        };
+      }
+      return { jp: jp, en: en };
+    }
+    if (meta.name === "大宮") {
+      var omitJp = opts.northTag === "utsunomiya" ? "宇都宮線" : (opts.northTag === "takasaki" ? "高崎線" : "");
+      if (!omitJp) return { jp: jp, en: en };
+      var omitEn = opts.northTag === "utsunomiya" ? "the Utsunomiya line" : "the Takasaki line";
+      return {
+        jp: jp.filter(function (x) { return x !== omitJp; }),
+        en: en.filter(function (x) { return x !== omitEn; })
+      };
+    }
+    return { jp: jp, en: en };
   }
 
   // 到着前案内（中間駅・終着駅）
   function buildArrivalGuide(stationRef, opts) {
     opts = opts || {};
     var meta = getStationMeta(stationRef);
+    var transfers = resolveStationTransfers(meta, opts);
     var isTerminal = !!opts.isTerminal;
     var afterNextRef = opts.afterNextName != null ? opts.afterNextName : opts.afterNextIdx;
     var afterNextIsTerminal = !!opts.afterNextIsTerminal;
@@ -684,10 +857,10 @@
       jpRuns.push({ text: "です。", color: LED_GREEN });
     }
 
-    if (meta.transfersJp.length) {
-      var trJp = formatTransfersJp(meta.transfersJp);
+    if (transfers.jp.length) {
+      var trJp = formatTransfersJp(transfers.jp);
       jpParts.push(trJp);
-      jpRuns.push({ text: meta.transfersJp.join("、"), color: LED_AMBER });
+      jpRuns.push({ text: transfers.jp.join("、"), color: LED_AMBER });
       jpRuns.push({ text: "はお乗り換えです。", color: LED_GREEN });
     }
 
@@ -717,16 +890,16 @@
       }
     }
 
-    if (meta.transfersEn.length) {
-      var trEn = formatTransfersEn(meta.transfersEn);
+    if (transfers.en.length) {
+      var trEn = formatTransfersEn(transfers.en);
       enParts.push(trEn);
       enRuns.push({ text: " Please change here for ", color: LED_GREEN });
-      if (meta.transfersEn.length === 1) {
-        enRuns.push({ text: meta.transfersEn[0], color: LED_AMBER });
+      if (transfers.en.length === 1) {
+        enRuns.push({ text: transfers.en[0], color: LED_AMBER });
       } else {
-        enRuns.push({ text: meta.transfersEn.slice(0, -1).join(", "), color: LED_AMBER });
+        enRuns.push({ text: transfers.en.slice(0, -1).join(", "), color: LED_AMBER });
         enRuns.push({ text: " and ", color: LED_GREEN });
-        enRuns.push({ text: meta.transfersEn[meta.transfersEn.length - 1], color: LED_AMBER });
+        enRuns.push({ text: transfers.en[transfers.en.length - 1], color: LED_AMBER });
       }
       enRuns.push({ text: ".", color: LED_GREEN });
     }
@@ -928,15 +1101,37 @@
     "大宮": true
   };
 
+  var SSL_STATION_CODE_MAP = {
+    "大宮": "JS-24",
+    "浦和": "JS-23",
+    "赤羽": "JS-22",
+    "池袋": "JS-21",
+    "新宿": "JS-20",
+    "渋谷": "JS-19",
+    "恵比寿": "JS-18",
+    "大崎": "JS-17",
+    "武蔵小杉": "JS-15",
+    "横浜": "JS-13",
+    "戸塚": "JS-10",
+    "大船": "JS-09",
+    "北鎌倉": "JS-08",
+    "鎌倉": "JS-07",
+    "逗子": "JS-06"
+  };
+
   function isNorthLineHint(lineHint) {
     return lineHint === "utl" || lineHint === "utsunomiya" || lineHint === "takasaki";
   }
 
   // 路線・進行方向に応じた駅ナンバリング解決
-  // 上野東京ラインで宇都宮線・高崎線から東海道線へ直通する列車は、東京駅到着前（まもなく）まで JU-01、
-  // 停車して東海道線側案内へ切り替わった後は JT-01 とする（逆方向は JT-01 → JU-01）。
+  // - 湘南新宿ライン（coreTag === "ssl"）は大宮〜大船・逗子間で JS-24〜JS-06 を表示
+  // - 上野東京ラインで宇都宮線・高崎線から東海道線へ直通する列車は、東京駅到着前（まもなく）まで JU-01、
+  //   停車して東海道線側案内へ切り替わった後は JT-01 とする（逆方向は JT-01 → JU-01）。
   function resolveStationCode(meta, mode, ctx) {
     if (!meta) return "";
+    if (ctx && ctx.coreTag === "ssl" && SSL_STATION_CODE_MAP[meta.name]) {
+      return SSL_STATION_CODE_MAP[meta.name];
+    }
     var code = meta.code || "";
     if (meta.name !== "東京" || !ctx) return code;
 
@@ -1234,7 +1429,31 @@
           }
         };
       }
-      // 行先英語: 緑「For」と橙行先名の間に広めの空白を設けて中央揃え
+      // 行先英語: 128pxを超える長大駅名は上段2行折り返し、それ以外は緑「For」と橙行先名を中央揃え
+      var destLines = DEST_EN_LINES[dest.jp];
+      if (destLines && destLines.length >= 2) {
+        var forLine1 = [
+          { text: "For ", color: LED_GREEN },
+          { text: destLines[0], color: LED_AMBER }
+        ];
+        var forLine2 = [{ text: destLines[1], color: LED_AMBER }];
+        return {
+          slotName: "run_for_en",
+          layout: "center_stacked",
+          inTopStack: true,
+          numberingAlign: null,
+          topRuns: forLine1,
+          subLineRuns: forLine2,
+          suppressBottom: false,
+          topOpts: { scaleX: 1.0 },
+          spec: {
+            areaStartX: 2,
+            areaEndX: 126,
+            line1Runs: forLine1,
+            line2Runs: forLine2
+          }
+        };
+      }
       return {
         slotName: "run_for_en",
         layout: "center",
@@ -1387,6 +1606,7 @@
     getStationMeta: getStationMeta,
     resolveStationCode: resolveStationCode,
     DEST_EN_MAP: DEST_EN_MAP,
+    DEST_EN_LINES: DEST_EN_LINES,
     resolveDestination: resolveDestination,
     formatTransfersJp: formatTransfersJp,
     formatTransfersEn: formatTransfersEn,

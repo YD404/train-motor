@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
-<meta name="description" content="宇都宮線・高崎線・東海道線の車内2段式LED表示と実時刻ダイヤ連動モーター音を再現します。" />
+<meta name="description" content="JR東日本E231系1000番台の車内2段式LED表示と実時刻ダイヤ連動モーター音を再現します。" />
 <meta name="theme-color" content="#f7f5fc" media="(prefers-color-scheme: light)" />
 <meta name="theme-color" content="#191622" media="(prefers-color-scheme: dark)" />
 <meta name="mobile-web-app-capable" content="yes" />
@@ -15,7 +15,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="../icons/icon-192.png" />
 <link rel="apple-touch-icon" sizes="180x180" href="../icons/apple-touch-icon.png" />
 <link rel="manifest" href="../manifest.webmanifest" />
-<title>宇都宮・高崎・東海道線 車内LED・モーター音</title>
+<title>首都圏JR線 車内LED・モーター音</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&family=BIZ+UDMincho&display=swap" />
@@ -719,14 +719,14 @@
             <div class="tt-route-row">
               <span>都心</span>
               <div class="md-seg" role="group" aria-label="都心経由">
-                <button type="button" class="md-state" data-route-axis="core" data-route-val="utl" aria-pressed="true">上野東京</button>
-                <button type="button" class="md-state" data-route-axis="core" data-route-val="ssl" aria-pressed="false">湘南新宿</button>
+                <button type="button" class="md-state" data-route-axis="core" data-route-val="utl" aria-pressed="true">上野東京ライン</button>
+                <button type="button" class="md-state" data-route-axis="core" data-route-val="ssl" aria-pressed="false">湘南新宿ライン</button>
               </div>
             </div>
             <div class="tt-route-row">
               <span>南側</span>
               <div class="md-seg" role="group" aria-label="南側路線">
-                <button type="button" class="md-state" data-route-axis="south" data-route-val="tokaido" aria-pressed="true">沼津方面</button>
+                <button type="button" class="md-state" data-route-axis="south" data-route-val="tokaido" aria-pressed="true">東海道線</button>
                 <button type="button" class="md-state" data-route-axis="south" data-route-val="ito" aria-pressed="false">伊東線</button>
                 <button type="button" class="md-state" data-route-axis="south" data-route-val="yokosuka" aria-pressed="false">横須賀線</button>
               </div>
@@ -1454,8 +1454,7 @@
       el.innerHTML = st.direction === "down"
         ? '<svg viewBox="0 0 24 24"><path d="M19 12L6 4.5v15z"/></svg>'
         : '<svg viewBox="0 0 24 24"><path d="M5 12l13-7.5v15z"/></svg>';
-      var trainLabel = (st.trainNumber ? st.trainNumber + " " : "") +
-        st.typeLabel + " " + st.destinationLabel + "行き";
+      var trainLabel = formatTrainDisplayTitle(st, true);
       el.setAttribute(
         "aria-label",
         kind === "express" ? (trainLabel + "（長押しで時刻表）") : (trainLabel + "に乗車（長押しで時刻表）")
@@ -2362,14 +2361,14 @@
     var langGap = LedSpec.TIMING.SCROLL_LANG_GAP_MS || 1000;
     if (mode === "stop") {
       if (ctx.arrivedTerminal) return [];
-      var stopLine = LedSpec.buildLineGuide(ctx.dest.viaUenoTokyo, ctx.lineHint);
+      var stopLine = LedSpec.buildLineGuide(ctx.dest.viaUenoTokyo, ctx.lineHint, ctx.lineGuideOpts);
       return [
         { runs: stopLine.jpRuns, waitAfterMs: langGap },
         { runs: stopLine.enRuns, waitAfterMs: LedSpec.TIMING.SCROLL_PAUSE_MS }
       ];
     }
     if (mode === "run") {
-      var runLine = LedSpec.buildLineGuide(ctx.dest.viaUenoTokyo, ctx.lineHint);
+      var runLine = LedSpec.buildLineGuide(ctx.dest.viaUenoTokyo, ctx.lineHint, ctx.lineGuideOpts);
       var manner = LedSpec.buildMannerGuide();
       var alert = LedSpec.buildAlertGuide();
       var runIdles = LedSpec.TIMING.SCROLL_RUN_IDLE_MS_LIST || [12000, 16000, 18000];
@@ -2387,7 +2386,13 @@
         isTerminal: ctx.isTerminal,
         afterNextIdx: ctx.afterNextIdx,
         afterNextName: ctx.afterNextName,
-        afterNextIsTerminal: ctx.afterNextIsTerminal
+        afterNextIsTerminal: ctx.afterNextIsTerminal,
+        coreTag: ctx.coreTag,
+        northTag: ctx.northTag,
+        southTag: ctx.southTag,
+        direction: ctx.direction,
+        destName: ctx.dest.jp,
+        originName: ctx.originName
       });
       return [
         { runs: arr.jpRuns, waitAfterMs: langGap },
@@ -2419,7 +2424,7 @@
     var fontTag = (state.dotFontReady ? "D" : "F") + (state.minchoFontReady ? "M" : "m") + ":" + state.fontLoadRev;
 
     if (!ridingState) {
-      var idleLineName = (source && source.lineName) ? source.lineName.split("").join(" ") : "読 込 中";
+      var idleLineName = source ? "E231系1000番台" : "読 込 中";
       var idleSig = "idle:" + idleLineName + ":" + minStr + ":" + fontTag;
       if (lastLedSig === idleSig && !ledDirty) return false;
       lastLedSig = idleSig;
@@ -2461,12 +2466,23 @@
       : nextMeta.upExit;
     var isThisSideDoor = (exitSide === state.viewerDoorSide);
     var rawLineHint = ridingState.lineHint || null;
-    var lineHint = (rawLineHint && rawLineHint !== "tokaido" && rawLineHint !== "utl")
-      ? rawLineHint
-      : (ridingState.coreTag === "ssl" ? "shonan" : null);
-
     var modeInfo = LedSpec.determineLedMode(ridingState, curBlock, tSec, lastStopIdx);
     var mode = modeInfo.mode;
+    var lineGuideOpts = {
+      mode: mode,
+      hereName: hereName,
+      hereKm: ridingState.km,
+      fromName: ridingState.fromStationName || hereName,
+      fromKm: curBlock ? curBlock.kmFrom : ridingState.km,
+      direction: ridingState.direction,
+      coreTag: ridingState.coreTag || null,
+      northTag: ridingState.northTag || null,
+      southTag: ridingState.southTag || null,
+      typeLabel: ridingState.typeLabel || "普通",
+      rawLineHint: rawLineHint,
+      viaUenoTokyo: dest.viaUenoTokyo
+    };
+    var lineHint = rawLineHint;
 
     // モード切替時に上下段無表示（1〜2秒）を挟み、ブランク明けから先頭項目で開始する
     var modeStationKey = mode === "stop" ? (hereName || hereIdx) : (nextName || nextIdx);
@@ -2523,7 +2539,12 @@
     var isDoorNoticeActive = LedSpec.isApproachDoorSlot(mode, effectiveApproachElapsedSec);
 
     // 下段スクロール状態更新
-    var scrollCtxKey = fontTag + "|" + modeTag + "|" + (afterNextName || afterNextIdx) + "|" + (dest.viaUenoTokyo ? "U" : "T") + "|" + (lineHint || "");
+    var scrollCtxKey = fontTag + "|" + modeTag + "|" + (afterNextName || afterNextIdx) + "|" +
+      (dest.viaUenoTokyo ? "U" : "T") + "|" + (lineHint || "") + "|" +
+      (lineGuideOpts.coreTag || "") + "|" + (lineGuideOpts.northTag || "") + "|" +
+      (lineGuideOpts.southTag || "") + "|" + (lineGuideOpts.direction || "") + "|" +
+      (lineGuideOpts.typeLabel || "") + "|" + (lineGuideOpts.fromName || "") + "|" +
+      (lineGuideOpts.hereName || "");
 
     if (mode === "emergency") {
       scrollState.contextKey = scrollCtxKey;
@@ -2542,6 +2563,12 @@
         isTerminal: modeInfo.isTerminal,
         arrivedTerminal: !!ridingState.arrivedTerminal,
         lineHint: lineHint,
+        lineGuideOpts: lineGuideOpts,
+        coreTag: ridingState.coreTag || null,
+        northTag: ridingState.northTag || null,
+        southTag: ridingState.southTag || null,
+        direction: ridingState.direction || null,
+        originName: ridingState.originLabel || null,
         dest: dest
       });
       if (isDoorNoticeActive) {
@@ -2600,6 +2627,7 @@
       nextName: nextName,
       fromStationName: ridingState.arrivedTerminal ? (prevBlockFromName || ridingState.fromStationName || null) : (ridingState.fromStationName || null),
       lineHint: rawLineHint,
+      coreTag: ridingState.coreTag || null,
       arrivedTerminal: !!ridingState.arrivedTerminal,
       dest: dest,
       isThisSideDoor: isThisSideDoor,
@@ -2809,12 +2837,17 @@
     return pad(Math.floor(s / 3600)) + ":" + pad(Math.floor((s % 3600) / 60));
   }
 
+  function formatTrainDisplayTitle(info, includeNumber) {
+    var head = info.trainName && info.trainName !== info.typeLabel
+      ? info.trainName
+      : (info.typeLabel || "普通");
+    var dest = info.destinationLabel || (info.stops && info.stops.length ? info.stops[info.stops.length - 1].name : "");
+    var numPrefix = (includeNumber && info.trainNumber) ? (info.trainNumber + " ") : "";
+    return numPrefix + head + " " + dest + "行き";
+  }
+
   function buildTrainTitle(sch) {
-    var head = sch.trainName && sch.trainName !== sch.typeLabel
-      ? sch.trainName
-      : (sch.typeLabel || "普通");
-    var dest = sch.destinationLabel || (sch.stops.length ? sch.stops[sch.stops.length - 1].name : "");
-    return head + " " + dest + "行き";
+    return formatTrainDisplayTitle(sch, false);
   }
 
   function renderTrainInfoModal(tSec, shouldScrollToCurrent) {

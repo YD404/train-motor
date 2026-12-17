@@ -45,6 +45,116 @@ Stations.STATIONS.forEach((st, i) => {
   assertEq(yokosuka.jp, "この電車は、横須賀線です。", "路線案内(横須賀線・日)");
   assertEq(yokosuka.en, "This is a Yokosuka line train.", "路線案内(横須賀線・英)");
 
+  // 実車確認済み・区間別路線案内切替
+  const sslZushiRapidKoganei = LedSpec.buildLineGuide(false, "utsunomiya", {
+    mode: "stop", hereName: "小金井", hereKm: -88.1, direction: "down",
+    coreTag: "ssl", northTag: "utsunomiya", southTag: "yokosuka", typeLabel: "快速"
+  });
+  assertEq(
+    sslZushiRapidKoganei.jp,
+    "この電車は、湘南新宿ライン、横須賀線直通、快速です。横須賀線内は各駅に止まります。",
+    "湘南新宿ライン快速 逗子行 小金井停車中(日)"
+  );
+  assertEq(
+    sslZushiRapidKoganei.en,
+    "This is a Shōnan-Shinjuku line rapid service train via the Yokosuka line. This train will be stopping at all stations on the Yokosuka line.",
+    "湘南新宿ライン快速 逗子行 小金井停車中(英)"
+  );
+  assert(
+    sslZushiRapidKoganei.jpRuns.some(r => r.text === "快速" && r.color === LedSpec.LED_RED) &&
+    sslZushiRapidKoganei.enRuns.some(r => r.text === "rapid" && r.color === LedSpec.LED_RED),
+    "快速は日英とも赤字表示"
+  );
+
+  const sslTokaidoAfterOfuna = LedSpec.buildLineGuide(false, "tokaido", {
+    mode: "run", fromName: "大船", fromKm: 46.5, direction: "down",
+    coreTag: "ssl", northTag: "takasaki", southTag: "tokaido", typeLabel: "快速"
+  });
+  assertEq(sslTokaidoAfterOfuna.jp, "この電車は、東海道線です。", "湘南新宿ライン快速 大船以南(日)");
+
+  const sslTokaidoSpecialAfterOfuna = LedSpec.buildLineGuide(false, "tokaido", {
+    mode: "run", fromName: "大船", fromKm: 46.5, direction: "down",
+    coreTag: "ssl", northTag: "takasaki", southTag: "tokaido", typeLabel: "特別快速"
+  });
+  assertEq(sslTokaidoSpecialAfterOfuna.jp, "この電車は、東海道線、特別快速です。", "湘南新宿ライン特別快速 大船以南(日)");
+  assert(
+    sslTokaidoSpecialAfterOfuna.enRuns.some(r => r.text === "special rapid" && r.color === LedSpec.LED_RED),
+    "特別快速は赤字表示"
+  );
+
+  const sslNorthAtOmiya = LedSpec.buildLineGuide(false, "utl", {
+    mode: "stop", hereName: "大宮", hereKm: -30.3, direction: "up",
+    coreTag: "ssl", northTag: "takasaki", southTag: "tokaido", typeLabel: "普通"
+  });
+  assertEq(sslNorthAtOmiya.jp, "この電車は、高崎線です。", "湘南新宿ライン北行 大宮停車後は高崎線");
+
+  const utlDownBeforeTokyo = LedSpec.buildLineGuide(true, "utl", {
+    mode: "stop", hereName: "上野", hereKm: -3.6, direction: "down",
+    coreTag: "utl", northTag: "utsunomiya", southTag: "tokaido", typeLabel: "普通"
+  });
+  assertEq(utlDownBeforeTokyo.jp, "この電車は、上野東京ライン、東海道線直通です。", "上野東京ライン南行 上野停車中");
+
+  const utlDownAtTokyo = LedSpec.buildLineGuide(true, "tokaido", {
+    mode: "stop", hereName: "東京", hereKm: 0, direction: "down",
+    coreTag: "utl", northTag: "utsunomiya", southTag: "tokaido", typeLabel: "普通"
+  });
+  assertEq(utlDownAtTokyo.jp, "この電車は、東海道線です。", "上野東京ライン南行 東京停車後に東海道線へ切替");
+
+  const utlNorthAtOfuna = LedSpec.buildLineGuide(true, "tokaido", {
+    mode: "stop", hereName: "大船", hereKm: 46.5, direction: "up",
+    coreTag: "utl", northTag: "takasaki", southTag: "tokaido", typeLabel: "普通"
+  });
+  assertEq(utlNorthAtOfuna.jp, "この電車は、上野東京ライン、高崎線直通です。", "上野東京ライン北行 大船停車中(日)");
+  assertEq(utlNorthAtOfuna.en, "This is an Ueno-Tōkyō line train via the Takasaki line.", "上野東京ライン北行 大船停車中(英)");
+
+  const uenoTakasakiOnly = LedSpec.buildLineGuide(false, "utl", {
+    mode: "run", fromName: "上野", fromKm: -3.6, direction: "up",
+    coreTag: "utl", northTag: "takasaki", southTag: null, typeLabel: "普通"
+  });
+  assertEq(uenoTakasakiOnly.jp, "この電車は、高崎線です。", "上野発高崎線は上野〜尾久でも高崎線表示");
+
+  const uenoUtsunomiyaOnly = LedSpec.buildLineGuide(false, "utl", {
+    mode: "run", fromName: "上野", fromKm: -3.6, direction: "up",
+    coreTag: "utl", northTag: "utsunomiya", southTag: null, typeLabel: "普通"
+  });
+  assertEq(uenoUtsunomiyaOnly.jp, "この電車は、宇都宮線です。", "上野発宇都宮線は上野〜大宮でも宇都宮線表示");
+
+  // 境界駅の動的乗換案内（自系統除外）
+  const akabaneUtlSouth = LedSpec.buildArrivalGuide("赤羽", { coreTag: "utl", direction: "down" });
+  assertEq(
+    akabaneUtlSouth.jp,
+    "まもなく赤羽です。京浜東北線、湘南新宿ライン、埼京線はお乗り換えです。",
+    "赤羽 UTL南行 乗換案内"
+  );
+  const akabaneSslSouth = LedSpec.buildArrivalGuide("赤羽", { coreTag: "ssl", direction: "down" });
+  assertEq(
+    akabaneSslSouth.jp,
+    "まもなく赤羽です。京浜東北線、宇都宮線、上野東京ライン、埼京線はお乗り換えです。",
+    "赤羽 SSL南行 乗換案内"
+  );
+  const akabaneNorth = LedSpec.buildArrivalGuide("赤羽", { coreTag: "utl", direction: "up" });
+  assertEq(akabaneNorth.jp, "まもなく赤羽です。京浜東北線、埼京線はお乗り換えです。", "赤羽 北行 乗換案内");
+
+  const ofunaSslZushi = LedSpec.buildArrivalGuide("大船", { coreTag: "ssl", southTag: "yokosuka" });
+  assertEq(
+    ofunaSslZushi.jp,
+    "まもなく大船です。東海道線、根岸線、湘南モノレールはお乗り換えです。",
+    "大船 SSL逗子系統 乗換案内"
+  );
+
+  const atamiForNumazu = LedSpec.buildArrivalGuide("熱海", { southTag: "tokaido", destName: "沼津" });
+  assertEq(atamiForNumazu.jp, "まもなく熱海です。新幹線、伊東線はお乗り換えです。", "熱海 沼津行 乗換案内");
+
+  const atamiForIto = LedSpec.buildArrivalGuide("熱海", { southTag: "ito", destName: "伊東" });
+  assertEq(atamiForIto.jp, "まもなく熱海です。新幹線、東海道線 三島・沼津方面はお乗り換えです。", "熱海 伊東行 乗換案内");
+
+  // 行先解決（中黒駅名・未登録駅誤爆防止）
+  const manzaDest = LedSpec.resolveDestination("万座・鹿沢口", 0, false);
+  assertEq(manzaDest.jp, "万座・鹿沢口", "万座・鹿沢口の中黒を保持");
+  assertEq(manzaDest.en, "Manza-Kazawaguchi", "万座・鹿沢口の英語解決");
+  const isesakiDest = LedSpec.resolveDestination("伊勢崎", 0, false);
+  assertEq(isesakiDest.en, "Isesaki", "伊勢崎がTōkyōに化けない");
+
   // 東京（下り・次駅 新橋）
   const tokyo = LedSpec.buildArrivalGuide(0, { isTerminal: false, afterNextIdx: 1, afterNextIsTerminal: false });
   assertEq(
@@ -300,6 +410,31 @@ function runsText(runs) { return (runs || []).map(r => r.text).join(""); }
     });
     assertEq(runsText(tokaidoToUtlStop.subLineRuns), "(JU-01)", "新橋→東京直通 東京停車後は (JU-01) へ切替");
 
+    // 湘南新宿ライン JS 駅ナンバリング切替（大宮〜大船・逗子）
+    for (const [stName, expectedCode] of [
+      ["大宮", "(JS-24)"],
+      ["浦和", "(JS-23)"],
+      ["赤羽", "(JS-22)"],
+      ["横浜", "(JS-13)"],
+      ["戸塚", "(JS-10)"],
+      ["大船", "(JS-09)"],
+      ["北鎌倉", "(JS-08)"],
+      ["鎌倉", "(JS-07)"],
+      ["逗子", "(JS-06)"],
+      ["藤沢", "(JT-08)"]
+    ]) {
+      const sslStop = LedSpec.buildTopDisplay("stop", {
+        stationName: stName, nextName: stName, coreTag: "ssl", dest, cycleSlot: 1
+      });
+      assertEq(runsText(sslStop.subLineRuns), expectedCode, `湘南新宿ライン ${stName} 駅番号 ${expectedCode}`);
+    }
+
+    // 東鷲宮（宇都宮線）：2行折り返し
+    const washiRunEn = LedSpec.buildTopDisplay("run", { stationName: "久喜", nextName: "東鷲宮", dest: destUts, cycleSlot: 1 });
+    assertEq(washiRunEn.layout, "split_stacked", "東鷲宮 走行中英語は2行折り返し");
+    assertEq(runsText(washiRunEn.topRuns), "Next Higashi-", "東鷲宮 走行中 1行目");
+    assertEq(runsText(washiRunEn.subLineRuns), "Washinomiya", "東鷲宮 走行中 2行目");
+
     // 伊東線 宇佐美（JT-25）
     const usamiRunEn = LedSpec.buildTopDisplay("run", { stationName: "網代", nextName: "宇佐美", dest: LedSpec.resolveDestination("伊東", 20), cycleSlot: 1 });
     assertEq(runsText(usamiRunEn.topRuns), "Next Usami", "伊東線 宇佐美 走行中英語");
@@ -520,6 +655,22 @@ function runsText(runs) { return (runs || []).map(r => r.text).join(""); }
     LedSpec.buildLineGuide(false, "ito").en,
     LedSpec.buildLineGuide(false, "yokosuka").en,
     LedSpec.buildLineGuide(false, "izukyu").en,
+    LedSpec.buildLineGuide(false, "utsunomiya", {
+      mode: "stop", hereName: "小金井", hereKm: -88.1, direction: "down",
+      coreTag: "ssl", northTag: "utsunomiya", southTag: "yokosuka", typeLabel: "快速"
+    }).en,
+    LedSpec.buildLineGuide(false, "tokaido", {
+      mode: "run", fromName: "大船", fromKm: 46.5, direction: "down",
+      coreTag: "ssl", northTag: "takasaki", southTag: "tokaido", typeLabel: "特別快速"
+    }).en,
+    LedSpec.buildLineGuide(true, "tokaido", {
+      mode: "stop", hereName: "大船", hereKm: 46.5, direction: "up",
+      coreTag: "utl", northTag: "takasaki", southTag: "tokaido", typeLabel: "普通"
+    }).en,
+    LedSpec.buildLineGuide(true, "tokaido", {
+      mode: "stop", hereName: "大船", hereKm: 46.5, direction: "up",
+      coreTag: "utl", northTag: "utsunomiya", southTag: "tokaido", typeLabel: "普通"
+    }).en,
     LedSpec.buildMannerGuide().en,
     LedSpec.buildAlertGuide().en,
     "Tōkaidō Line Delay"
@@ -577,10 +728,18 @@ function runsText(runs) { return (runs || []).map(r => r.text).join(""); }
     assert(LedFonts.measureCompact8Text(`(${m.code}) soon`) <= 124, `COMPACT_8 soon幅超過: "(${m.code}) soon"`);
     assert(LedFonts.measureKanaHalfText(m.kana, 1) <= 102, `KANA_HALF 幅超過: "${m.kana}"`);
   }
-  for (const destEn of Object.values(LedSpec.DEST_EN_MAP)) {
-    allEnglishStrings.push(`For ${destEn}`);
-    const w = LedFonts.measureBitmapText(`For ${destEn}`, "morio");
-    assert(w <= 128, `行先上段幅超過: "For ${destEn}" = ${w}px > 128px`);
+  for (const [destJp, destEn] of Object.entries(LedSpec.DEST_EN_MAP)) {
+    const destLines = LedSpec.DEST_EN_LINES && LedSpec.DEST_EN_LINES[destJp];
+    if (destLines && destLines.length >= 2) {
+      allCompact8Strings.push(`For ${destLines[0]}`, destLines[1]);
+      const w1 = LedFonts.measureCompact8Text(`For ${destLines[0]}`);
+      const w2 = LedFonts.measureCompact8Text(destLines[1]);
+      assert(w1 <= 124 && w2 <= 124, `行先上段2行幅超過: "${destJp}" = ${w1}px / ${w2}px > 124px`);
+    } else {
+      allEnglishStrings.push(`For ${destEn}`);
+      const w = LedFonts.measureBitmapText(`For ${destEn}`, "morio");
+      assert(w <= 128, `行先上段幅超過: "For ${destEn}" = ${w}px > 128px`);
+    }
   }
 
   const missingMorio = new Set();

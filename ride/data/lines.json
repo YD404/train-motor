@@ -559,7 +559,7 @@
       "core": {
         "utl": {
           "label": "上野東京ライン",
-          "shortLabel": "東京経由",
+          "shortLabel": "上野東京ライン",
           "lineTag": "utl",
           "colorKey": "utl",
           "stations": [
@@ -573,7 +573,7 @@
         },
         "ssl": {
           "label": "湘南新宿ライン",
-          "shortLabel": "湘南新宿",
+          "shortLabel": "湘南新宿ライン",
           "lineTag": "shonan",
           "colorKey": "ssl",
           "stations": [
@@ -589,7 +589,7 @@
       "south": {
         "tokaido": {
           "label": "東海道線（沼津）",
-          "shortLabel": "沼津方面",
+          "shortLabel": "東海道線",
           "lineTag": "tokaido",
           "colorKey": "tokaido",
           "stations": [

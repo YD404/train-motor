@@ -254,6 +254,38 @@
     return parts.join("|");
   }
 
+  function joinTrainNames(a, b, typeLabel) {
+    if (!a) return b || "";
+    if (!b || a === b) return a;
+    var prefix = typeLabel ? (typeLabel + " ") : "";
+    var cleanB = (prefix && b.indexOf(prefix) === 0) ? b.slice(prefix.length) : b;
+    return joinUniqueLabels(a, cleanB);
+  }
+
+  function inferSouthTag(stops, coreTag, northTag) {
+    var hasIzukyu = false;
+    var hasIto = false;
+    var hasYokosuka = false;
+    var hasTokaido = false;
+    for (var i = 0; i < (stops || []).length; i++) {
+      var s = stops[i];
+      if (s.line === "izukyu") hasIzukyu = true;
+      else if (s.line === "ito") hasIto = true;
+      else if (s.line === "yokosuka") hasYokosuka = true;
+      else if (s.line === "tokaido") {
+        if (coreTag === "ssl" ? s.km > 46.6 : s.km > 0.1) {
+          hasTokaido = true;
+        }
+      }
+    }
+    if (hasIzukyu) return "izukyu";
+    if (hasIto) return "ito";
+    if (hasYokosuka) return "yokosuka";
+    if (hasTokaido) return "tokaido";
+    if (coreTag === "ssl" && northTag === "utsunomiya") return "yokosuka";
+    return null;
+  }
+
   function joinUniqueLabels(a, b) {
     if (!a) return b || "";
     if (!b || a === b) return a;
@@ -330,7 +362,7 @@
           var existing = projected[coupledIndex[sig]];
           existing.destinationLabel = joinUniqueLabels(existing.destinationLabel, destLabel);
           if (trainName && existing.trainName !== trainName) {
-            existing.trainName = joinUniqueLabels(existing.trainName, trainName);
+            existing.trainName = joinTrainNames(existing.trainName, trainName, existing.typeLabel);
           }
           continue;
         }
@@ -708,6 +740,9 @@
     st.originLabel = pt.originLabel;
     st.destinationLabel = pt.destinationLabel;
     st.viaUenoTokyo = pt.viaUenoTokyo;
+    st.coreTag = pt.coreTag || null;
+    st.northTag = pt.northTag || null;
+    st.southTag = pt.southTag || null;
     st.direction = pt.direction;
     return st;
   }
@@ -1721,6 +1756,7 @@
 
     pt.coreTag = entry.coreTag || null;
     pt.northTag = entry.northTag || null;
+    pt.southTag = inferSouthTag(entry.stops, pt.coreTag, pt.northTag);
     pt.operationNote = entry.operationNote || "";
     pt.scheduleStops = entry.stops.map(function (s, idx) {
       var blkFrom = idx < pt.blocks.length ? pt.blocks[idx] : null;
@@ -1785,7 +1821,7 @@
             var ex = tokFiltered[coupledMap[sig]];
             ex.destination = joinUniqueLabels(ex.destination, rt.destination);
             if (rt.trainName && ex.trainName !== rt.trainName) {
-              ex.trainName = joinUniqueLabels(ex.trainName, rt.trainName);
+              ex.trainName = joinTrainNames(ex.trainName, rt.trainName, ex.typeLabel || rt.trainType);
             }
             return;
           }
@@ -2015,6 +2051,7 @@
         viaUenoTokyo: pt.viaUenoTokyo,
         coreTag: pt.coreTag,
         northTag: pt.northTag,
+        southTag: pt.southTag,
         operationNote: pt.operationNote,
         direction: pt.direction,
         stops: pt.scheduleStops
