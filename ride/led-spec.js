@@ -949,17 +949,38 @@
     };
   }
 
+  // 列車運行情報（VIS提供時）の表示設定定数（実車未確認項目を1箇所で切替可能にする）
+  var VIS_CONFIG = {
+    bodyColor: LED_AMBER,
+    headingSpace: "\u3000",
+    afterBlankMs: 1200,
+    interruptBlankMs: 450,
+    multiMode: "separate",
+    maxItems: 5
+  };
+
   // 列車運行情報（VIS提供時）フォーマット
-  function buildVisInfo(lineJp, lineEn, eventJp, eventEn, detailJp) {
-    var heading = "【" + lineJp + " " + eventJp + " " + lineEn + " " + eventEn + "】";
-    var full = heading + (detailJp ? " " + detailJp : "");
+  // 「【<路線名> <状況> <英語路線名> <英語状況>】　<日本語本文>」（英語本文なし）
+  function buildVisInfo(lineJp, lineEn, eventJp, eventEn, detailJp, opts) {
+    var o = opts || {};
+    var headingParts = [lineJp, eventJp, lineEn, eventEn].filter(function (s) {
+      return s != null && String(s).trim() !== "";
+    });
+    var heading = "【" + headingParts.join(" ") + "】";
+    var space = o.headingSpace != null ? o.headingSpace : VIS_CONFIG.headingSpace;
+    var bodyColor = o.bodyColor != null ? o.bodyColor : VIS_CONFIG.bodyColor;
+    var cleanDetail = detailJp ? String(detailJp).trim() : "";
+    var full = heading + (cleanDetail ? (space + cleanDetail) : "");
+    var runs = [{ text: heading, color: LED_RED }];
+    if (cleanDetail) {
+      runs.push({ text: space + cleanDetail, color: bodyColor });
+    }
     return {
       heading: heading,
+      detailJp: cleanDetail,
       text: full,
-      runs: [
-        { text: heading, color: LED_RED },
-        { text: detailJp ? " " + detailJp : "", color: LED_AMBER }
-      ]
+      runs: runs,
+      waitAfterMs: o.waitAfterMs != null ? o.waitAfterMs : VIS_CONFIG.afterBlankMs
     };
   }
 
@@ -1614,6 +1635,7 @@
     buildArrivalGuide: buildArrivalGuide,
     buildMannerGuide: buildMannerGuide,
     buildAlertGuide: buildAlertGuide,
+    VIS_CONFIG: VIS_CONFIG,
     buildVisInfo: buildVisInfo,
     buildEmergencyNotice: buildEmergencyNotice,
     determineLedMode: determineLedMode,

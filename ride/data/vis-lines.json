@@ -1,0 +1,217 @@
+{
+  "schemaVersion": "1.0",
+  "scopeDescription": "関東の私鉄・JR東日本首都圏エリア・東京発着新幹線・相互乗り入れ先JR区間（東海道線は沼津まで等）",
+  "normalKeywords": [
+    "平常運転",
+    "平常通り運転",
+    "平常どおり運転",
+    "通常運転",
+    "現在、運行情報はありません",
+    "列車に遅れや運休はありません",
+    "15分以上の遅れはありません",
+    "30分以上の遅れはありません"
+  ],
+  "statusMap": [
+    { "key": "suspended", "match": ["運転見合わせ", "見合わせ", "見合せて"], "jp": "運転見合わせ", "en": "Service suspended", "priority": 100 },
+    { "key": "delay", "match": ["遅れ", "遅延", "ダイヤ乱れ", "ダイヤが乱れ"], "jp": "遅延", "en": "Delay", "priority": 80 },
+    { "key": "partial_cancel", "match": ["一部運休", "運休"], "jp": "一部運休", "en": "Partial suspension", "priority": 70 },
+    { "key": "through_stop", "match": ["直通運転中止", "直通運転を中止"], "jp": "直通運転中止", "en": "Through service suspended", "priority": 60 },
+    { "key": "resumed", "match": ["運転再開", "運転を再開"], "jp": "運転再開", "en": "Operation resumed", "priority": 50 },
+    { "key": "info", "match": ["振替輸送", "お知らせ", "変更"], "jp": "運行情報", "en": "Service info", "priority": 10 }
+  ],
+  "lines": [
+    { "odptRailway": "odpt.Railway:JR-East.Tokaido", "operator": "odpt.Operator:JR-East", "category": "jr-east-kanto", "jp": "東海道線", "en": "Tōkaidō Line", "priority": 100 },
+    { "odptRailway": "odpt.Railway:JR-East.Utsunomiya", "operator": "odpt.Operator:JR-East", "category": "jr-east-kanto", "jp": "宇都宮線", "en": "Utsunomiya Line", "priority": 98 },
+    { "odptRailway": "odpt.Railway:JR-East.Takasaki", "operator": "odpt.Operator:JR-East", "category": "jr-east-kanto", "jp": "高崎線", "en": "Takasaki Line", "priority": 98 },
+    { "odptRailway": "odpt.Railway:JR-East.ShonanShinjuku", "operator": "odpt.Operator:JR-East", "category": "jr-east-kanto", "jp": "湘南新宿ライン", "en": "Shōnan-Shinjuku Line", "priority": 96 },
+    { "odptRailway": "odpt.Railway:JR-East.UenoTokyo", "operator": "odpt.Operator:JR-East", "category": "jr-east-kanto", "jp": "上野東京ライン", "en": "Ueno-Tōkyō Line", "priority": 96 },
+    { "odptRailway": "odpt.Railway:JR-East.Yokosuka", "operator": "odpt.Operator:JR-East", "category": "jr-east-kanto", "jp": "横須賀線", "en": "Yokosuka Line", "priority": 95 },
+    { "odptRailway": "odpt.Railway:JR-East.SobuRapid", "operator": "odpt.Operator:JR-East", "category": "jr-east-kanto", "jp": "総武快速線", "en": "Sōbu Line(Rapid)", "priority": 94 },
+    { "odptRailway": "odpt.Railway:JR-East.Ito", "operator": "odpt.Operator:JR-East", "category": "jr-east-kanto", "jp": "伊東線", "en": "Itō Line", "priority": 94 },
+    { "odptRailway": "odpt.Railway:JR-East.Yamanote", "operator": "odpt.Operator:JR-East", "category": "jr-east-kanto", "jp": "山手線", "en": "Yamanote Line", "priority": 92 },
+    { "odptRailway": "odpt.Railway:JR-East.KeihinTohokuNegishi", "aliases": ["odpt.Railway:JR-East.KeihinTohoku", "odpt.Railway:JR-East.Negishi"], "operator": "odpt.Operator:JR-East", "category": "jr-east-kanto", "jp": "京浜東北線", "en": "Keihin-Tōhoku Line", "priority": 92 },
+    { "odptRailway": "odpt.Railway:JR-East.ChuoRapid", "operator": "odpt.Operator:JR-East", "category": "jr-east-kanto", "jp": "中央線快速電車", "en": "Chūō Line(Rapid)", "priority": 90 },
+    { "odptRailway": "odpt.Railway:JR-East.ChuoSobuLocal", "operator": "odpt.Operator:JR-East", "category": "jr-east-kanto", "jp": "中央・総武各駅停車", "en": "Chūō Sōbu Line(Local)", "priority": 90 },
+    { "odptRailway": "odpt.Railway:JR-East.Chuo", "operator": "odpt.Operator:JR-East", "category": "jr-east-kanto", "jp": "中央本線", "en": "Chūō Line", "priority": 86 },
+    { "odptRailway": "odpt.Railway:JR-East.Ome", "operator": "odpt.Operator:JR-East", "category": "jr-east-kanto", "jp": "青梅線", "en": "Ōme Line", "priority": 84 },
+    { "odptRailway": "odpt.Railway:JR-East.Itsukaichi", "operator": "odpt.Operator:JR-East", "category": "jr-east-kanto", "jp": "五日市線", "en": "Itsukaichi Line", "priority": 80 },
+    { "odptRailway": "odpt.Railway:JR-East.SaikyoKawagoe", "aliases": ["odpt.Railway:JR-East.Saikyo", "odpt.Railway:JR-East.Kawagoe"], "operator": "odpt.Operator:JR-East", "category": "jr-east-kanto", "jp": "埼京線", "en": "Saikyō Line", "priority": 88 },
+    { "odptRailway": "odpt.Railway:JR-East.JobanRapid", "operator": "odpt.Operator:JR-East", "category": "jr-east-kanto", "jp": "常磐線快速電車", "en": "Jōban Line(Rapid)", "priority": 88 },
+    { "odptRailway": "odpt.Railway:JR-East.JobanLocal", "operator": "odpt.Operator:JR-East", "category": "jr-east-kanto", "jp": "常磐線各駅停車", "en": "Jōban Line(Local)", "priority": 86 },
+    { "odptRailway": "odpt.Railway:JR-East.Joban", "operator": "odpt.Operator:JR-East", "category": "jr-east-kanto", "jp": "常磐線", "en": "Jōban Line", "priority": 86 },
+    { "odptRailway": "odpt.Railway:JR-East.Keiyo", "operator": "odpt.Operator:JR-East", "category": "jr-east-kanto", "jp": "京葉線", "en": "Keiyō Line", "priority": 88 },
+    { "odptRailway": "odpt.Railway:JR-East.Musashino", "operator": "odpt.Operator:JR-East", "category": "jr-east-kanto", "jp": "武蔵野線", "en": "Musashino Line", "priority": 86 },
+    { "odptRailway": "odpt.Railway:JR-East.Nambu", "aliases": ["odpt.Railway:JR-East.NambuBranch"], "operator": "odpt.Operator:JR-East", "category": "jr-east-kanto", "jp": "南武線", "en": "Nambu Line", "priority": 88 },
+    { "odptRailway": "odpt.Railway:JR-East.Yokohama", "operator": "odpt.Operator:JR-East", "category": "jr-east-kanto", "jp": "横浜線", "en": "Yokohama Line", "priority": 88 },
+    { "odptRailway": "odpt.Railway:JR-East.Sagami", "operator": "odpt.Operator:JR-East", "category": "jr-east-kanto", "jp": "相模線", "en": "Sagami Line", "priority": 86 },
+    { "odptRailway": "odpt.Railway:JR-East.Tsurumi", "operator": "odpt.Operator:JR-East", "category": "jr-east-kanto", "jp": "鶴見線", "en": "Tsurumi Line", "priority": 82 },
+    { "odptRailway": "odpt.Railway:JR-East.Hachiko", "operator": "odpt.Operator:JR-East", "category": "jr-east-kanto", "jp": "八高線", "en": "Hachikō Line", "priority": 80 },
+    { "odptRailway": "odpt.Railway:JR-East.Sobu", "operator": "odpt.Operator:JR-East", "category": "jr-east-kanto", "jp": "総武本線", "en": "Sōbu Line", "priority": 82 },
+    { "odptRailway": "odpt.Railway:JR-East.Narita", "aliases": ["odpt.Railway:JR-East.NaritaAirportBranch", "odpt.Railway:JR-East.NaritaAbikoBranch"], "operator": "odpt.Operator:JR-East", "category": "jr-east-kanto", "jp": "成田線", "en": "Narita Line", "priority": 82 },
+    { "odptRailway": "odpt.Railway:JR-East.Uchibo", "operator": "odpt.Operator:JR-East", "category": "jr-east-kanto", "jp": "内房線", "en": "Uchibō Line", "priority": 80 },
+    { "odptRailway": "odpt.Railway:JR-East.Sotobo", "operator": "odpt.Operator:JR-East", "category": "jr-east-kanto", "jp": "外房線", "en": "Sotobō Line", "priority": 80 },
+    { "odptRailway": "odpt.Railway:JR-East.Togane", "operator": "odpt.Operator:JR-East", "category": "jr-east-kanto", "jp": "東金線", "en": "Tōgane Line", "priority": 78 },
+    { "odptRailway": "odpt.Railway:JR-East.Kashima", "operator": "odpt.Operator:JR-East", "category": "jr-east-kanto", "jp": "鹿島線", "en": "Kashima Line", "priority": 76 },
+    { "odptRailway": "odpt.Railway:JR-East.Kururi", "operator": "odpt.Operator:JR-East", "category": "jr-east-kanto", "jp": "久留里線", "en": "Kururi Line", "priority": 76 },
+    { "odptRailway": "odpt.Railway:JR-East.Mito", "operator": "odpt.Operator:JR-East", "category": "jr-east-kanto", "jp": "水戸線", "en": "Mito Line", "priority": 78 },
+    { "odptRailway": "odpt.Railway:JR-East.Ryomo", "operator": "odpt.Operator:JR-East", "category": "jr-east-kanto", "jp": "両毛線", "en": "Ryōmō Line", "priority": 82 },
+    { "odptRailway": "odpt.Railway:JR-East.Nikko", "operator": "odpt.Operator:JR-East", "category": "jr-east-kanto", "jp": "日光線", "en": "Nikkō Line", "priority": 78 },
+    { "odptRailway": "odpt.Railway:JR-East.Karasuyama", "operator": "odpt.Operator:JR-East", "category": "jr-east-kanto", "jp": "烏山線", "en": "Karasuyama Line", "priority": 76 },
+    { "odptRailway": "odpt.Railway:JR-East.Joetsu", "operator": "odpt.Operator:JR-East", "category": "jr-east-kanto", "jp": "上越線", "en": "Jōetsu Line", "priority": 80 },
+    { "odptRailway": "odpt.Railway:JR-East.Agatsuma", "operator": "odpt.Operator:JR-East", "category": "jr-east-kanto", "jp": "吾妻線", "en": "Agatsuma Line", "priority": 78 },
+    { "odptRailway": "odpt.Railway:JR-East.Shinetsu", "operator": "odpt.Operator:JR-East", "category": "jr-east-kanto", "jp": "信越本線", "en": "Shin-etsu Line", "priority": 78 },
+
+    { "odptRailway": "odpt.Railway:JR-Central.TokaidoShinkansen", "operator": "odpt.Operator:JR-Central", "category": "shinkansen-tokyo", "jp": "東海道新幹線", "en": "Tōkaidō Shinkansen", "priority": 95 },
+    { "odptRailway": "odpt.Railway:JR-East.TohokuShinkansen", "operator": "odpt.Operator:JR-East", "category": "shinkansen-tokyo", "jp": "東北新幹線", "en": "Tōhoku Shinkansen", "priority": 94 },
+    { "odptRailway": "odpt.Railway:JR-East.AkitaShinkansen", "operator": "odpt.Operator:JR-East", "category": "shinkansen-tokyo", "jp": "秋田新幹線", "en": "Akita Shinkansen", "priority": 90 },
+    { "odptRailway": "odpt.Railway:JR-East.YamagataShinkansen", "operator": "odpt.Operator:JR-East", "category": "shinkansen-tokyo", "jp": "山形新幹線", "en": "Yamagata Shinkansen", "priority": 90 },
+    { "odptRailway": "odpt.Railway:JR-East.JoetsuShinkansen", "operator": "odpt.Operator:JR-East", "category": "shinkansen-tokyo", "jp": "上越新幹線", "en": "Jōetsu Shinkansen", "priority": 92 },
+    { "odptRailway": "odpt.Railway:JR-East.HokurikuShinkansen", "aliases": ["odpt.Railway:JR-West.HokurikuShinkansen"], "operator": "odpt.Operator:JR-East", "category": "shinkansen-tokyo", "jp": "北陸新幹線", "en": "Hokuriku Shinkansen", "priority": 92 },
+
+    {
+      "odptRailway": "odpt.Railway:JR-Central.Tokaido",
+      "operator": "odpt.Operator:JR-Central",
+      "category": "jr-through",
+      "jp": "東海道線",
+      "en": "Tōkaidō Line",
+      "priority": 92,
+      "throughScope": {
+        "maxSectionLabel": "熱海〜沼津",
+        "includeKeywords": ["熱海", "函南", "三島", "沼津", "JR東日本", "東海道線"],
+        "excludeOnlyKeywords": ["浜松", "豊橋", "名古屋", "岐阜", "大垣", "米原", "静岡〜浜松", "豊橋〜米原", "名古屋〜米原"]
+      }
+    },
+    {
+      "odptRailway": "odpt.Railway:JR-Central.Gotemba",
+      "operator": "odpt.Operator:JR-Central",
+      "category": "jr-through",
+      "jp": "御殿場線",
+      "en": "Gotemba Line",
+      "priority": 84,
+      "throughScope": {
+        "maxSectionLabel": "国府津〜沼津",
+        "includeKeywords": ["国府津", "松田", "御殿場", "沼津", "御殿場線"]
+      }
+    },
+    {
+      "odptRailway": "odpt.Railway:JR-Central.Minobu",
+      "operator": "odpt.Operator:JR-Central",
+      "category": "jr-through",
+      "jp": "身延線",
+      "en": "Minobu Line",
+      "priority": 74,
+      "throughScope": {
+        "maxSectionLabel": "甲府直通範囲",
+        "includeKeywords": ["甲府", "身延線"]
+      }
+    },
+
+    { "odptRailway": "odpt.Railway:Keikyu.Main", "aliases": ["odpt.Railway:Keikyu.Airport", "odpt.Railway:Keikyu.Daishi", "odpt.Railway:Keikyu.Zushi", "odpt.Railway:Keikyu.Kurihama"], "operator": "odpt.Operator:Keikyu", "category": "kanto-private", "jp": "京急線", "en": "Keikyū Line", "priority": 89 },
+    { "odptRailway": "odpt.Railway:Odakyu.Odawara", "aliases": ["odpt.Railway:Odakyu.Enoshima", "odpt.Railway:Odakyu.Tama"], "operator": "odpt.Operator:Odakyu", "category": "kanto-private", "jp": "小田急線", "en": "Odakyū Line", "priority": 88 },
+    { "odptRailway": "odpt.Railway:Tokyu.Toyoko", "operator": "odpt.Operator:Tokyu", "category": "kanto-private", "jp": "東急東横線", "en": "Tōkyū Tōyoko Line", "priority": 88 },
+    { "odptRailway": "odpt.Railway:Tokyu.Meguro", "operator": "odpt.Operator:Tokyu", "category": "kanto-private", "jp": "東急目黒線", "en": "Tōkyū Meguro Line", "priority": 85 },
+    { "odptRailway": "odpt.Railway:Tokyu.DenEnToshi", "operator": "odpt.Operator:Tokyu", "category": "kanto-private", "jp": "東急田園都市線", "en": "Tōkyū Den-en-toshi Line", "priority": 87 },
+    { "odptRailway": "odpt.Railway:Tokyu.Oimachi", "operator": "odpt.Operator:Tokyu", "category": "kanto-private", "jp": "東急大井町線", "en": "Tōkyū Ōimachi Line", "priority": 84 },
+    { "odptRailway": "odpt.Railway:Tokyu.Ikegami", "operator": "odpt.Operator:Tokyu", "category": "kanto-private", "jp": "東急池上線", "en": "Tōkyū Ikegami Line", "priority": 82 },
+    { "odptRailway": "odpt.Railway:Tokyu.TokyuTamagawa", "operator": "odpt.Operator:Tokyu", "category": "kanto-private", "jp": "東急多摩川線", "en": "Tōkyū Tamagawa Line", "priority": 82 },
+    { "odptRailway": "odpt.Railway:Tokyu.Setagaya", "operator": "odpt.Operator:Tokyu", "category": "kanto-private", "jp": "東急世田谷線", "en": "Tōkyū Setagaya Line", "priority": 78 },
+    { "odptRailway": "odpt.Railway:Tokyu.ShinYokohama", "operator": "odpt.Operator:Tokyu", "category": "kanto-private", "jp": "東急新横浜線", "en": "Tōkyū Shin-Yokohama Line", "priority": 85 },
+    { "odptRailway": "odpt.Railway:Sotetsu.Main", "aliases": ["odpt.Railway:Sotetsu.Izumino", "odpt.Railway:Sotetsu.ShinYokohama"], "operator": "odpt.Operator:Sotetsu", "category": "kanto-private", "jp": "相鉄線", "en": "Sōtetsu Line", "priority": 88 },
+    { "odptRailway": "odpt.Railway:Keio.Keio", "aliases": ["odpt.Railway:Keio.KeioNew", "odpt.Railway:Keio.Sagamihara", "odpt.Railway:Keio.Takao", "odpt.Railway:Keio.Keibajo", "odpt.Railway:Keio.Dobutsuen"], "operator": "odpt.Operator:Keio", "category": "kanto-private", "jp": "京王線", "en": "Keiō Line", "priority": 86 },
+    { "odptRailway": "odpt.Railway:Keio.Inokashira", "operator": "odpt.Operator:Keio", "category": "kanto-private", "jp": "京王井の頭線", "en": "Keiō Inokashira Line", "priority": 84 },
+    { "odptRailway": "odpt.Railway:Seibu.Ikebukuro", "aliases": ["odpt.Railway:Seibu.SeibuChichibu", "odpt.Railway:Seibu.SeibuYurakucho", "odpt.Railway:Seibu.Toshima", "odpt.Railway:Seibu.Sayama"], "operator": "odpt.Operator:Seibu", "category": "kanto-private", "jp": "西武池袋線", "en": "Seibu Ikebukuro Line", "priority": 85 },
+    { "odptRailway": "odpt.Railway:Seibu.Shinjuku", "aliases": ["odpt.Railway:Seibu.Haijima", "odpt.Railway:Seibu.Tamako", "odpt.Railway:Seibu.Kokubunji", "odpt.Railway:Seibu.Seibuen", "odpt.Railway:Seibu.Tamagawa"], "operator": "odpt.Operator:Seibu", "category": "kanto-private", "jp": "西武新宿線", "en": "Seibu Shinjuku Line", "priority": 85 },
+    { "odptRailway": "odpt.Railway:Tobu.TobuSkytree", "aliases": ["odpt.Railway:Tobu.Isesaki", "odpt.Railway:Tobu.Nikko", "odpt.Railway:Tobu.Kameido", "odpt.Railway:Tobu.Daishi", "odpt.Railway:Tobu.Utsunomiya", "odpt.Railway:Tobu.Kinugawa", "odpt.Railway:Tobu.Sano", "odpt.Railway:Tobu.Kiryu", "odpt.Railway:Tobu.Koizumi"], "operator": "odpt.Operator:Tobu", "category": "kanto-private", "jp": "東武スカイツリーライン", "en": "Tōbu Skytree Line", "priority": 85 },
+    { "odptRailway": "odpt.Railway:Tobu.Tojo", "aliases": ["odpt.Railway:Tobu.Ogose"], "operator": "odpt.Operator:Tobu", "category": "kanto-private", "jp": "東武東上線", "en": "Tōbu Tōjō Line", "priority": 85 },
+    { "odptRailway": "odpt.Railway:Tobu.TobuUrbanPark", "operator": "odpt.Operator:Tobu", "category": "kanto-private", "jp": "東武アーバンパークライン", "en": "Tōbu Urban Park Line", "priority": 83 },
+    { "odptRailway": "odpt.Railway:Keisei.Main", "aliases": ["odpt.Railway:Keisei.Oshiage", "odpt.Railway:Keisei.Kanamachi", "odpt.Railway:Keisei.Chiba", "odpt.Railway:Keisei.Chihara", "odpt.Railway:Keisei.HigashiNarita", "odpt.Railway:Keisei.NaritaSkyAccess"], "operator": "odpt.Operator:Keisei", "category": "kanto-private", "jp": "京成線", "en": "Keisei Line", "priority": 85 },
+    { "odptRailway": "odpt.Railway:Keisei.Matsudo", "aliases": ["odpt.Railway:ShinKeisei.ShinKeisei"], "operator": "odpt.Operator:Keisei", "category": "kanto-private", "jp": "京成松戸線", "en": "Keisei Matsudo Line", "priority": 80 },
+    { "odptRailway": "odpt.Railway:Hokuso.Hokuso", "operator": "odpt.Operator:Hokuso", "category": "kanto-private", "jp": "北総線", "en": "Hokusō Line", "priority": 80 },
+
+    { "odptRailway": "odpt.Railway:TokyoMetro.Ginza", "operator": "odpt.Operator:TokyoMetro", "category": "kanto-private", "jp": "東京メトロ銀座線", "en": "Tōkyō Metro Ginza Line", "priority": 86 },
+    { "odptRailway": "odpt.Railway:TokyoMetro.Marunouchi", "aliases": ["odpt.Railway:TokyoMetro.MarunouchiBranch"], "operator": "odpt.Operator:TokyoMetro", "category": "kanto-private", "jp": "東京メトロ丸ノ内線", "en": "Tōkyō Metro Marunouchi Line", "priority": 86 },
+    { "odptRailway": "odpt.Railway:TokyoMetro.Hibiya", "operator": "odpt.Operator:TokyoMetro", "category": "kanto-private", "jp": "東京メトロ日比谷線", "en": "Tōkyō Metro Hibiya Line", "priority": 85 },
+    { "odptRailway": "odpt.Railway:TokyoMetro.Tozai", "operator": "odpt.Operator:TokyoMetro", "category": "kanto-private", "jp": "東京メトロ東西線", "en": "Tōkyō Metro Tōzai Line", "priority": 87 },
+    { "odptRailway": "odpt.Railway:TokyoMetro.Chiyoda", "operator": "odpt.Operator:TokyoMetro", "category": "kanto-private", "jp": "東京メトロ千代田線", "en": "Tōkyō Metro Chiyoda Line", "priority": 86 },
+    { "odptRailway": "odpt.Railway:TokyoMetro.Yurakucho", "operator": "odpt.Operator:TokyoMetro", "category": "kanto-private", "jp": "東京メトロ有楽町線", "en": "Tōkyō Metro Yūrakuchō Line", "priority": 84 },
+    { "odptRailway": "odpt.Railway:TokyoMetro.Hanzomon", "operator": "odpt.Operator:TokyoMetro", "category": "kanto-private", "jp": "東京メトロ半蔵門線", "en": "Tōkyō Metro Hanzōmon Line", "priority": 84 },
+    { "odptRailway": "odpt.Railway:TokyoMetro.Namboku", "operator": "odpt.Operator:TokyoMetro", "category": "kanto-private", "jp": "東京メトロ南北線", "en": "Tōkyō Metro Namboku Line", "priority": 84 },
+    { "odptRailway": "odpt.Railway:TokyoMetro.Fukutoshin", "operator": "odpt.Operator:TokyoMetro", "category": "kanto-private", "jp": "東京メトロ副都心線", "en": "Tōkyō Metro Fukutoshin Line", "priority": 85 },
+
+    { "odptRailway": "odpt.Railway:Toei.Asakusa", "operator": "odpt.Operator:Toei", "category": "kanto-private", "jp": "都営浅草線", "en": "Toei Asakusa Line", "priority": 86 },
+    { "odptRailway": "odpt.Railway:Toei.Mita", "operator": "odpt.Operator:Toei", "category": "kanto-private", "jp": "都営三田線", "en": "Toei Mita Line", "priority": 84 },
+    { "odptRailway": "odpt.Railway:Toei.Shinjuku", "operator": "odpt.Operator:Toei", "category": "kanto-private", "jp": "都営新宿線", "en": "Toei Shinjuku Line", "priority": 84 },
+    { "odptRailway": "odpt.Railway:Toei.Oedo", "operator": "odpt.Operator:Toei", "category": "kanto-private", "jp": "都営大江戸線", "en": "Toei Ōedo Line", "priority": 85 },
+    { "odptRailway": "odpt.Railway:Toei.NipporiToneri", "operator": "odpt.Operator:Toei", "category": "kanto-private", "jp": "日暮里・舎人ライナー", "en": "Nippori-Toneri Liner", "priority": 78 },
+    { "odptRailway": "odpt.Railway:Toei.Arakawa", "operator": "odpt.Operator:Toei", "category": "kanto-private", "jp": "東京さくらトラム", "en": "Tōkyō Sakura Tram", "priority": 75 },
+
+    { "odptRailway": "odpt.Railway:MIR.TsukubaExpress", "operator": "odpt.Operator:MIR", "category": "kanto-private", "jp": "つくばエクスプレス", "en": "Tsukuba Express", "priority": 84 },
+    { "odptRailway": "odpt.Railway:TWR.Rinkai", "operator": "odpt.Operator:TWR", "category": "kanto-private", "jp": "りんかい線", "en": "Rinkai Line", "priority": 86 },
+    { "odptRailway": "odpt.Railway:Yurikamome.Yurikamome", "operator": "odpt.Operator:Yurikamome", "category": "kanto-private", "jp": "ゆりかもめ", "en": "Yurikamome", "priority": 82 },
+    { "odptRailway": "odpt.Railway:TokyoMonorail.HanedaAirport", "operator": "odpt.Operator:TokyoMonorail", "category": "kanto-private", "jp": "東京モノレール", "en": "Tōkyō Monorail", "priority": 83 },
+    { "odptRailway": "odpt.Railway:Minatomirai.Minatomirai", "operator": "odpt.Operator:Minatomirai", "category": "kanto-private", "jp": "みなとみらい線", "en": "Minatomirai Line", "priority": 85 },
+    { "odptRailway": "odpt.Railway:YokohamaMunicipal.Blue", "operator": "odpt.Operator:YokohamaMunicipal", "category": "kanto-private", "jp": "横浜市営地下鉄ブルーライン", "en": "Yokohama Subway Blue Line", "priority": 84 },
+    { "odptRailway": "odpt.Railway:YokohamaMunicipal.Green", "operator": "odpt.Operator:YokohamaMunicipal", "category": "kanto-private", "jp": "横浜市営地下鉄グリーンライン", "en": "Yokohama Subway Green Line", "priority": 80 },
+    { "odptRailway": "odpt.Railway:Enoden.Enoden", "operator": "odpt.Operator:Enoden", "category": "kanto-private", "jp": "江ノ島電鉄線", "en": "Enoshima Electric Railway", "priority": 82 },
+    { "odptRailway": "odpt.Railway:ShonanMonorail.Enoshima", "operator": "odpt.Operator:ShonanMonorail", "category": "kanto-private", "jp": "湘南モノレール", "en": "Shōnan Monorail", "priority": 82 },
+    { "odptRailway": "odpt.Railway:Izukyu.Izukyu", "operator": "odpt.Operator:Izukyu", "category": "kanto-private", "jp": "伊豆急行線", "en": "Izukyū Line", "priority": 84 },
+    { "odptRailway": "odpt.Railway:HakoneTozan.Railway", "aliases": ["odpt.Railway:OdakyuHakone.HakoneTozan"], "operator": "odpt.Operator:HakoneTozan", "category": "kanto-private", "jp": "箱根登山線", "en": "Hakone Tozan Line", "priority": 80 },
+    { "odptRailway": "odpt.Railway:Izuhakone.Daiyuzan", "operator": "odpt.Operator:Izuhakone", "category": "kanto-private", "jp": "大雄山線", "en": "Daiyūzan Line", "priority": 78 },
+    { "odptRailway": "odpt.Railway:SaitamaRailway.SaitamaRailway", "operator": "odpt.Operator:SaitamaRailway", "category": "kanto-private", "jp": "埼玉高速鉄道線", "en": "Saitama Railway Line", "priority": 80 },
+    { "odptRailway": "odpt.Railway:ToyoRapid.ToyoRapid", "operator": "odpt.Operator:ToyoRapid", "category": "kanto-private", "jp": "東葉高速線", "en": "Tōyō Rapid Line", "priority": 80 },
+    { "odptRailway": "odpt.Railway:TamaMonorail.TamaMonorail", "operator": "odpt.Operator:TamaMonorail", "category": "kanto-private", "jp": "多摩モノレール", "en": "Tama Monorail", "priority": 78 },
+    { "odptRailway": "odpt.Railway:NewShuttle.NewShuttle", "operator": "odpt.Operator:NewShuttle", "category": "kanto-private", "jp": "ニューシャトル", "en": "New Shuttle", "priority": 78 },
+    { "odptRailway": "odpt.Railway:ChibaMonorail.Line1", "aliases": ["odpt.Railway:ChibaMonorail.Line2"], "operator": "odpt.Operator:ChibaMonorail", "category": "kanto-private", "jp": "千葉都市モノレール", "en": "Chiba Urban Monorail", "priority": 76 },
+    { "odptRailway": "odpt.Railway:FujiKyuko.FujiKyuko", "operator": "odpt.Operator:FujiKyuko", "category": "kanto-private", "jp": "富士急行線", "en": "Fujikyūkō Line", "priority": 76 },
+    { "odptRailway": "odpt.Railway:Chichibu.Main", "operator": "odpt.Operator:Chichibu", "category": "kanto-private", "jp": "秩父鉄道", "en": "Chichibu Railway", "priority": 74 },
+    { "odptRailway": "odpt.Railway:KantoRailway.Joso", "aliases": ["odpt.Railway:KantoRailway.Ryugasaki"], "operator": "odpt.Operator:KantoRailway", "category": "kanto-private", "jp": "関東鉄道常総線", "en": "Kantō Railway Jōsō Line", "priority": 74 },
+    { "odptRailway": "odpt.Railway:Ryutetsu.Nagareyama", "operator": "odpt.Operator:Ryutetsu", "category": "kanto-private", "jp": "流鉄流山線", "en": "Ryūtetsu Nagareyama Line", "priority": 72 }
+  ],
+  "testSamples": [
+    {
+      "@type": "odpt:TrainInformation",
+      "odpt:operator": "odpt.Operator:JR-East",
+      "odpt:railway": "odpt.Railway:JR-East.ChuoSobuLocal",
+      "odpt:trainInformationStatus": { "ja": "遅延", "en": "Delay" },
+      "odpt:trainInformationText": {
+        "ja": "中央・総武各駅停車は、東中野〜大久保駅間での架線に支障物の影響で、上下線に遅れと運休が出ています。"
+      }
+    },
+    {
+      "@type": "odpt:TrainInformation",
+      "odpt:operator": "odpt.Operator:Keikyu",
+      "odpt:railway": "odpt.Railway:Keikyu.Main",
+      "odpt:trainInformationStatus": { "ja": "遅延", "en": "Delay" },
+      "odpt:trainInformationText": {
+        "ja": "京急線は、都営浅草線内での架線に付着物の影響で、遅れがでています。"
+      }
+    },
+    {
+      "@type": "odpt:TrainInformation",
+      "odpt:operator": "odpt.Operator:JR-East",
+      "odpt:railway": "odpt.Railway:JR-East.ChuoSobuLocal",
+      "odpt:trainInformationStatus": { "ja": "遅延", "en": "Delay" },
+      "odpt:trainInformationText": {
+        "ja": "中央・総武各駅停車は、津田沼駅での信号トラブルの影響で、上下線に遅れがでています。東京メトロ東西線への直通運転を中止しています。"
+      }
+    },
+    {
+      "@type": "odpt:TrainInformation",
+      "odpt:operator": "odpt.Operator:JR-Central",
+      "odpt:railway": "odpt.Railway:JR-Central.Tokaido",
+      "odpt:trainInformationStatus": { "ja": "遅延", "en": "Delay" },
+      "odpt:trainInformationText": {
+        "ja": "東海道線は、函南〜三島駅間での踏切安全確認の影響で、熱海〜沼津駅間の上下線に遅れが出ています。"
+      }
+    },
+    {
+      "@type": "odpt:TrainInformation",
+      "odpt:operator": "odpt.Operator:JR-East",
+      "odpt:railway": "odpt.Railway:JR-East.TohokuShinkansen",
+      "odpt:trainInformationStatus": { "ja": "遅延", "en": "Delay" },
+      "odpt:trainInformationText": {
+        "ja": "東北新幹線は、大宮〜小山駅間での車両点検の影響で、東京〜仙台駅間の上下線に遅れが出ています。"
+      }
+    }
+  ]
+}

@@ -781,11 +781,8 @@
             <output id="optDoorOut" class="num">0.78</output>
           </div>
           <div class="dlg-inline-row">
-            <span>ドア開閉</span>
-            <div style="display:flex;gap:6px;">
-              <button id="testDoorOpenBtn" type="button" class="md-btn md-btn-tonal md-state">開</button>
-              <button id="testDoorCloseBtn" type="button" class="md-btn md-btn-tonal md-state">閉</button>
-            </div>
+            <span>VIS発信</span>
+            <button id="testVisDispatchBtn" type="button" class="md-btn md-btn-tonal md-state">発信</button>
           </div>
           <div class="dlg-inline-row">
             <label for="optListen">聴取位置</label>
@@ -882,13 +879,15 @@
 
 <script src="../src/dsp/physics-kernel.js?v=10"></script>
 <script src="../src/dsp/door-synth.js"></script>
+<script src="../src/dsp/vis-chime-synth.js"></script>
 <script src="../src/profiles.js?v=10"></script>
 <script src="stations.js"></script>
 <script src="trajectory.js"></script>
 <script src="datasource.js"></script>
-<script src="audio.js?v=10"></script>
+<script src="audio.js?v=11"></script>
 <script src="led-spec.js"></script>
 <script src="led-fonts.js"></script>
+<script src="vis-feed.js"></script>
 <script>
 (function () {
   "use strict";
@@ -898,6 +897,7 @@
   var Datasource = window.RideDatasource;
   var LedSpec = window.RideLedSpec;
   var LedFonts = window.RideLedFonts;
+  var VisFeed = window.RideVisFeed;
   var STATION_META = LedSpec.STATION_LED_META;
 
   // データ源・音響（data/lines.json と時刻表JSONから非同期ロード）
@@ -1718,12 +1718,39 @@
     stepCarryMs: 0,
     phase: "pause",
     waitRemainMs: 0,
-    lastMs: performance.now()
+    lastMs: performance.now(),
+    visInterruptBlankUntilMs: 0,
+    visInterruptPending: null
   };
   var topCache = { key: "", raster: null };
   var subCache = { key: "", raster: null };
   var lastLedSig = "";
   var ledDirty = true;
+
+  var visFeed = VisFeed ? new VisFeed.VisFeedManager({ provider: "static-empty" }) : null;
+  if (visFeed) {
+    visFeed.loadCatalog("data/vis-lines.json").catch(function (err) {
+      console.warn("VIS catalog load failed:", err);
+    });
+    visFeed.subscribe(function (ev) {
+      if (!ev) return;
+      if (ev.type === "vis_interrupt" && ev.primaryItem) {
+        if (audioEnabled && !document.hidden) {
+          audio.playVisChime();
+        }
+        scrollState.visInterruptPending = {
+          item: ev.primaryItem,
+          allItems: ev.items || [ev.primaryItem]
+        };
+        ledDirty = true;
+      } else if (ev.type === "vis_update") {
+        ledDirty = true;
+      }
+      if (typeof syncVisDispatchButton === "function") {
+        syncVisDispatchButton();
+      }
+    });
+  }
 
   function invalidateLedCaches(resetTransition) {
     scrollState.contextKey = "";
@@ -1733,6 +1760,7 @@
       scrollState.lastMode = "";
       scrollState.blankUntilMs = 0;
       scrollState.approachBlankOffsetSec = 0;
+      scrollState.visInterruptBlankUntilMs = 0;
     }
     topCache.key = "";
     subCache.key = "";
@@ -1740,7 +1768,7 @@
   }
 
   // DotGothic16 / BIZ UDMincho の日本語サブセット読み込み検知とキャッシュ更新
-  var LED_FONT_PRELOAD_TEXT = "こちら側のドアが開きます反対まもなく次は行東京新橋品川川崎横浜戸塚大船藤沢辻堂茅ヶ崎平塚大磯二宮国府津鴨宮小田原早川根府川真鶴湯河原熱海宇都宮高崎上野赤羽浦和大宮湘南新宿横須賀線急停車します携帯電話マナーモード";
+  var LED_FONT_PRELOAD_TEXT = "こちら側のドアが開きます反対まもなく次は行東京新橋品川川崎横浜戸塚大船藤沢辻堂茅ヶ崎平塚大磯二宮国府津鴨宮小田原早川根府川真鶴湯河原熱海宇都宮高崎上野赤羽浦和大宮湘南新宿横須賀線急停車します携帯電話マナーモード【】遅延運休運転見合わせ再開一部直通中止影響上下線架線支障物付着物信号踏切安全確認車両点検中央総武各駅停車京急浅草東中野大久保津田沼東西線函南三島沼津新幹線仙台小山";
   var requestedFontChars = { "DotGothic16": {}, "BIZ UDMincho": {} };
 
   function markFontLoadedAndRefresh() {
@@ -2357,8 +2385,31 @@
     }
   }
 
+  function buildVisQueueEntries(visItems) {
+    if (!visItems || !visItems.length) return [];
+    var cfg = LedSpec.VIS_CONFIG || {};
+    var afterMs = cfg.afterBlankMs != null ? cfg.afterBlankMs : 1200;
+    if (cfg.multiMode === "concat" && visItems.length > 1) {
+      var mergedRuns = [];
+      for (var i = 0; i < visItems.length; i++) {
+        if (i > 0) mergedRuns.push({ text: "\u3000\u3000", color: cfg.bodyColor || LED_AMBER });
+        var r = visItems[i].runs || [];
+        for (var j = 0; j < r.length; j++) mergedRuns.push(r[j]);
+      }
+      return [{ runs: mergedRuns, waitAfterMs: afterMs, isVis: true }];
+    }
+    return visItems.map(function (it) {
+      return {
+        runs: it.runs,
+        waitAfterMs: it.waitAfterMs != null ? it.waitAfterMs : afterMs,
+        isVis: true
+      };
+    });
+  }
+
   function buildScrollQueue(mode, ctx) {
     var langGap = LedSpec.TIMING.SCROLL_LANG_GAP_MS || 1000;
+    var visEntries = buildVisQueueEntries(ctx.visItems);
     if (mode === "stop") {
       if (ctx.arrivedTerminal) return [];
       var stopLine = LedSpec.buildLineGuide(ctx.dest.viaUenoTokyo, ctx.lineHint, ctx.lineGuideOpts);
@@ -2372,7 +2423,7 @@
       var manner = LedSpec.buildMannerGuide();
       var alert = LedSpec.buildAlertGuide();
       var runIdles = LedSpec.TIMING.SCROLL_RUN_IDLE_MS_LIST || [12000, 16000, 18000];
-      return [
+      var baseQueue = [
         { runs: runLine.jpRuns, waitAfterMs: langGap },
         { runs: runLine.enRuns, waitAfterMs: runIdles[0] },
         { runs: manner.jpRuns, waitAfterMs: langGap },
@@ -2380,6 +2431,7 @@
         { runs: alert.jpRuns, waitAfterMs: langGap },
         { runs: alert.enRuns, waitAfterMs: runIdles[2 % runIdles.length] }
       ];
+      return visEntries.length ? visEntries.concat(baseQueue) : baseQueue;
     }
     if (mode === "approach" || mode === "terminal") {
       var arr = LedSpec.buildArrivalGuide(ctx.nextName || ctx.nextIdx, {
@@ -2539,12 +2591,33 @@
     var isDoorNoticeActive = LedSpec.isApproachDoorSlot(mode, effectiveApproachElapsedSec);
 
     // 下段スクロール状態更新
+    var activeVisItems = visFeed ? visFeed.getActiveItems() : [];
+    var visSig = visFeed ? visFeed.getVersionSignature() : "none";
     var scrollCtxKey = fontTag + "|" + modeTag + "|" + (afterNextName || afterNextIdx) + "|" +
       (dest.viaUenoTokyo ? "U" : "T") + "|" + (lineHint || "") + "|" +
       (lineGuideOpts.coreTag || "") + "|" + (lineGuideOpts.northTag || "") + "|" +
       (lineGuideOpts.southTag || "") + "|" + (lineGuideOpts.direction || "") + "|" +
       (lineGuideOpts.typeLabel || "") + "|" + (lineGuideOpts.fromName || "") + "|" +
-      (lineGuideOpts.hereName || "");
+      (lineGuideOpts.hereName || "") + "|vis:" + visSig;
+
+    var scrollQueueCtx = {
+      nextIdx: nextIdx,
+      nextName: nextName,
+      afterNextIdx: afterNextIdx,
+      afterNextName: afterNextName,
+      afterNextIsTerminal: afterNextIsTerminal,
+      isTerminal: modeInfo.isTerminal,
+      arrivedTerminal: !!ridingState.arrivedTerminal,
+      lineHint: lineHint,
+      lineGuideOpts: lineGuideOpts,
+      coreTag: ridingState.coreTag || null,
+      northTag: ridingState.northTag || null,
+      southTag: ridingState.southTag || null,
+      direction: ridingState.direction || null,
+      originName: ridingState.originLabel || null,
+      dest: dest,
+      visItems: activeVisItems
+    };
 
     if (mode === "emergency") {
       scrollState.contextKey = scrollCtxKey;
@@ -2552,25 +2625,37 @@
       scrollState.raster = null;
       scrollState.phase = "pause";
       scrollState.stepCarryMs = 0;
+      scrollState.visInterruptBlankUntilMs = 0;
+    } else if (scrollState.visInterruptPending && !isDoorNoticeActive) {
+      // 新規VIS入電・更新時: 下段を一旦消灯し、冒頭【...から割り込みスクロールを開始する
+      var pendingVis = scrollState.visInterruptPending;
+      scrollState.visInterruptPending = null;
+      scrollState.contextKey = scrollCtxKey;
+      var rebuiltQueue = buildScrollQueue(mode, scrollQueueCtx);
+      var interruptEntry = buildVisQueueEntries([pendingVis.item]);
+      if (mode !== "run" && interruptEntry.length) {
+        interruptEntry[0].once = true;
+        rebuiltQueue = interruptEntry.concat(rebuiltQueue);
+      } else if (rebuiltQueue.length === 0 && interruptEntry.length) {
+        interruptEntry[0].once = true;
+        rebuiltQueue = interruptEntry;
+      }
+      scrollState.queue = rebuiltQueue;
+      scrollState.raster = null;
+      scrollState.stepCarryMs = 0;
+      scrollState.phase = "vis_interrupt_blank";
+      scrollState.visInterruptBlankUntilMs = nowMs + ((LedSpec.VIS_CONFIG && LedSpec.VIS_CONFIG.interruptBlankMs) || 450);
+      scrollState.lastMs = nowMs;
+    } else if (scrollState.phase === "vis_interrupt_blank") {
+      if (isDoorNoticeActive) {
+        scrollState.lastMs = nowMs;
+      } else if (nowMs >= scrollState.visInterruptBlankUntilMs) {
+        scrollState.visInterruptBlankUntilMs = 0;
+        loadScrollItem(0, nowMs);
+      }
     } else if (scrollState.contextKey !== scrollCtxKey) {
       scrollState.contextKey = scrollCtxKey;
-      scrollState.queue = buildScrollQueue(mode, {
-        nextIdx: nextIdx,
-        nextName: nextName,
-        afterNextIdx: afterNextIdx,
-        afterNextName: afterNextName,
-        afterNextIsTerminal: afterNextIsTerminal,
-        isTerminal: modeInfo.isTerminal,
-        arrivedTerminal: !!ridingState.arrivedTerminal,
-        lineHint: lineHint,
-        lineGuideOpts: lineGuideOpts,
-        coreTag: ridingState.coreTag || null,
-        northTag: ridingState.northTag || null,
-        southTag: ridingState.southTag || null,
-        direction: ridingState.direction || null,
-        originName: ridingState.originLabel || null,
-        dest: dest
-      });
+      scrollState.queue = buildScrollQueue(mode, scrollQueueCtx);
       if (isDoorNoticeActive) {
         // 開扉方向案内の表示中は下段を無表示にして待機し、「まもなく ○○」と同時にスクロール開始
         scrollState.phase = "intro_wait";
@@ -2606,6 +2691,10 @@
         scrollState.phase = "pause";
         scrollState.stepCarryMs = 0;
         scrollState.waitRemainMs = (curItem && curItem.waitAfterMs) || LedSpec.TIMING.SCROLL_PAUSE_MS;
+        if (curItem && curItem.once) {
+          scrollState.queue.splice(scrollState.itemIndex, 1);
+          scrollState.itemIndex -= 1;
+        }
       }
     } else if (scrollState.phase === "pause") {
       var dtMs = Math.min(100, Math.max(0, nowMs - scrollState.lastMs));
@@ -2636,7 +2725,7 @@
       cycleSlot: cycleSlot
     });
 
-    var suppressBottom = isDoorNoticeActive || !!topDisp.suppressBottom;
+    var suppressBottom = isDoorNoticeActive || !!topDisp.suppressBottom || scrollState.phase === "vis_interrupt_blank";
     var topKey = fontTag + "|" + modeTag + "|" + topDisp.slotName + "|" + (topDisp.layout || "c") + "|" + (topDisp.resolvedCode || "") + "|" + dest.jp + "|" + (isThisSideDoor ? "1" : "0");
     var subKey = (!suppressBottom && !isScrollActive && topDisp.subLineRuns && !topDisp.inTopStack)
       ? (fontTag + "|sub|" + topDisp.slotName + "|" + modeStationKey)
@@ -3042,14 +3131,22 @@
   bindRange("optFan", "optFanOut", "fanGain");
   bindRange("optSiv", "optSivOut", "sivGain");
   bindRange("optDoor", "optDoorOut", "doorGain");
-  document.getElementById("testDoorOpenBtn").addEventListener("click", function () {
-    enableAudioSync();
-    audio.playDoor("open", { isThisSide: true, delaySec: 0 });
-  });
-  document.getElementById("testDoorCloseBtn").addEventListener("click", function () {
-    enableAudioSync();
-    audio.playDoor("close", { isThisSide: true, delaySec: 0 });
-  });
+  var testVisDispatchBtn = document.getElementById("testVisDispatchBtn");
+  function syncVisDispatchButton() {
+    if (!testVisDispatchBtn || !visFeed) return;
+    var scheduled = !!(visFeed.pendingTestDueMs && visFeed.pendingTestDueMs > Date.now());
+    testVisDispatchBtn.textContent = scheduled ? "予約中" : "発信";
+    testVisDispatchBtn.setAttribute("aria-pressed", String(scheduled));
+  }
+  if (testVisDispatchBtn && visFeed) {
+    testVisDispatchBtn.addEventListener("click", function () {
+      enableAudioSync();
+      audio.warmVisChimeCache();
+      visFeed.scheduleTestDispatch(5000);
+      syncVisDispatchButton();
+      closeSettings();
+    });
+  }
   var optListenEl = document.getElementById("optListen");
   if (audio.overrides && audio.overrides.listeningMode) {
     optListenEl.value = audio.overrides.listeningMode;

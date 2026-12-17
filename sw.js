@@ -1,4 +1,4 @@
-const CACHE_NAME = "train-motor-v11";
+const CACHE_NAME = "train-motor-v12";
 
 const CORE_ASSETS = [
   "./",
@@ -14,6 +14,7 @@ const CORE_ASSETS = [
   "./icons/apple-touch-icon.png",
   "./src/dsp/physics-kernel.js",
   "./src/dsp/door-synth.js",
+  "./src/dsp/vis-chime-synth.js",
   "./src/profiles.js",
   "./src/ui/gps-speedometer.js",
   "./src/ui/workbench.js",
@@ -25,7 +26,9 @@ const CORE_ASSETS = [
   "./ride/audio.js",
   "./ride/led-spec.js",
   "./ride/led-fonts.js",
-  "./ride/data/lines.json"
+  "./ride/vis-feed.js",
+  "./ride/data/lines.json",
+  "./ride/data/vis-lines.json"
 ];
 
 self.addEventListener("install", (event) => {

@@ -16,6 +16,7 @@
     this.AC = null;
     this.gain = null;
     this.doorGain = null;
+    this.visGain = null;
     this.workletNode = null;
     this.fallbackNode = null;
     this.fallbackEngine = null;
@@ -25,6 +26,7 @@
     this.overrides = {
       masterGain: 0.72,
       doorGain: 0.78,
+      visChimeGain: 0.72,
       carrierBaseHz: 1050,
       crashBottomHz: 670,
       modulationScheme: "svpwm",
@@ -58,6 +60,15 @@
     this.doorQueuedPlay = null;
     this.doorSeed = 231;
     this.activeDoorNodes = [];
+
+    /* VIS運行情報更新チャイム合成・再生状態 */
+    this.visWorker = null;
+    this.visWorkerUrl = null;
+    this.visChimeBuffer = null;
+    this.visChimeRaw = null;
+    this.visChimePending = false;
+    this.visChimeQueuedPlay = null;
+    this.activeVisNodes = [];
   }
 
   RideAudio.prototype.updateDoorOutputGain = function () {
@@ -65,6 +76,13 @@
     var master = this.overrides.masterGain != null ? this.overrides.masterGain : 0.72;
     var dg = this.overrides.doorGain != null ? this.overrides.doorGain : 0.78;
     this.doorGain.gain.setValueAtTime(Math.max(0, master * dg), this.AC.currentTime);
+  };
+
+  RideAudio.prototype.updateVisOutputGain = function () {
+    if (!this.visGain || !this.AC) return;
+    var master = this.overrides.masterGain != null ? this.overrides.masterGain : 0.72;
+    var vg = this.overrides.visChimeGain != null ? this.overrides.visChimeGain : 0.72;
+    this.visGain.gain.setValueAtTime(Math.max(0, master * vg), this.AC.currentTime);
   };
 
   // ユーザー操作イベント内で同期的に呼ぶこと（自動再生制限対応）
@@ -78,6 +96,9 @@
       this.doorGain = this.AC.createGain();
       this.doorGain.connect(this.gain);
       this.updateDoorOutputGain();
+      this.visGain = this.AC.createGain();
+      this.visGain.connect(this.gain);
+      this.updateVisOutputGain();
     }
     if (this.AC.state !== "running") {
       var p = this.AC.resume();
@@ -317,6 +338,165 @@
     return true;
   };
 
+  RideAudio.prototype.setupVisChimeWorker = function () {
+    if (this.visWorker || !root.createVisChimeSynth) return;
+    if (typeof Worker === "undefined") return;
+    var self = this;
+    try {
+      var synthSrc = root.createVisChimeSynth.toString();
+      var workerCode = [
+        "const __visSynth = (" + synthSrc + ")();",
+        "self.onmessage = function (e) {",
+        "  const d = e.data;",
+        "  if (!d || d.type !== 'synth') return;",
+        "  try {",
+        "    const res = __visSynth.synthesizeVisChime(d.opts || {});",
+        "    self.postMessage({",
+        "      type: 'ready',",
+        "      sampleRate: res.sampleRate,",
+        "      samples: res.samples",
+        "    }, [res.samples.buffer]);",
+        "  } catch (err) {",
+        "    self.postMessage({ type: 'error', message: String(err) });",
+        "  }",
+        "};"
+      ].join("\n");
+      this.visWorkerUrl = URL.createObjectURL(new Blob([workerCode], { type: "application/javascript" }));
+      this.visWorker = new Worker(this.visWorkerUrl);
+      this.visWorker.onmessage = function (ev) {
+        var d = ev.data;
+        if (!d) return;
+        if (d.type === "ready" && d.samples) {
+          self.visChimePending = false;
+          if (self.AC) {
+            var audioBuf = self.AC.createBuffer(1, d.samples.length, d.sampleRate);
+            audioBuf.copyToChannel(d.samples, 0);
+            self.visChimeBuffer = audioBuf;
+            self.visChimeRaw = null;
+            if (self.visChimeQueuedPlay) {
+              var q = self.visChimeQueuedPlay;
+              self.visChimeQueuedPlay = null;
+              self.playVisChime(q);
+            }
+          } else {
+            self.visChimeRaw = { samples: d.samples, sampleRate: d.sampleRate };
+          }
+        } else if (d.type === "error") {
+          self.visChimePending = false;
+          console.warn("VIS chime worker error:", d.message);
+        }
+      };
+      this.visWorker.onerror = function (err) {
+        console.warn("VIS chime worker failed:", err);
+        self.visWorker = null;
+      };
+    } catch (err) {
+      console.warn("VIS chime worker unavailable:", err);
+      this.visWorker = null;
+    }
+  };
+
+  RideAudio.prototype.promoteVisChimeRaw = function () {
+    if (!this.AC || this.visChimeBuffer || !this.visChimeRaw) return;
+    var raw = this.visChimeRaw;
+    var audioBuf = this.AC.createBuffer(1, raw.samples.length, raw.sampleRate);
+    audioBuf.copyToChannel(raw.samples, 0);
+    this.visChimeBuffer = audioBuf;
+    this.visChimeRaw = null;
+  };
+
+  RideAudio.prototype.requestVisChimeBuild = function () {
+    if (!root.createVisChimeSynth && !root.VisChimeSynth) return;
+    if (this.visChimePending || this.visChimeBuffer || this.visChimeRaw) return;
+    var synthOpts = {
+      sr: 44100,
+      durationS: 2.6,
+      tuning: "measured",
+      mode: "speaker",
+      repeats: 1,
+      cabinLevel: 0.0
+    };
+    if (this.visWorker) {
+      this.visChimePending = true;
+      this.visWorker.postMessage({ type: "synth", opts: synthOpts });
+      return;
+    }
+    if (!this.AC || !root.VisChimeSynth) return;
+    try {
+      var res = root.VisChimeSynth.synthesizeVisChime(synthOpts);
+      var audioBuf = this.AC.createBuffer(1, res.samples.length, res.sampleRate);
+      audioBuf.copyToChannel(res.samples, 0);
+      this.visChimeBuffer = audioBuf;
+    } catch (err) {
+      console.warn("VIS chime sync fallback failed:", err);
+    }
+  };
+
+  RideAudio.prototype.warmVisChimeCache = function () {
+    this.setupVisChimeWorker();
+    this.promoteVisChimeRaw();
+    this.requestVisChimeBuild();
+  };
+
+  RideAudio.prototype.stopVisChime = function (fadeSec) {
+    this.visChimeQueuedPlay = null;
+    if (!this.AC || !this.activeVisNodes.length) return;
+    var now = this.AC.currentTime;
+    var f = fadeSec != null ? Math.max(0.01, fadeSec) : 0.04;
+    var nodes = this.activeVisNodes.slice();
+    this.activeVisNodes.length = 0;
+    for (var i = 0; i < nodes.length; i++) {
+      var item = nodes[i];
+      try {
+        item.env.gain.cancelScheduledValues(now);
+        item.env.gain.setValueAtTime(item.env.gain.value, now);
+        item.env.gain.linearRampToValueAtTime(0.0001, now + f);
+        item.src.stop(now + f + 0.02);
+      } catch (_) {}
+    }
+  };
+
+  /**
+   * VIS運行情報更新チャイム（205系1000・3100番台ドアチャイム同一音源）を再生する。
+   */
+  RideAudio.prototype.playVisChime = function (opts) {
+    var o = opts || {};
+    var vg = this.overrides.visChimeGain != null ? this.overrides.visChimeGain : 0.72;
+    if (vg <= 0.0001) return false;
+    if (!this.AC || !this.visGain) return false;
+
+    this.warmVisChimeCache();
+    var buf = this.visChimeBuffer;
+    if (!buf) {
+      this.visChimeQueuedPlay = o;
+      return false;
+    }
+
+    this.stopVisChime(0.03);
+
+    var now = this.AC.currentTime;
+    var startAt = now + Math.max(0, o.delaySec || 0);
+    var src = this.AC.createBufferSource();
+    src.buffer = buf;
+
+    var env = this.AC.createGain();
+    env.gain.setValueAtTime(o.gainScale != null ? Math.max(0, o.gainScale) : 1.0, startAt);
+    src.connect(env);
+    env.connect(this.visGain);
+
+    var entry = { src: src, env: env };
+    this.activeVisNodes.push(entry);
+    var self = this;
+    src.onended = function () {
+      var idx = self.activeVisNodes.indexOf(entry);
+      if (idx >= 0) self.activeVisNodes.splice(idx, 1);
+      try { src.disconnect(); } catch (_) {}
+      try { env.disconnect(); } catch (_) {}
+    };
+    src.start(startAt);
+    return true;
+  };
+
   RideAudio.prototype.setupFallbackSync = function () {
     if (this.fallbackNode) return;
     var self = this;
@@ -344,11 +524,13 @@
   RideAudio.prototype.init = function () {
     if (this.ready) {
       this.warmDoorCache();
+      this.warmVisChimeCache();
       return Promise.resolve();
     }
     if (this.initPromise) return this.initPromise;
     this.ensureContextSync();
     this.warmDoorCache();
+    this.warmVisChimeCache();
     var self = this;
     if (this.AC.audioWorklet) {
       this.initPromise = (async function () {
@@ -392,6 +574,10 @@
     if (Object.prototype.hasOwnProperty.call(patch, "doorGain") ||
         Object.prototype.hasOwnProperty.call(patch, "masterGain")) {
       this.updateDoorOutputGain();
+    }
+    if (Object.prototype.hasOwnProperty.call(patch, "visChimeGain") ||
+        Object.prototype.hasOwnProperty.call(patch, "masterGain")) {
+      this.updateVisOutputGain();
     }
     if (this.workletNode) this.workletNode.port.postMessage({ type: "ov", patch: patch });
     else if (this.fallbackEngine) this.fallbackEngine.updateOverrides(patch);
