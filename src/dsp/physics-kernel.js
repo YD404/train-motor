@@ -1,15 +1,18 @@
 /**
- * 鉄道モーター音 物理モデリングDSPカーネル
+ * 鉄道モーター音 物理モデリングDSPカーネル（E231系1000番台 逆コンパイル改修版）
  *
- * 3相2レベルIGBTインバータ(積分平均PWM・4倍オーバーサンプリング)から
- * 誘導電動機のαβ空隙磁束、磁気飽和、スロットパーミアンス脈動、
- * マクスウェル応力(空間モードr=0呼吸 / r=2p楕円)、並列モーダル共振、
- * 歯車噛み合い剛性パルス列、自己通風ファン、聴取位置伝搬までを
- * リアルタイム時間領域で計算する。
+ * 主な物理モデル:
+ * 1. 3相2レベルIGBTインバータ(積分平均PWM・4倍オーバーサンプリング)
+ *    - 日立H2I-2(SC59A) 実測線形墜落(1050→670Hz)＋急上昇(→1750Hz)＋力行/回生非対称シフト
+ *    - 日立「広域3パルス」同期3倍三角波過変調(1.08→2.04)による無衝撃1パルス移行
+ *    - 惰行ゲートブロック時の回転子残留磁束減衰（時定数切替）
+ * 2. 誘導電動機(MT73) αβ空隙磁束、B-H磁気飽和、回転子スロット高調波(Z2*fr ± 2*f1)、
+ *    マクスウェル応力(r=0呼吸 / r=2p楕円)＋並列モーダル共振バンク
+ * 3. 1C4M 2台車並列駆動(車輪径摩耗差±0.2%)による歯車噛み合い音(fg, 2fg, 大歯車軸fw側帯波)
+ * 4. 床下地面反射コムフィルタ(3.4ms)＋前後台車遅延差＋4タップ車内初期反射によるステレオ拡散音場
  *
  * 外部依存を持たない単一ファクトリ関数として実装しており、
- * Node.jsでのオフライン検証とブラウザのAudioWorklet(Blob読込)の両方で
- * 完全に同一の数値演算を実行できる。
+ * Node.jsでのオフライン検証とブラウザのAudioWorklet(Blob読込)の両方で同一演算を実行可能。
  */
 (function (root) {
   "use strict";
@@ -17,7 +20,6 @@
   function createPhysicsKernel() {
     var TWO_PI = Math.PI * 2;
     var SQRT3_INV = 1 / Math.sqrt(3);
-    var FOUR_OVER_PI = 4 / Math.PI;
 
     function clamp(x, lo, hi) {
       return x < lo ? lo : (x > hi ? hi : x);
@@ -74,7 +76,6 @@
       var s = Math.sin(w0);
       var alpha = s / (2 * Math.max(0.2, q));
       var a0 = 1 + alpha;
-      /* 0dBピークゲイン正規化バンドパス(共振モード伝達関数用) */
       this.b0 = alpha / a0;
       this.b1 = 0;
       this.b2 = -alpha / a0;
@@ -158,7 +159,7 @@
       };
     }
 
-    /** 三角波関数: phase in [0, 1) -> [-1, 1], 0で0・上り、0.25で+1、0.75で-1 */
+    /** 三角波関数: phase in [0, 1) -> [-1, 1] */
     function triangleWave(phase01) {
       var p = phase01 - Math.floor(phase01);
       if (p < 0.25) return p * 4;
@@ -171,10 +172,8 @@
       if (d0 >= 0 && d1 >= 0) return 1.0;
       if (d0 <= 0 && d1 <= 0) return 0.0;
       if (d0 < 0 && d1 > 0) {
-        /* 区間内のtau = -d0 / (d1 - d0)で立ち上がり */
         return 1.0 - (-d0 / (d1 - d0));
       }
-      /* d0 > 0 && d1 < 0: tau = d0 / (d0 - d1)で立ち下がり */
       return d0 / (d0 - d1);
     }
 
@@ -201,59 +200,62 @@
       var baseFc = overrides.carrierBaseHz != null ? overrides.carrierBaseHz : inv.async_carrier_hz;
       var bottomFc = overrides.crashBottomHz != null ? overrides.crashBottomHz : (inv.crash ? inv.crash.bottom_fc_hz : baseFc);
 
-      /* V/f変調率の算出(基底周波数fSyncで線形上限付近へ到達) */
+      /* 力行・回生の一次抵抗降下差による等価電圧シフト（変調率ベース遷移の近似） */
+      var shiftMot = inv.motoring_f1_shift_hz != null ? inv.motoring_f1_shift_hz : 1.8;
+      var shiftReg = inv.regen_f1_shift_hz != null ? inv.regen_f1_shift_hz : -1.4;
+      var f1Eff = Math.max(0, f1Abs + (torque >= 0 ? shiftMot * torque : shiftReg * Math.abs(torque)));
+
       var m0 = inv.boost_mod != null ? inv.boost_mod : 0.055;
       var mLinMax = overrides.modulationScheme === "spwm" ? 0.98 : 1.12;
-      var loadFlux = 0.80 + 0.20 * Math.abs(torque);
+      var loadFlux = 0.82 + 0.18 * Math.abs(torque);
 
-      /* 非同期域か同期域かの判定 */
       var mode = "async";
       var modeLabel = "非同期";
       var fc = baseFc;
       var modIndex = m0;
       var pulseRatio = 0;
 
-      if (f9p > 0 && f1Abs >= f9p && f1Abs < fSync) {
+      if (f9p > 0 && f1Eff >= f9p && f1Eff < fSync) {
         mode = "sync_9p";
         modeLabel = "同期 9パルス";
         pulseRatio = 9;
         fc = 9 * f1Abs;
-        var r9 = clamp(f1Abs / Math.max(1, fSync), 0, 1);
+        var r9 = clamp(f1Eff / Math.max(1, fSync), 0, 1);
         modIndex = clamp(lerp(m0, mLinMax, r9), m0, mLinMax) * loadFlux;
-      } else if (f1Abs < fSync) {
+      } else if (f1Eff < fSync) {
         mode = "async";
-        var rAsync = clamp(f1Abs / Math.max(1, fSync), 0, 1);
+        var rAsync = clamp(f1Eff / Math.max(1, fSync), 0, 1);
         modIndex = clamp(lerp(m0, mLinMax, rAsync), m0, mLinMax) * loadFlux;
 
         if (inv.carrier_table && inv.carrier_table.length > 0) {
-          /* 音階状ステップキャリア(京急2100形ドレミファ等) */
           var tbl = inv.carrier_table;
           fc = tbl[tbl.length - 1].fc_hz;
           modeLabel = "非同期(音階キャリア)";
           for (var i = 0; i < tbl.length; i++) {
-            if (f1Abs <= tbl[i].max_f1_hz) {
+            if (f1Eff <= tbl[i].max_f1_hz) {
               fc = tbl[i].fc_hz;
               modeLabel = tbl[i].label || "非同期";
               break;
             }
           }
         } else if (inv.crash) {
-          /* 日立SC59A 墜落キャリア軌跡 */
+          /* 日立SC59A 墜落キャリア軌跡: 実測準拠のほぼ線形な下降(約-42.5Hz/s)→急上昇(→1750Hz) */
           var cr = inv.crash;
           var sF1 = cr.start_f1_hz;
           var bF1 = cr.bottom_f1_hz;
           var pFc = cr.peak_fc_hz;
-          if (f1Abs <= sF1) {
+          if (f1Eff <= sF1) {
             fc = baseFc;
             modeLabel = "非同期(定常)";
-          } else if (f1Abs <= bF1) {
-            var u = clamp((f1Abs - sF1) / Math.max(0.5, bF1 - sF1), 0, 1);
-            var blendD = 0.55 * u + 0.45 * smoothstep(0, 1, u);
+          } else if (f1Eff <= bF1) {
+            var u = clamp((f1Eff - sF1) / Math.max(0.5, bF1 - sF1), 0, 1);
+            var blendD = 0.85 * u + 0.15 * smoothstep(0, 1, u);
             fc = lerp(baseFc, Math.min(bottomFc, baseFc), blendD);
             modeLabel = torque < -0.05 ? "非同期(墜落逆行)" : "非同期(墜落下降)";
           } else {
-            var w = clamp((f1Abs - bF1) / Math.max(0.5, fSync - bF1), 0, 1);
-            var blendU = 0.5 * w + 0.5 * smoothstep(0, 1, w);
+            var w = clamp((f1Eff - bF1) / Math.max(0.5, fSync - bF1), 0, 1);
+            /* 底を抜けてから後半にかけて鋭く駆け上がる日立H2I-2特有の急上昇 */
+            var blendU = 0.35 * w + 0.65 * w * w;
             fc = lerp(Math.min(bottomFc, baseFc), pFc, blendU);
             modeLabel = torque < -0.05 ? "非同期(急下降)" : "非同期(急上昇)";
           }
@@ -261,14 +263,13 @@
           fc = baseFc;
           modeLabel = "非同期";
         }
-      } else if (f1Abs < f1p) {
-        /* 日立 広域3パルス制御: 3*f1の同期三角波に対し過変調率1.05→2.05へ連続拡大して1パルスへ無衝撃移行 */
+      } else if (f1Eff < f1p) {
+        /* 日立 広域3パルス制御: 3*f1の同期三角波に対し過変調率1.08→2.04へ連続拡大して1パルスへ移行 */
         mode = "wide_3p";
         modeLabel = "同期 広域3パルス";
         pulseRatio = 3;
         fc = 3 * f1Abs;
-        var p3 = clamp((f1Abs - fSync) / Math.max(1, f1p - fSync), 0, 1);
-        /* 過変調度: 1.08で明瞭な3パルス、2.02でノッチ幅ゼロ(=1パルス)に連続収束 */
+        var p3 = clamp((f1Eff - fSync) / Math.max(1, f1p - fSync), 0, 1);
         modIndex = lerp(1.08, 2.04, Math.pow(p3, 0.85));
       } else {
         /* 同期 1パルス(矩形波・6ステップ運転) */
@@ -279,8 +280,7 @@
         modIndex = 2.5;
       }
 
-      /* 同期遷移境界での瞬間的な不連続を抑えるためのブレンド係数(0=非同期, 1=同期3P) */
-      var syncBlend = smoothstep(fSync - 1.2, fSync + 1.2, f1Abs);
+      var syncBlend = smoothstep(fSync - 1.2, fSync + 1.2, f1Eff);
       return {
         mode: mode,
         modeLabel: modeLabel,
@@ -319,22 +319,22 @@
       this.mode = "async";
       this.modeLabel = "停止";
 
-      /* デバッグ・実験用オーバーライド(E231-1000 調整済み既定値) */
+      /* デバッグ・実験用オーバーライド(実車重低音・走行ノイズ・逆コンパイル制御の統合既定値) */
       this.overrides = {
         masterGain: 0.72,
         carrierBaseHz: 1050,
-        crashBottomHz: 730,
+        crashBottomHz: 670,
         modulationScheme: "svpwm",
-        listeningMode: "raw",
-        saturation: 1.05,
-        slotDepth: 0.042,
-        r0Gain: 1.70,
-        r4Gain: 1.22,
-        gearGain: 0.52,
-        fanGain: 0.78,
+        listeningMode: "cabin",
+        saturation: 1.08,
+        slotDepth: 0.055,
+        r0Gain: 1.85,
+        r4Gain: 1.05,
+        gearGain: 0.92,
+        fanGain: 0.75,
         railGain: 0.65,
-        coastMotorGain: 0.42,
-        sivGain: 0.05,
+        coastMotorGain: 0.2,
+        sivGain: 0.04,
         muteR0: false,
         muteR4: false,
         muteSlot: false,
@@ -342,14 +342,17 @@
         muteFan: false,
         muteRail: false,
         muteSiv: false,
-        randomCarrierHz: 5
+        randomCarrierHz: 3,
+        stereoWidth: 0.85
       };
 
-      /* 連続位相アキュムレータ(高レート) */
+      /* 連続位相アキュムレータ */
       this.phaseF1 = 0;
       this.phaseFc = 0;
       this.phaseFr = 0;
-      this.phaseFg = 0;
+      this.phaseFg1 = 0;
+      this.phaseFg2 = 0.37;
+      this.phaseFw = 0;
       this.phaseFan = 0;
 
       /* 補助電源(SIV)連続状態 */
@@ -362,20 +365,18 @@
       this.sivInit = false;
       this.sivEnv = 0;
 
-      /* 1ステップ前のPWM指令・キャリア差分(積分平均用) */
+      /* 1ステップ前のPWM比較差分(積分平均用) */
       this.prevDa = 0; this.prevDb = 0; this.prevDc = 0;
-      this.prevSa = 0.5; this.prevSb = 0.5; this.prevSc = 0.5;
       this.pwmInit = false;
 
       /* 固定子空隙磁束状態(αβ2相) */
       this.psiA = 0;
       this.psiB = 0;
-      /* ランダムキャリア微小揺らぎ(東武50000系等の実験用、E231初期は既定0) */
       this.randFcOffset = 0;
       this.randFcTarget = 0;
       this.randTimer = 0;
 
-      /* マクスウェル応力DCカット(高レート1次HPF) */
+      /* マクスウェル応力DCカット */
       this.dcF0 = 0;
       this.dcF4c = 0;
       this.dcF4s = 0;
@@ -383,17 +384,17 @@
       /* オーバーサンプリング間引きLPF */
       this.decF0 = new Decimator4();
       this.decF4 = new Decimator4();
-      this.decF0.configure(this.highSr, Math.min(17500, this.sr * 0.40));
-      this.decF4.configure(this.highSr, Math.min(17500, this.sr * 0.40));
+      this.decF0.configure(this.highSr, Math.min(18500, this.sr * 0.42));
+      this.decF4.configure(this.highSr, Math.min(18500, this.sr * 0.42));
 
-      /* 放射効率(力→加速度→音圧): 円筒殻の音響ショート効果(低域減衰+リング周波数帯の放射上昇) */
+      /* 放射効率(力→加速度→音圧): 円筒殻の音響ショート効果 */
       this.radF0 = new Biquad();
       this.radF0Hp = new Biquad();
       this.radF4 = new Biquad();
       this.radF4Hp = new Biquad();
-      this.radF0.setHighShelf(this.sr, 1250, 14.5, 0.55);
+      this.radF0.setHighShelf(this.sr, 1280, 14.5, 0.55);
       this.radF0Hp.setHighpass(this.sr, 165, 0.65);
-      this.radF4.setHighShelf(this.sr, 950, 10.5, 0.55);
+      this.radF4.setHighShelf(this.sr, 950, 10.0, 0.55);
       this.radF4Hp.setHighpass(this.sr, 85, 0.65);
 
       /* 空間モード別・並列モーダル共振バンク */
@@ -404,28 +405,53 @@
       /* 歯車摩擦・冷却ファン・車輪レール転動音用フィルタ */
       this.gearFricBP = new Biquad();
       this.gearHP = new Biquad();
-      this.gearHP.setHighpass(this.sr, 80, 0.707);
+      this.gearHP.setHighpass(this.sr, 85, 0.707);
       this.fanDuctBP = new Biquad();
       this.fanBpfBP = new Biquad();
       this.fanLP = new Biquad();
-      this.fanLP.setLowpass(this.sr, 2600, 0.7);
+      this.fanLP.setLowpass(this.sr, 2700, 0.7);
       this.railRumbleLP = new Biquad();
       this.railRumbleLP.setLowpass(this.sr, 130, 0.85);
       this.railLowBP = new Biquad();
       this.railMidBP = new Biquad();
       this.railAirLP = new Biquad();
-      this.railAirLP.setLowpass(this.sr, 1800, 0.707);
+      this.railAirLP.setLowpass(this.sr, 2400, 0.707);
       this.railMod = 0;
       this.railModTarget = 0;
       this.railModTimer = 0;
 
-      /* 聴取位置伝搬フィルタ(車内床下遮音 / 床下近接 / 生加振力) */
-      this.listenLP = new Biquad();
-      this.listenLowShelf = new Biquad();
-      this.listenBody = new Biquad();
-      this.listenPresence = new Biquad();
-      this.outHP = new Biquad();
-      this.outHP.setHighpass(this.sr, 26, 0.707);
+      /* 聴取位置伝搬フィルタ(L/R 独立ステレオ処理) */
+      this.listenLP_L = new Biquad();
+      this.listenLowShelf_L = new Biquad();
+      this.listenBody_L = new Biquad();
+      this.listenPresence_L = new Biquad();
+      this.outHP_L = new Biquad();
+      this.outHP_L.setHighpass(this.sr, 26, 0.707);
+
+      this.listenLP_R = new Biquad();
+      this.listenLowShelf_R = new Biquad();
+      this.listenBody_R = new Biquad();
+      this.listenPresence_R = new Biquad();
+      this.outHP_R = new Biquad();
+      this.outHP_R.setHighpass(this.sr, 26, 0.707);
+
+      /* 床下地面反射コムフィルタ＋前後台車遅延＋車内4タップ初期反射用リングバッファ(固定長4096, ~85ms@48kHz) */
+      this.delayMask = 4095;
+      this.delayBufA = new Float32Array(4096);
+      this.delayBufB = new Float32Array(4096);
+      this.delayIdx = 0;
+      this.erLpL = 0;
+      this.erLpR = 0;
+
+      /* サンプル数換算の遅延タップ */
+      this.tapGround = Math.max(4, Math.round(this.sr * 0.0034));   /* 3.4ms: 床上/床下〜路盤反射 */
+      this.tapBogieR = Math.max(8, Math.round(this.sr * 0.0115));   /* 11.5ms: 反対側台車の伝搬差 */
+      this.tapEr1L   = Math.max(8, Math.round(this.sr * 0.0173));
+      this.tapEr2L   = Math.max(8, Math.round(this.sr * 0.0317));
+      this.tapEr3L   = Math.max(8, Math.round(this.sr * 0.0489));
+      this.tapEr1R   = Math.max(8, Math.round(this.sr * 0.0211));
+      this.tapEr2R   = Math.max(8, Math.round(this.sr * 0.0379));
+      this.tapEr3R   = Math.max(8, Math.round(this.sr * 0.0563));
 
       /* 制御補間用平滑状態 */
       this.smFc = 1050;
@@ -435,7 +461,7 @@
       this.smTq = 0;
       this.smSpeed = 0;
 
-      /* オシロスコープ・デバッグ用リングバッファ(直近256サンプル: 48kHz換算約5.3ms) */
+      /* オシロスコープ・デバッグ用リングバッファ */
       this.scopeLen = 256;
       this.scopeV = new Float32Array(this.scopeLen);
       this.scopeB = new Float32Array(this.scopeLen);
@@ -484,25 +510,36 @@
 
     MotorPhysicsEngine.prototype.configureListeningPath = function () {
       var mode = this.overrides.listeningMode;
+      var lpHz, lpQ, lsHz, lsDb, bHz, bQ, bDb, pHz, pQ, pDb;
       if (mode === "cabin") {
-        /* 車内床下透過: 床板の高域減衰、低域シェルフ補強、座席下キャビティ共鳴 */
-        this.listenLP.setLowpass(this.sr, 4700, 0.65);
-        this.listenLowShelf.setLowShelf(this.sr, 145, 5.5, 0.75);
-        this.listenBody.setPeaking(this.sr, 230, 1.15, 2.0);
-        this.listenPresence.setPeaking(this.sr, 2050, 1.0, 1.8);
+        /* 車内床下透過: 床板の高域減衰、重低音シェルフ補強、座席下キャビティ共鳴、インバータ・歯車存在感 */
+        lpHz = 6200; lpQ = 0.65;
+        lsHz = 145;  lsDb = 4.5;
+        bHz  = 230;  bQ = 1.15; bDb = 2.0;
+        pHz  = 2250; pQ = 0.95; pDb = 2.0;
       } else if (mode === "underfloor") {
         /* 床下近接: 広帯域・直接放射の金属感に台車低域の量感を付加 */
-        this.listenLP.setLowpass(this.sr, 11500, 0.707);
-        this.listenLowShelf.setLowShelf(this.sr, 125, 3.0, 0.75);
-        this.listenBody.setPeaking(this.sr, 300, 1.0, 0.8);
-        this.listenPresence.setPeaking(this.sr, 2200, 1.0, 1.5);
+        lpHz = 12500; lpQ = 0.707;
+        lsHz = 125;   lsDb = 2.5;
+        bHz  = 300;   bQ = 1.0; bDb = 0.8;
+        pHz  = 2400;  pQ = 0.95; pDb = 1.5;
       } else {
         /* 生加振力(デバッグ): フィルタバイパス相当 */
-        this.listenLP.setLowpass(this.sr, 18000, 0.707);
-        this.listenLowShelf.setLowShelf(this.sr, 120, 0, 0.75);
-        this.listenBody.setPeaking(this.sr, 500, 1.0, 0);
-        this.listenPresence.setPeaking(this.sr, 2000, 1.0, 0);
+        lpHz = 18500; lpQ = 0.707;
+        lsHz = 120;   lsDb = 0;
+        bHz  = 500;   bQ = 1.0; bDb = 0;
+        pHz  = 2000;  pQ = 1.0; pDb = 0;
       }
+      this.listenLP_L.setLowpass(this.sr, lpHz, lpQ);
+      this.listenLowShelf_L.setLowShelf(this.sr, lsHz, lsDb, 0.75);
+      this.listenBody_L.setPeaking(this.sr, bHz, bQ, bDb);
+      this.listenPresence_L.setPeaking(this.sr, pHz, pQ, pDb);
+
+      /* R側は微少に異なる床板・側壁反射を模擬して両耳相関を実車水準へ */
+      this.listenLP_R.setLowpass(this.sr, lpHz * 0.97, lpQ);
+      this.listenLowShelf_R.setLowShelf(this.sr, lsHz, lsDb, 0.75);
+      this.listenBody_R.setPeaking(this.sr, bHz * 1.02, bQ, bDb);
+      this.listenPresence_R.setPeaking(this.sr, pHz * 0.98, pQ, pDb);
     };
 
     MotorPhysicsEngine.prototype.setControl = function (speedKmh, torque, accKmhS, snapSpeed) {
@@ -539,20 +576,17 @@
       var wheelRps = (this.speedKmh / 3.6) / wheelCirc;
       var frTarget = wheelRps * mech.gear_ratio;
 
-      /* 誘導電動機のすべり周波数(定出力域ではトルク維持のためすべりやや増大) */
       var slipBase = mech.rated_slip_hz || 1.45;
       var fieldWeak = this.speedKmh > 45 ? (1 + 0.35 * clamp((this.speedKmh - 45) / 60, 0, 1)) : 1.0;
       var slipHz = this.torque * slipBase * fieldWeak;
       var f1Target = Math.max(0, frTarget * mech.pole_pairs + slipHz);
       if (Math.abs(this.torque) > 0.03 && this.speedKmh < 1.0) {
-        /* 起動瞬間(0 km/h)のすべり励磁下限 */
         f1Target = Math.max(f1Target, Math.abs(slipHz));
       }
 
       /* 2. インバータ変調計画の評価 */
       var plan = evaluateInverterPlan(this.profile, f1Target, this.speedKmh, this.torque, ov);
 
-      /* ランダムキャリア揺らぎ(設定値が0なら完全に静止) */
       var randW = ov.randomCarrierHz != null ? ov.randomCarrierHz : (inv.random_width_hz || 0);
       if (randW > 0.5 && plan.mode === "async") {
         this.randTimer -= blockDt;
@@ -571,7 +605,8 @@
       this.fc = plan.fc + this.randFcOffset;
       this.modIndex = plan.modIndex;
       this.mode = plan.mode;
-      var coastLevel = ov.coastMotorGain != null ? clamp(ov.coastMotorGain, 0, 1) : 0.42;
+
+      var coastLevel = ov.coastMotorGain != null ? clamp(ov.coastMotorGain, 0, 1) : 0.2;
       var isDriven = Math.abs(this.torque) > 0.03 && (this.speedKmh > 0.05 || Math.abs(this.torque) > 0.06);
       var isCoasting = !isDriven && this.speedKmh > 0.4;
       this.modeLabel = !isDriven
@@ -585,10 +620,10 @@
 
       /* 歯車摩擦・冷却ファン・転動音共振のブロック更新 */
       var fgSafe = clamp(this.fg, 30, 8000);
-      this.gearFricBP.setBandpassPeak(this.sr, clamp(fgSafe * 1.4 + 350, 200, 6500), 2.2);
-      this.fanDuctBP.setBandpassPeak(this.sr, clamp(240 + frTarget * 11.5, 160, 2600), 1.3);
+      this.gearFricBP.setBandpassPeak(this.sr, clamp(fgSafe * 1.6 + 380, 220, 6800), 2.0);
+      this.fanDuctBP.setBandpassPeak(this.sr, clamp(260 + frTarget * 11.5, 180, 2600), 1.3);
       var fanBlades = mech.fan_blades || 12;
-      this.fanBpfBP.setBandpassPeak(this.sr, clamp(frTarget * fanBlades, 60, 4000), 6.0);
+      this.fanBpfBP.setBandpassPeak(this.sr, clamp(frTarget * fanBlades, 80, 4200), 5.5);
       var vRatio = clamp(this.speedKmh / (mech.max_speed_kmh || 120), 0, 1.2);
       this.railLowBP.setBandpassPeak(this.sr, clamp(75 + vRatio * 115, 65, 220), 0.90);
       this.railMidBP.setBandpassPeak(this.sr, clamp(300 + vRatio * 520, 260, 950), 0.85);
@@ -600,8 +635,8 @@
       this.railMod += (this.railModTarget - this.railMod) * (1 - Math.exp(-blockDt / 0.12));
       var railModGain = 1.0 + 0.14 * this.railMod;
 
-      /* 磁束積分器の係数(コーナー周波数4.5Hz、基底周波数で振幅~1.0正規化) */
-      var fCorner = 4.5;
+      /* 磁束積分器の係数（ゲートブロック時は回転子残留磁束時定数τ≈0.12s相当で自然減衰） */
+      var fCorner = gateActive > 0.05 ? 4.5 : 1.4;
       var aPsi = Math.exp(-TWO_PI * fCorner * this.hdt);
       var gPsi = TWO_PI * (inv.sync_start_f1_hz || 62) * this.hdt;
 
@@ -609,19 +644,26 @@
       var dcAlpha = 1 - Math.exp(-TWO_PI * 25 * this.hdt);
 
       var rotorSlots = mech.rotor_slots || 28;
+      var detune = mech.bogie_detune_ratio || [1.0022, 0.9981];
+      var det1 = detune[0] || 1.0022;
+      var det2 = detune[1] || 0.9981;
+      var gearRatio = mech.gear_ratio || 7.07;
+
       var satK = Math.max(0.01, ov.saturation);
       var satInv = 1 / Math.tanh(satK);
       var slotDepth = ov.muteSlot ? 0 : ov.slotDepth;
       var useSvpwm = ov.modulationScheme !== "spwm";
       var rawDebug = ov.listeningMode === "raw";
+      var stereoWidth = ov.stereoWidth != null ? clamp(ov.stereoWidth, 0, 1) : 0.85;
+      var isCabin = ov.listeningMode === "cabin";
 
       var os = this.oversample;
       var hdt = this.hdt;
       var dt = this.dt;
 
-      /* サンプルごとの平滑係数 */
       var alphaCtrl = 1 - Math.exp(-dt / 0.018);
-      var alphaGate = 1 - Math.exp(-dt / (gateActive > this.gateEnv ? 0.022 : 0.035));
+      /* 惰行遮断時はやや長めのフェードアウト(0.09s)で残留磁束減衰に連続接続 */
+      var alphaGate = 1 - Math.exp(-dt / (gateActive > this.gateEnv ? 0.022 : 0.085));
 
       /* 補助電源(SIV)設定と係数 */
       var sivCfg = this.profile.siv || {};
@@ -633,11 +675,15 @@
       var sivHumLv = sivCfg.hum_level != null ? sivCfg.hum_level : 0.45;
       var sivPwmLv = sivCfg.pwm_level != null ? sivCfg.pwm_level : 0.35;
       var sivNoiseLv = sivCfg.noise_level != null ? sivCfg.noise_level : 0.02;
-      var sivGain = ov.sivGain != null ? ov.sivGain : 0.05;
+      var sivGain = ov.sivGain != null ? ov.sivGain : 0.04;
       var sivActive = (!ov.muteSiv && sivGain > 0.0001) ? 1.0 : 0.0;
       var alphaSivEnv = 1 - Math.exp(-dt / 0.025);
       var alphaSivJitter = 1 - Math.exp(-TWO_PI * 235 * dt);
       var alphaSivLpf = 1 - Math.exp(-TWO_PI * sivLpfHz * dt);
+
+      var isSync = (this.mode === "wide_3p" || this.mode === "one_pulse" || this.mode === "sync_9p");
+      var isOnePulse = (this.mode === "one_pulse");
+      var pRatio = plan.pulseRatio;
 
       for (var n = 0; n < nSamples; n++) {
         this.smFc += (this.fc - this.smFc) * alphaCtrl;
@@ -662,10 +708,9 @@
         var fcNow = this.smFc;
         var frNow = this.smFr;
         var modNow = this.smMod;
-        var tqAbs = Math.abs(this.smTq);
+        var tqNow = this.smTq;
+        var tqAbs = Math.abs(tqNow);
         var gate = this.gateEnv;
-        var isSync = (this.mode === "wide_3p" || this.mode === "one_pulse" || this.mode === "sync_9p");
-        var pRatio = plan.pulseRatio;
 
         /* === 4倍オーバーサンプリング内部物理ループ(192kHz) === */
         for (var k = 0; k < os; k++) {
@@ -682,6 +727,7 @@
             this.sivInit = true;
             sivPwmAcc += (2 * sivSw - 1) - sivRef;
           }
+
           this.phaseF1 += f1Now * hdt;
           if (this.phaseF1 >= 1) this.phaseF1 -= Math.floor(this.phaseF1);
 
@@ -692,49 +738,38 @@
             this.phaseFc += fcNow * hdt;
             if (this.phaseFc >= 1) this.phaseFc -= Math.floor(this.phaseFc);
           } else if (pRatio > 0) {
-            /* 同期モード: 三角波位相を基本波位相へ厳密に位相同期 */
             this.phaseFc = (this.phaseF1 * pRatio) % 1;
           }
 
-          /* 3相電圧指令波形 */
           var th = TWO_PI * this.phaseF1;
           var ua = Math.sin(th);
           var ub = Math.sin(th - TWO_PI / 3);
           var uc = Math.sin(th - (2 * TWO_PI) / 3);
 
-          var ra, rb, rc;
-          if (this.mode === "one_pulse") {
-            /* 1パルス矩形波: 指令を大きな振幅にしてゼロ交差で厳密に積分平均スイッチング */
-            ra = ua * 20;
-            rb = ub * 20;
-            rc = uc * 20;
+          var da, db, dc;
+          if (isOnePulse) {
+            da = ua * 20;
+            db = ub * 20;
+            dc = uc * 20;
           } else {
+            var ra, rb, rc;
             if (useSvpwm && !isSync) {
-              /* 空間ベクトル変調(min-maxゼロ相注入) */
               var umax = ua > ub ? (ua > uc ? ua : uc) : (ub > uc ? ub : uc);
               var umin = ua < ub ? (ua < uc ? ua : uc) : (ub < uc ? ub : uc);
               var vz = -0.5 * (umax + umin);
               ra = modNow * (ua + vz);
               rb = modNow * (ub + vz);
               rc = modNow * (uc + vz);
-            } else if (this.mode === "wide_3p") {
-              /* 広域3パルス: 3*f1三角波との過変調比較(ノッチ幅が連続的にゼロへ収束) */
-              ra = modNow * ua;
-              rb = modNow * ub;
-              rc = modNow * uc;
             } else {
               ra = modNow * ua;
               rb = modNow * ub;
               rc = modNow * uc;
             }
+            var car = triangleWave(this.phaseFc);
+            da = ra - car;
+            db = rb - car;
+            dc = rc - car;
           }
-
-          /* 搬送波(1パルス時は0固定で厳密な矩形波ゼロ交差になる) */
-          var car = this.mode === "one_pulse" ? 0 : triangleWave(this.phaseFc);
-
-          var da = ra - car;
-          var db = rb - car;
-          var dc = rc - car;
 
           var sa, sb, sc;
           if (!this.pwmInit) {
@@ -761,10 +796,11 @@
           var bA = Math.tanh(satK * this.psiA) * satInv;
           var bB = Math.tanh(satK * this.psiB) * satInv;
 
-          /* 回転子スロットパーミアンス脈動(低速時は自然にフェード) */
+          /* 回転子スロットパーミアンス脈動(Z2*fr ± 2*f1 対称側帯波) */
           if (slotDepth > 0.0001) {
-            var slotSpeedScale = clamp(this.smSpeed / 12, 0, 1);
-            var perm = 1 + slotDepth * slotSpeedScale * Math.cos(TWO_PI * rotorSlots * this.phaseFr);
+            var slotSpeedScale = clamp(this.smSpeed / 16, 0, 1);
+            var thSlot = TWO_PI * rotorSlots * this.phaseFr;
+            var perm = 1 + slotDepth * slotSpeedScale * (Math.cos(thSlot) + 0.35 * Math.cos(2 * thSlot));
             bA *= perm;
             bB *= perm;
           }
@@ -774,18 +810,16 @@
           var rawF4c = bA * bA - bB * bB;
           var rawF4s = 2 * bA * bB;
 
-          /* DC成分除去(振動音に寄与するのは交流変動分のみ) */
           this.dcF0 += (rawF0 - this.dcF0) * dcAlpha;
           this.dcF4c += (rawF4c - this.dcF4c) * dcAlpha;
           this.dcF4s += (rawF4s - this.dcF4s) * dcAlpha;
 
           var acF0 = rawF0 - this.dcF0;
-          /* 空間4節モード(cos/sinの合成放射) */
           var acF4 = 0.7071 * ((rawF4c - this.dcF4c) + 0.55 * (rawF4s - this.dcF4s));
 
-          /* トルク負荷による磁歪・電磁力実効ゲイン（惰行維持時は最小負荷係数を滑らかに確保） */
-          var baseLoad = coastLevel > 0.001 ? coastLevel : 0.30;
-          var loadScale = baseLoad + (1.0 - baseLoad) * tqAbs;
+          /* 惰行ゲートブロック時は残留磁束に応じてそのまま減衰（不自然な最小ゲイン底上げを撤廃） */
+          var baseLoad = coastLevel > 0.001 ? coastLevel : 0.22;
+          var loadScale = (baseLoad + (1.0 - baseLoad) * tqAbs) * (gate > 0.001 ? 1.0 : 0.85);
           f0Dec = this.decF0.process(acF0 * loadScale);
           f4Dec = this.decF4.process(acF4 * loadScale);
 
@@ -809,57 +843,66 @@
           var r4Raw = ov.muteR4 ? 0 : f4Dec * ov.r4Gain * 2.2;
           motorAudio = r0Raw + r4Raw;
         } else {
-          /* 呼吸モード(r=0): 加速度放射フィルタ + 並列モーダル共振 */
           if (!ov.muteR0) {
             var r0Exc = this.radF0.process(this.radF0Hp.process(f0Dec));
-            var r0Out = r0Exc * 0.34;
+            var r0Out = r0Exc * 0.36;
             for (var m0 = 0; m0 < this.r0Modes.length; m0++) {
               r0Out += this.r0Modes[m0].filter.process(r0Exc) * this.r0Modes[m0].gain;
             }
             motorAudio += r0Out * ov.r0Gain * 4.4;
           }
-
-          /* 楕円モード(r=2p): 加速度放射フィルタ + 並列モーダル共振 */
           if (!ov.muteR4) {
             var r4Exc = this.radF4.process(this.radF4Hp.process(f4Dec));
-            var r4Out = r4Exc * 0.24;
+            var r4Out = r4Exc * 0.22;
             for (var m4 = 0; m4 < this.r4Modes.length; m4++) {
               r4Out += this.r4Modes[m4].filter.process(r4Exc) * this.r4Modes[m4].gain;
             }
-            motorAudio += r4Out * ov.r4Gain * 2.1;
+            motorAudio += r4Out * ov.r4Gain * 2.0;
           }
         }
 
-        /* === 平行カルダン歯車噛み合い物理モデル === */
+        /* === 1C4M 2台車並列 歯車噛み合い物理モデル（中速域主役交代＋車輪径微小差） === */
         var gearAudio = 0;
         if (!ov.muteGear && this.smSpeed > 0.2) {
-          var fgNow = frNow * mech.pinion_teeth;
-          var dFg = clamp(fgNow * dt, 0, 0.45);
-          this.phaseFg += dFg;
-          if (this.phaseFg >= 1) this.phaseFg -= 1;
+          var fgBase = frNow * mech.pinion_teeth;
+          var dFg1 = clamp(fgBase * det1 * dt, 0, 0.45);
+          var dFg2 = clamp(fgBase * det2 * dt, 0, 0.45);
+          this.phaseFg1 += dFg1;
+          if (this.phaseFg1 >= 1) this.phaseFg1 -= 1;
+          this.phaseFg2 += dFg2;
+          if (this.phaseFg2 >= 1) this.phaseFg2 -= 1;
 
-          /* 歯面噛み合い剛性の非対称パルス(トルクが大きいほど接触が硬く高次倍音が伸びる) */
-          var duty = clamp(0.38 - 0.16 * tqAbs, 0.16, 0.42);
-          var p = this.phaseFg;
-          var pulse = (p < duty ? 1.0 : -1.0);
-          pulse += polyBlep(p, dFg);
-          var pShift = p - duty;
-          if (pShift < 0) pShift += 1;
-          pulse -= polyBlep(pShift, dFg);
-          /* 基本噛み合い波と硬質パルスを合成し、回転周期frの微小偏心(8%)を乗せる */
-          var toothWave = 0.58 * Math.sin(TWO_PI * p) + 0.42 * pulse;
-          var ecc = 1.0 + 0.08 * Math.sin(TWO_PI * this.phaseFr);
-          var fricNoise = this.gearFricBP.process(this.rng()) * (0.28 + 0.45 * tqAbs);
+          this.phaseFw += (frNow / gearRatio) * dt;
+          if (this.phaseFw >= 1) this.phaseFw -= 1;
 
-          var gearSpeedEnv = clamp(this.smSpeed / 14, 0, 1);
-          var gearLoad = 0.45 + 0.55 * tqAbs;
-          var gearExc = this.gearHP.process((toothWave * ecc * 0.34 + fricNoise * 0.22) * gearSpeedEnv * gearLoad);
+          /* 力行/回生で歯面当たり（ドライブ側/コースト側）による2次噛み合い比を変化 */
+          var isRegen = tqNow < -0.05;
+          var h2Weight = isRegen ? 0.62 : 0.48;
+          var duty = clamp(0.36 - 0.14 * tqAbs, 0.16, 0.40);
 
-          var gearOut = gearExc * 0.35;
+          var p1 = this.phaseFg1;
+          var pulse1 = (p1 < duty ? 1.0 : -1.0) + polyBlep(p1, dFg1);
+          var p1s = p1 - duty; if (p1s < 0) p1s += 1;
+          pulse1 -= polyBlep(p1s, dFg1);
+          var w1 = 0.45 * Math.sin(TWO_PI * p1) + h2Weight * Math.sin(TWO_PI * 2 * p1) + 0.30 * pulse1;
+
+          var p2 = this.phaseFg2;
+          var w2 = 0.45 * Math.sin(TWO_PI * p2) + h2Weight * Math.sin(TWO_PI * 2 * p2);
+
+          /* 小歯車周期fr + 大歯車(車軸)周期fw の偏心AM変調 */
+          var ecc = 1.0 + 0.06 * Math.sin(TWO_PI * this.phaseFr) + 0.05 * Math.sin(TWO_PI * this.phaseFw);
+          var fricNoise = this.gearFricBP.process(this.rng()) * (0.25 + 0.42 * tqAbs);
+
+          /* 中高速域(30-80km/h)にかけて歯車放射パワーが伸び、実車の主役交代を再現 */
+          var gearSpeedEnv = Math.pow(clamp(this.smSpeed / 52, 0, 1.45), 1.32);
+          var gearLoad = 0.40 + 0.60 * tqAbs;
+          var gearExc = this.gearHP.process((((w1 + 0.72 * w2) * 0.56) * ecc * 0.36 + fricNoise * 0.22) * gearSpeedEnv * gearLoad);
+
+          var gearOut = gearExc * 0.34;
           for (var mg = 0; mg < this.gearModes.length; mg++) {
             gearOut += this.gearModes[mg].filter.process(gearExc) * this.gearModes[mg].gain;
           }
-          gearAudio = gearOut * ov.gearGain * 1.45;
+          gearAudio = gearOut * ov.gearGain * 1.55;
         }
 
         /* === 自己通風冷却ファン(BPF + 空力ノイズ) === */
@@ -870,10 +913,10 @@
           var wNoise = this.rng();
           var duct = this.fanDuctBP.process(wNoise);
           var bpf = this.fanBpfBP.process(wNoise) * 0.35;
-          fanAudio = this.fanLP.process(duct + bpf) * fanEnv * ov.fanGain * 1.65;
+          fanAudio = this.fanLP.process(duct + bpf) * fanEnv * ov.fanGain * 1.45;
         }
 
-        /* === 車輪・レール転動走行音(低域振動 + 中域転動ノイズ) === */
+        /* === 車輪・レール転動走行音(重低音ゴロゴロ振動 + 中域転動ノイズ) === */
         var railAudio = 0;
         var railGain = ov.railGain != null ? ov.railGain : 0.65;
         if (!ov.muteRail && railGain > 0.0001 && this.smSpeed > 0.3) {
@@ -881,13 +924,13 @@
           var rFade = smoothstep(0.3, 8.0, this.smSpeed);
           var rEnv = rFade * (0.18 + 0.82 * Math.pow(rSpeed, 1.25));
           var rNoise = this.rng();
-          var rRumble = this.railRumbleLP.process(rNoise) * 3.8;
-          var rLow = this.railLowBP.process(rNoise) * 2.75;
-          var rMid = this.railMidBP.process(rNoise) * 1.25;
-          railAudio = this.railAirLP.process(rRumble + rLow + rMid) * rEnv * railModGain * railGain * 1.65;
+          var rRumble = this.railRumbleLP.process(rNoise) * 3.3;
+          var rLow = this.railLowBP.process(rNoise) * 2.4;
+          var rMid = this.railMidBP.process(rNoise) * 1.15;
+          railAudio = this.railAirLP.process(rRumble + rLow + rMid) * rEnv * railModGain * railGain * 1.60;
         }
 
-        /* === 補助電源(SIV)ノイズ(磁歪音 + PWMスイッチング音 + 暗騒音) === */
+        /* === 補助電源(SIV)ノイズ === */
         var sivAudio = 0;
         if (sivRunning) {
           this.sivLpfY += alphaSivLpf * (sivPwmAcc * 0.25 - this.sivLpfY);
@@ -905,23 +948,70 @@
           sivAudio = sivMix * this.sivEnv * sivGain;
         }
 
-        /* === 合算・聴取位置伝搬・ソフトリミッタ === */
-        var sum = motorAudio + gearAudio + fanAudio + railAudio + sivAudio;
+        /* === 床下地面反射コムフィルタ + ステレオ車内空間化 === */
+        var dryMain = motorAudio + gearAudio + fanAudio + railAudio + sivAudio;
+        var drySecondary = motorAudio * 0.82 + gearAudio * 0.95 + fanAudio * 0.75 + railAudio * 1.15 + sivAudio * 0.6;
+
+        var dIdx = this.delayIdx;
+        var mask = this.delayMask;
+        this.delayBufA[dIdx] = dryMain;
+        this.delayBufB[dIdx] = drySecondary;
+
+        var sigL = dryMain;
+        var sigR = dryMain;
+
         if (!rawDebug) {
-          sum = this.listenPresence.process(
-            this.listenBody.process(
-              this.listenLowShelf.process(
-                this.listenLP.process(sum)
+          /* 床下〜路盤間の3.4ms地面反射コムフィルタ */
+          var gndRef = this.delayBufA[(dIdx - this.tapGround) & mask];
+          var combL = dryMain + (isCabin ? 0.18 : 0.24) * gndRef;
+
+          if (outR && stereoWidth > 0.01) {
+            /* 反対側台車の伝搬遅延(11.5ms) + 車内初期反射3タップ(L/R非対称)で実測コヒーレンス0.25-0.45を実現 */
+            var bogieDelayed = this.delayBufB[(dIdx - this.tapBogieR) & mask];
+            var erL = 0.24 * this.delayBufA[(dIdx - this.tapEr1L) & mask]
+                    - 0.17 * this.delayBufB[(dIdx - this.tapEr2L) & mask]
+                    + 0.12 * this.delayBufA[(dIdx - this.tapEr3L) & mask];
+            var erR = -0.22 * this.delayBufB[(dIdx - this.tapEr1R) & mask]
+                    + 0.18 * this.delayBufA[(dIdx - this.tapEr2R) & mask]
+                    - 0.13 * this.delayBufB[(dIdx - this.tapEr3R) & mask];
+            /* 車内初期反射の穏やかな高域減衰(1次LPF) */
+            this.erLpL += 0.38 * (erL - this.erLpL);
+            this.erLpR += 0.38 * (erR - this.erLpR);
+
+            var wetScale = isCabin ? stereoWidth : stereoWidth * 0.55;
+            sigL = combL * 0.80 + this.erLpL * wetScale;
+            sigR = (dryMain * (1.0 - 0.45 * wetScale) + bogieDelayed * (0.45 * wetScale) + 0.18 * gndRef) * 0.80 + this.erLpR * wetScale;
+          } else {
+            sigL = combL;
+            sigR = combL;
+          }
+
+          sigL = this.listenPresence_L.process(
+            this.listenBody_L.process(
+              this.listenLowShelf_L.process(
+                this.listenLP_L.process(sigL)
               )
             )
           );
+          if (outR) {
+            sigR = this.listenPresence_R.process(
+              this.listenBody_R.process(
+                this.listenLowShelf_R.process(
+                  this.listenLP_R.process(sigR)
+                )
+              )
+            );
+          }
         }
-        sum = this.outHP.process(sum) * ov.masterGain;
 
-        /* 厳密に±0.95以内へ収めるソフトリミッタ（±1.0超過によるOS/DACクリップを防止） */
-        var limited = 0.95 * Math.tanh(sum / 0.95);
-        outL[n] = limited;
-        if (outR) outR[n] = limited;
+        this.delayIdx = (dIdx + 1) & mask;
+
+        sigL = this.outHP_L.process(sigL) * ov.masterGain;
+        outL[n] = 0.95 * Math.tanh(sigL / 0.95);
+        if (outR) {
+          sigR = this.outHP_R.process(sigR) * ov.masterGain;
+          outR[n] = 0.95 * Math.tanh(sigR / 0.95);
+        }
       }
     };
 
@@ -955,10 +1045,6 @@
       };
     };
 
-    /**
-     * 列車縦方向力学(E231系1000番台 3領域引張力曲線 + Davis走行抵抗 + 回生協調ブレーキ)
-     * 14段マスコン: notchIndex 0..7 = B8..B1, 8 = N, 9..13 = P1..P5
-     */
     function computeResistanceDecel(mech, vKmh) {
       if (vKmh <= 0.001) return 0;
       var res = mech.resistance || { a_kgf_t: 1.45, b_kgf_t_per_kmh: 0.0197, c_kgf_t_per_kmh2: 0.00031, kgf_t_per_kmhs: 30.9 };
@@ -967,12 +1053,10 @@
       return rKgfT / (res.kgf_t_per_kmhs || 30.9) + lowSpeedBreakaway;
     }
 
-    /** フルノッチ(P5)時のモーター最大引張加速度 [km/h/s] (走行抵抗差し引き前) */
     function maxMotorAccelAtSpeed(mech, vKmh) {
       var a0 = mech.accel_kmh_s || 2.3;
       var v1 = mech.base_speed_kmh || 45;
       var v2 = mech.char_speed_kmh || 75;
-      /* 起動時の走行抵抗を補償して実効2.3km/h/sが出るモーター出力基準 */
       var aMotor0 = a0 + computeResistanceDecel(mech, 10);
       if (vKmh <= v1) {
         return { accel: aMotor0, regime: "定トルク域" };
@@ -984,11 +1068,6 @@
       return { accel: aMotor0 * (v1 / v2) * r2 * r2, regime: "特性域" };
     }
 
-    /**
-     * ノッチまたは目標速度から、次ステップの目標加速度・電気トルク・運転領域を算出
-     * @param {object} profile 車両プロファイル
-     * @param {object} state { mode: 'gps'|'direct'|'notch', v, target, notchIdx, holdLoad }
-     */
     function evaluateTractionCommand(profile, state) {
       var mech = profile.mechanics;
       var maxV = mech.max_speed_kmh || 120;
@@ -997,8 +1076,8 @@
       var motorCap = maxMotorAccelAtSpeed(mech, v);
       var maxBrake = mech.max_service_decel_kmh_s || 4.2;
       var regenMax = mech.regen_max_equiv_kmh_s || 2.8;
-      var regenHi = mech.regen_fade_hi_kmh || 6.0;
-      var regenLo = mech.regen_fade_lo_kmh || 1.5;
+      var regenHi = mech.regen_fade_hi_kmh || 6.5;
+      var regenLo = mech.regen_fade_lo_kmh || 2.0;
 
       var desiredAcc = 0;
       var desiredTorque = 0;
@@ -1014,7 +1093,6 @@
           desiredTorque = 0;
           regime = "停止";
         } else if (Math.abs(errGps) < 0.15) {
-          /* 目標速度到達・維持中もゲート遮断せずモーター音を鳴らし続ける */
           desiredAcc = 0;
           desiredTorque = holdTq;
           regime = "速度維持";
@@ -1072,7 +1150,6 @@
           regime = "停止";
         }
       } else {
-        /* 14段マスコン: 0..7=B8..B1, 8=N, 9..13=P1..P5 */
         var idx = clamp(Math.round(state.notchIdx), 0, 13);
         if (idx > 8) {
           var pNotches = mech.power_notches || [
@@ -1083,18 +1160,15 @@
             { torque_ratio: 1.00, balance_kmh: 125 }
           ];
           var pn = pNotches[idx - 9] || pNotches[pNotches.length - 1];
-          /* 均衡速度へ近づくとなめらかにトルクが絞られる(実車E231のP1〜P4速度特性、P5は特性曲線そのまま) */
           var balV = pn.balance_kmh;
           var speedTaper = 1.0;
           if (balV != null) {
             var taperWindow = Math.max(6, balV * 0.20);
             speedTaper = 1.0 - smoothstep(balV - taperWindow, balV + 2.0, v);
           }
-          /* 最高速度リミッタ(120km/h) */
           var maxCap = 1.0 - smoothstep(maxV - 2.0, maxV + 0.5, v);
           var motorAcc = motorCap.accel * pn.torque_ratio * speedTaper * maxCap;
           desiredAcc = motorAcc - resDecel;
-          /* 均衡速度に達したら走行抵抗と釣り合う微小トルクのみ維持 */
           if (balV != null && v >= balV - 0.5 && speedTaper < 0.05) {
             desiredAcc = 0;
             desiredTorque = clamp(resDecel / Math.max(0.25, motorCap.accel), 0.05, 0.30);
@@ -1105,8 +1179,7 @@
           }
           if (v >= maxV && desiredAcc > 0) desiredAcc = 0;
         } else if (idx < 8) {
-          /* B1(idx=7) .. B8(idx=0) */
-          var bStep = 8 - idx; // 1..8
+          var bStep = 8 - idx;
           var cmdDecel = maxBrake * (bStep / 8);
           desiredAcc = v > 0.02 ? -(cmdDecel + resDecel) : 0;
           var fade = smoothstep(regenLo, regenHi, v);
@@ -1115,7 +1188,6 @@
           desiredTorque = v > 0.05 ? -clamp(elec / regenMax, 0, 1) * fade : 0;
           regime = v <= 0.05 ? "停車(制動)" : (fade > 0.05 ? "回生協調 B" + bStep : "空気制動 B" + bStep);
         } else {
-          /* N(切): 走行抵抗のみで自然減速 */
           desiredAcc = v > 0.02 ? -resDecel : 0;
           desiredTorque = 0;
           regime = v > 0.3 ? "惰行" : "停止";
@@ -1130,14 +1202,6 @@
       };
     }
 
-    /**
-     * 第1層車両縦方向力学を1ステップ進める。
-     * メインスレッド(rAF)とオーディオスレッド(AudioWorklet)で同一の数式を共有する。
-     * @param {object} profile 車両プロファイル
-     * @param {object} vehicleState { v, acc, torque, regime } (in-place更新)
-     * @param {object} inputState { mode, target, notchIdx, timeScale, holdLoad }
-     * @param {number} dtReal 実経過時間 [s]
-     */
     function stepVehicleDynamics(profile, vehicleState, inputState, dtReal) {
       var mech = (profile && profile.mechanics) || {};
       var inv = (profile && profile.inverter) || {};

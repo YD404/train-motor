@@ -48,18 +48,18 @@
     overrides: {
       masterGain: 0.72,
       carrierBaseHz: 1050,
-      crashBottomHz: 730,
+      crashBottomHz: 670,
       modulationScheme: "svpwm",
-      listeningMode: "raw",
-      saturation: 1.05,
-      slotDepth: 0.042,
-      r0Gain: 1.70,
-      r4Gain: 1.22,
-      gearGain: 0.52,
-      fanGain: 0.78,
+      listeningMode: "cabin",
+      saturation: 1.08,
+      slotDepth: 0.055,
+      r0Gain: 1.85,
+      r4Gain: 1.05,
+      gearGain: 0.92,
+      fanGain: 0.75,
       railGain: 0.65,
-      coastMotorGain: 0.42,
-      sivGain: 0.05,
+      coastMotorGain: 0.2,
+      sivGain: 0.04,
       muteR0: false,
       muteR4: false,
       muteSlot: false,
@@ -67,7 +67,8 @@
       muteFan: false,
       muteRail: false,
       muteSiv: false,
-      randomCarrierHz: 5
+      randomCarrierHz: 3,
+      stereoWidth: 0.85
     }
   };
 
@@ -917,7 +918,7 @@
     var def = prof.defaults || {};
     S.overrides.masterGain = def.masterGain != null ? def.masterGain : S.overrides.masterGain;
     S.overrides.carrierBaseHz = def.carrierBaseHz != null ? def.carrierBaseHz : (inv.async_carrier_hz || 1050);
-    S.overrides.crashBottomHz = def.crashBottomHz != null ? def.crashBottomHz : (inv.crash ? inv.crash.bottom_fc_hz : 730);
+    S.overrides.crashBottomHz = def.crashBottomHz != null ? def.crashBottomHz : (inv.crash ? inv.crash.bottom_fc_hz : 670);
     S.overrides.modulationScheme = def.modulationScheme || S.overrides.modulationScheme;
     S.overrides.listeningMode = def.listeningMode || S.overrides.listeningMode;
     S.overrides.r0Gain = def.r0Gain != null ? def.r0Gain : S.overrides.r0Gain;
@@ -926,8 +927,11 @@
     S.overrides.slotDepth = def.slotDepth != null ? def.slotDepth : S.overrides.slotDepth;
     S.overrides.gearGain = def.gearGain != null ? def.gearGain : S.overrides.gearGain;
     S.overrides.fanGain = def.fanGain != null ? def.fanGain : S.overrides.fanGain;
+    S.overrides.railGain = def.railGain != null ? def.railGain : S.overrides.railGain;
+    S.overrides.coastMotorGain = def.coastMotorGain != null ? def.coastMotorGain : S.overrides.coastMotorGain;
     S.overrides.sivGain = def.sivGain != null ? def.sivGain : S.overrides.sivGain;
-    S.overrides.randomCarrierHz = def.randomCarrierHz != null ? def.randomCarrierHz : (inv.random_width_hz || 5);
+    S.overrides.randomCarrierHz = def.randomCarrierHz != null ? def.randomCarrierHz : (inv.random_width_hz || 3);
+    S.overrides.stereoWidth = def.stereoWidth != null ? def.stereoWidth : S.overrides.stereoWidth;
 
     $("vehicleTitle").textContent = compactTitle(prof.meta);
     $("jsonArea").value = JSON.stringify(prof, null, 2);

@@ -26,18 +26,18 @@
       masterGain: 0.72,
       doorGain: 0.78,
       carrierBaseHz: 1050,
-      crashBottomHz: 730,
+      crashBottomHz: 670,
       modulationScheme: "svpwm",
       listeningMode: "cabin",
-      saturation: 1.05,
-      slotDepth: 0.042,
-      r0Gain: 1.70,
-      r4Gain: 1.22,
-      gearGain: 0.52,
-      fanGain: 0.78,
+      saturation: 1.08,
+      slotDepth: 0.055,
+      r0Gain: 1.85,
+      r4Gain: 1.05,
+      gearGain: 0.92,
+      fanGain: 0.75,
       railGain: 0.65,
-      coastMotorGain: 0.42,
-      sivGain: 0.05,
+      coastMotorGain: 0.2,
+      sivGain: 0.04,
       muteR0: false,
       muteR4: false,
       muteSlot: false,
@@ -45,7 +45,8 @@
       muteFan: false,
       muteRail: false,
       muteSiv: false,
-      randomCarrierHz: 5
+      randomCarrierHz: 3,
+      stereoWidth: 0.85
     };
 
     /* ドア音バックグラウンド合成・再生状態 */

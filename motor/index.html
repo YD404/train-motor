@@ -951,9 +951,9 @@
         <div>
           <p class="md-section-label">聴取位置</p>
           <div class="md-seg" role="group" aria-label="聴取位置">
-            <button type="button" class="md-state" data-listen="raw" aria-pressed="true">生加振力</button>
+            <button type="button" class="md-state" data-listen="raw" aria-pressed="false">生加振力</button>
             <button type="button" class="md-state" data-listen="underfloor" aria-pressed="false">床下近接</button>
-            <button type="button" class="md-state" data-listen="cabin" aria-pressed="false">車内</button>
+            <button type="button" class="md-state" data-listen="cabin" aria-pressed="true">車内</button>
           </div>
         </div>
       </div>
@@ -972,48 +972,48 @@
         </div>
         <div class="md-slider-row">
           <label for="slBottom">墜落底 fc</label>
-          <input type="range" id="slBottom" min="550" max="1050" step="5" value="730">
-          <output class="num" id="outBottom">730 Hz</output>
+          <input type="range" id="slBottom" min="550" max="1050" step="5" value="670">
+          <output class="num" id="outBottom">670 Hz</output>
         </div>
         <div class="md-slider-row">
           <label for="slR0">呼吸 r=0</label>
-          <input type="range" id="slR0" min="0" max="2.5" step="0.02" value="1.70">
-          <output class="num" id="outR0">1.70</output>
+          <input type="range" id="slR0" min="0" max="2.5" step="0.02" value="1.85">
+          <output class="num" id="outR0">1.85</output>
         </div>
         <div class="md-slider-row">
           <label for="slR4">楕円 r=4</label>
-          <input type="range" id="slR4" min="0" max="2.0" step="0.02" value="1.22">
-          <output class="num" id="outR4">1.22</output>
+          <input type="range" id="slR4" min="0" max="2.0" step="0.02" value="1.05">
+          <output class="num" id="outR4">1.05</output>
         </div>
         <div class="md-slider-row">
           <label for="slSat">磁気飽和 κ</label>
-          <input type="range" id="slSat" min="0.05" max="2.5" step="0.05" value="1.05">
-          <output class="num" id="outSat">1.05</output>
+          <input type="range" id="slSat" min="0.05" max="2.5" step="0.05" value="1.08">
+          <output class="num" id="outSat">1.08</output>
         </div>
         <div class="md-slider-row">
           <label for="slSlot">スロット深度</label>
-          <input type="range" id="slSlot" min="0" max="0.10" step="0.002" value="0.042">
-          <output class="num" id="outSlot">0.042</output>
+          <input type="range" id="slSlot" min="0" max="0.10" step="0.002" value="0.055">
+          <output class="num" id="outSlot">0.055</output>
         </div>
         <div class="md-slider-row">
           <label for="slGear">歯車ゲイン</label>
-          <input type="range" id="slGear" min="0" max="1.2" step="0.02" value="0.52">
-          <output class="num" id="outGear">0.52</output>
+          <input type="range" id="slGear" min="0" max="1.2" step="0.02" value="0.92">
+          <output class="num" id="outGear">0.92</output>
         </div>
         <div class="md-slider-row">
           <label for="slFan">ファンゲイン</label>
-          <input type="range" id="slFan" min="0" max="1.5" step="0.02" value="0.78">
-          <output class="num" id="outFan">0.78</output>
+          <input type="range" id="slFan" min="0" max="1.5" step="0.02" value="0.75">
+          <output class="num" id="outFan">0.75</output>
         </div>
         <div class="md-slider-row">
           <label for="slSiv">SIVゲイン</label>
-          <input type="range" id="slSiv" min="0" max="0.80" step="0.01" value="0.05">
-          <output class="num" id="outSiv">0.05</output>
+          <input type="range" id="slSiv" min="0" max="0.80" step="0.01" value="0.04">
+          <output class="num" id="outSiv">0.04</output>
         </div>
         <div class="md-slider-row">
           <label for="slRand">キャリア揺らぎ</label>
-          <input type="range" id="slRand" min="0" max="300" step="5" value="5">
-          <output class="num" id="outRand">5 Hz</output>
+          <input type="range" id="slRand" min="0" max="300" step="1" value="3">
+          <output class="num" id="outRand">3 Hz</output>
         </div>
       </div>
     </div>
@@ -1071,9 +1071,9 @@
   </div>
 </div>
 
-<script src="../src/dsp/physics-kernel.js?v=5"></script>
-<script src="../src/profiles.js?v=4"></script>
+<script src="../src/dsp/physics-kernel.js?v=10"></script>
+<script src="../src/profiles.js?v=10"></script>
 <script src="../src/ui/gps-speedometer.js?v=4"></script>
-<script src="../src/ui/workbench.js?v=5"></script>
+<script src="../src/ui/workbench.js?v=10"></script>
 </body>
 </html>

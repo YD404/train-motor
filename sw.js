@@ -1,4 +1,4 @@
-const CACHE_NAME = "train-motor-v6";
+const CACHE_NAME = "train-motor-v11";
 
 const CORE_ASSETS = [
   "./",

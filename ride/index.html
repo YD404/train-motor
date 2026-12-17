@@ -762,18 +762,18 @@
           </div>
           <div class="md-slider-row">
             <label for="optGear">歯車</label>
-            <input type="range" id="optGear" min="0" max="1.2" step="0.01" value="0.52" />
-            <output id="optGearOut" class="num">0.52</output>
+            <input type="range" id="optGear" min="0" max="1.2" step="0.01" value="0.92" />
+            <output id="optGearOut" class="num">0.92</output>
           </div>
           <div class="md-slider-row">
             <label for="optFan">ファン</label>
-            <input type="range" id="optFan" min="0" max="1.5" step="0.01" value="0.78" />
-            <output id="optFanOut" class="num">0.78</output>
+            <input type="range" id="optFan" min="0" max="1.5" step="0.01" value="0.75" />
+            <output id="optFanOut" class="num">0.75</output>
           </div>
           <div class="md-slider-row">
             <label for="optSiv">SIV</label>
-            <input type="range" id="optSiv" min="0" max="0.80" step="0.01" value="0.05" />
-            <output id="optSivOut" class="num">0.05</output>
+            <input type="range" id="optSiv" min="0" max="0.80" step="0.01" value="0.04" />
+            <output id="optSivOut" class="num">0.04</output>
           </div>
           <div class="md-slider-row">
             <label for="optDoor">ドア音</label>
@@ -880,13 +880,13 @@
   <!-- スリープ防止フォールバック用（HTTP環境向け） -->
   <video id="wakeVideo" playsinline muted loop aria-hidden="true"></video>
 
-<script src="../src/dsp/physics-kernel.js"></script>
+<script src="../src/dsp/physics-kernel.js?v=10"></script>
 <script src="../src/dsp/door-synth.js"></script>
-<script src="../src/profiles.js"></script>
+<script src="../src/profiles.js?v=10"></script>
 <script src="stations.js"></script>
 <script src="trajectory.js"></script>
 <script src="datasource.js"></script>
-<script src="audio.js"></script>
+<script src="audio.js?v=10"></script>
 <script src="led-spec.js"></script>
 <script src="led-fonts.js"></script>
 <script>
@@ -3024,6 +3024,10 @@
   function bindRange(id, outId, key) {
     var input = document.getElementById(id);
     var out = document.getElementById(outId);
+    if (audio.overrides && typeof audio.overrides[key] === "number") {
+      input.value = String(audio.overrides[key]);
+      out.textContent = Number(audio.overrides[key]).toFixed(2);
+    }
     input.addEventListener("input", function () {
       var val = Number(input.value);
       out.textContent = val.toFixed(2);
@@ -3046,7 +3050,11 @@
     enableAudioSync();
     audio.playDoor("close", { isThisSide: true, delaySec: 0 });
   });
-  document.getElementById("optListen").addEventListener("change", function (e) {
+  var optListenEl = document.getElementById("optListen");
+  if (audio.overrides && audio.overrides.listeningMode) {
+    optListenEl.value = audio.overrides.listeningMode;
+  }
+  optListenEl.addEventListener("change", function (e) {
     audio.setOverrides({ listeningMode: e.target.value });
   });
 
